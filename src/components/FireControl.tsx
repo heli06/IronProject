@@ -19,8 +19,10 @@ import { TacticalMap } from './TacticalMap'
 interface FireControlProps {
   mission: Mission
   mapData?: TacticalMapData
+  allowMiss?: boolean
   onFire?: (cell?: string) => void
   onIntercept?: () => void
+  onExitToTitle?: () => void
   interceptDone?: boolean
 }
 
@@ -110,8 +112,10 @@ const NUMBERS = ['1', '2', '3', '4', '5', '6']
 export function FireControl({
   mission,
   mapData,
+  allowMiss = false,
   onFire,
   onIntercept,
+  onExitToTitle,
   interceptDone = false,
 }: FireControlProps) {
   const [plots, setPlots] = useState<PlotMap>({})
@@ -130,13 +134,17 @@ export function FireControl({
   const [confirmed, setConfirmed] = useState<'hit' | 'miss' | null>(null)
   const [radioOpen, setRadioOpen] = useState(false)
   const [firedCell, setFiredCell] = useState<string | null>(null)
+  const [shotMiss, setShotMiss] = useState(false)
+  const [missStreak, setMissStreak] = useState(0)
+  const [badEnding, setBadEnding] = useState(false)
   const [flash, setFlash] = useState(false)
   const [impactCell, setImpactCell] = useState<string | null>(null)
   const sidePanelRef = useRef<HTMLElement>(null)
 
   const telegramDoc = useMemo(() => observationTelegram(mission), [mission])
   const plottedCount = Object.keys(plots).length
-  const busy = paused || prefire || firing || countdown !== null || radioOpen
+  const busy =
+    paused || prefire || firing || countdown !== null || radioOpen || badEnding
   const drawingEnabled = telegramRead && !busy
   const currentStep = !telegramRead
     ? 0
@@ -158,7 +166,7 @@ export function FireControl({
     if (countdown === null) return
     if (countdown <= 0) {
       setCountdown(null)
-      setConfirmed('hit')
+      setConfirmed(shotMiss ? 'miss' : 'hit')
       setRadioOpen(true)
       return
     }
@@ -166,10 +174,40 @@ export function FireControl({
     return () => window.clearTimeout(timer)
   }, [countdown])
 
+  const resetShot = () => {
+    setCountdown(null)
+    setConfirmed(null)
+    setFiredCell(null)
+    setShotMiss(false)
+    setImpactCell(null)
+    setFiring(false)
+    setPrefire(false)
+    setTyped('')
+    setMobileGuideOpen(false)
+  }
+
   const finishMission = () => {
     audio.playSfx('button', { volume: 0.5 })
     setRadioOpen(false)
+    if (confirmed === 'miss') {
+      const next = missStreak + 1
+      setMissStreak(next)
+      if (next >= 3) {
+        setBadEnding(true)
+        return
+      }
+      resetShot()
+      setCoachLine(`未命中 ${next}/3。重新瞄准。`)
+      return
+    }
     onFire?.(firedCell ?? mission.targetCell)
+  }
+
+  const rewindBeforeFire = () => {
+    setMissStreak(2)
+    setBadEnding(false)
+    resetShot()
+    setCoachLine('回到开火之前。重新瞄准。')
   }
 
   const openTelegram = () => {
@@ -294,8 +332,9 @@ export function FireControl({
     audio.playSfx('button', { volume: 0.18 })
   }
 
-  const startFire = (cell: string = mission.targetCell) => {
+  const startFire = (cell: string = mission.targetCell, miss = false) => {
     setFiredCell(cell)
+    setShotMiss(miss)
     if (mission.postFireLine) {
       setPrefire(true)
       window.setTimeout(() => {
@@ -333,7 +372,8 @@ export function FireControl({
       setCoachLine('方格编号由字母和数字组成，例如 E4。')
       return
     }
-    if (!(mission.acceptedCells ?? [mission.targetCell]).includes(typed)) {
+    const isMiss = !(mission.acceptedCells ?? [mission.targetCell]).includes(typed)
+    if (isMiss && !allowMiss) {
       const nextErrors = errors + 1
       setErrors(nextErrors)
       setShowHint(nextErrors >= 2)
@@ -342,13 +382,13 @@ export function FireControl({
       audio.synthError()
       return
     }
-    if (mission.interceptFirstSubmit && !interceptDone) {
+    if (!isMiss && mission.interceptFirstSubmit && !interceptDone) {
       setPaused(true)
       setCoachLine('卡洛斯按住了发射按钮。')
       onIntercept?.()
       return
     }
-    startFire(typed)
+    startFire(typed, isMiss)
   }
 
   const canSubmit = plottedCount === 2 && typed.length === 2 && !busy
@@ -599,8 +639,32 @@ export function FireControl({
             <p>{confirmed === 'miss' ? '确认未命中。' : (mission.confirmationLine ?? '确认命中。')}</p>
             <span>埃米利奥接收</span>
             <button type="button" className="btn btn-primary fire-radio-continue" onClick={finishMission}>
-              继续
+              {confirmed === 'miss'
+                ? missStreak + 1 >= 3
+                  ? '继续'
+                  : '重新瞄准'
+                : '继续'}
             </button>
+          </div>
+        </div>
+      ) : null}
+
+      {badEnding ? (
+        <div className="fire-bad-ending">
+          <div className="fire-bad-ending-card">
+            <div className="fire-bad-ending-kicker">BAD END / 三次未命中</div>
+            <strong>阿尔瓦罗</strong>
+            <p>三次未命中。铁巢没有第三次机会。把标绘图交出来。</p>
+            <div className="fire-bad-ending-actions">
+              <button type="button" className="btn btn-primary" onClick={rewindBeforeFire}>
+                回到开火之前
+              </button>
+              {onExitToTitle ? (
+                <button type="button" className="btn btn-ghost" onClick={onExitToTitle}>
+                  返回标题
+                </button>
+              ) : null}
+            </div>
           </div>
         </div>
       ) : null}

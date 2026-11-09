@@ -14,11 +14,23 @@ import { MISSION_LIST, MISSIONS } from '../src/content/missions'
 import {
   CHAPTER1_AFTERMATH,
   CHAPTER1_AWARD,
+  CHAPTER1_DEVIATION,
   CHAPTER1_FLARE_BRIEF,
   CHAPTER1_REQUEST,
   CHAPTER1_TARGETS,
 } from '../src/content/chapter1'
-import { NEWSPAPERS, ST_ANTON_PAPER } from '../src/content/newspapers'
+import {
+  CHAPTER2_AFTER_SHIP1,
+  CHAPTER2_BRIEFING,
+  CHAPTER2_CARLOS_CHAT,
+  CHAPTER2_DISTRESS,
+  CHAPTER2_EMILIO_CHAT,
+  CHAPTER2_LUCIA_COVER,
+  CHAPTER2_LUCIA_INJURED,
+  CHAPTER2_LUCIA_KILLED,
+  CHAPTER2_LUCIA_TRUTH,
+} from '../src/content/chapter2'
+import { NEWSPAPERS, ST_ANTON_PAPER, STRAIT_INCIDENT_PAPER } from '../src/content/newspapers'
 import { FILE_DOCS, observationTelegram } from '../src/content/files'
 import { cellCenter, cellFromPoint, pointInCircle } from '../src/game/geometry'
 import {
@@ -53,8 +65,18 @@ const SCRIPTS = [
   CHAPTER1_AWARD,
   CHAPTER1_REQUEST,
   CHAPTER1_TARGETS,
+  CHAPTER1_DEVIATION,
   CHAPTER1_AFTERMATH,
   CHAPTER1_FLARE_BRIEF,
+  CHAPTER2_BRIEFING,
+  CHAPTER2_CARLOS_CHAT,
+  CHAPTER2_EMILIO_CHAT,
+  CHAPTER2_AFTER_SHIP1,
+  CHAPTER2_DISTRESS,
+  CHAPTER2_LUCIA_INJURED,
+  CHAPTER2_LUCIA_KILLED,
+  CHAPTER2_LUCIA_TRUTH,
+  CHAPTER2_LUCIA_COVER,
   ...Object.values(CHAT_SCRIPTS),
 ]
 
@@ -94,6 +116,16 @@ describe('missions', () => {
     const points = missionIntersections(MISSIONS.hospital)
     expect(points).toHaveLength(1)
     expect(cellFromPoint(points[0])?.code).toBe('E4')
+  })
+
+  it('方位读数只使用整数度', () => {
+    for (const mission of MISSION_LIST) {
+      for (const observation of mission.observations) {
+        if (observation.kind !== 'bearing') continue
+        expect(Number.isInteger(observation.value), `${mission.id} ${observation.id}`).toBe(true)
+        expect(observation.label, `${mission.id} ${observation.id}`).not.toMatch(/\d\.\d°/)
+      }
+    }
   })
 
   it('第三目标允许官方格和八邻格，其余格不通过', () => {
@@ -181,6 +213,12 @@ describe('newspapers and files', () => {
         block.paragraphs?.some((text) => text.includes('晋升上尉')),
       ),
     ).toBe(true)
+  })
+
+  it('第2章报纸记录商船遇袭与卡冈抗议', () => {
+    expect(STRAIT_INCIDENT_PAPER.headline).toBe('卡冈帝国就商船遇袭提出严正抗议')
+    expect(STRAIT_INCIDENT_PAPER.deck).toContain('利伯塔炮击卡冈商船')
+    expect(NEWSPAPERS.stAntonAftermath.headline).toBe('圣安东外围战事暂歇')
   })
 
   it('归档文件都有抬头与正文', () => {

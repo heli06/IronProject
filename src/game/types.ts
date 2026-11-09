@@ -10,9 +10,18 @@ export type Checkpoint =
   | 'completed'
   | 'chapter1'
   | 'chapter1_targets'
+  | 'chapter1_deviation'
   | 'chapter1_aftermath'
   | 'chapter1_flare'
   | 'chapter1_done'
+  | 'chapter2'
+  | 'chapter2_free'
+  | 'chapter2_ship1'
+  | 'chapter2_after1'
+  | 'chapter2_ship2'
+  | 'chapter2_distress'
+  | 'chapter2_lucia'
+  | 'chapter2_done'
 
 export interface Settings {
   textSpeed: TextSpeed
@@ -44,7 +53,7 @@ export interface SaveData {
   savedAt: number
 }
 
-export type SceneId = 'title' | 'letter' | 'cinematic' | 'prologue' | 'chapter1' | 'ending'
+export type SceneId = 'title' | 'letter' | 'cinematic' | 'prologue' | 'chapter1' | 'chapter2' | 'ending'
 
 export type SpeakerId =
   | 'narrator'

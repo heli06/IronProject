@@ -384,16 +384,30 @@ export function PrologueScene({
       ) : null}
 
       {stage === 'mission1' ? (
-        <FireControl mission={MISSIONS.training1} onFire={() => setStage('afterMission1')} />
+        <FireControl
+          key={MISSIONS.training1.id}
+          mission={MISSIONS.training1}
+          allowMiss={false}
+          onFire={() => setStage('afterMission1')}
+        />
       ) : null}
       {stage === 'mission2' ? (
-        <FireControl mission={MISSIONS.training2} onFire={() => setStage('afterMission2')} />
+        <FireControl
+          key={MISSIONS.training2.id}
+          mission={MISSIONS.training2}
+          allowMiss
+          onExitToTitle={onExitToTitle}
+          onFire={() => setStage('afterMission2')}
+        />
       ) : null}
       {stage === 'hospitalMission' ? (
         <FireControl
+          key={MISSIONS.hospital.id}
           mission={MISSIONS.hospital}
+          allowMiss
           interceptDone={interceptDone}
           onIntercept={() => setInterceptOpen(true)}
+          onExitToTitle={onExitToTitle}
           onFire={() => setStage('nightIntro')}
         />
       ) : null}

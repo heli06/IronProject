@@ -45,12 +45,37 @@ export const CHAPTER1_REQUEST: Script = {
 export const CHAPTER1_TARGETS: Script = {
   id: 'chapter1-targets',
   lines: [
-    narrator('（埃米利奥的打字机响了。）'),
+    narrator('（埃米利奥的电台响了。）'),
     line('emilio', '目标清单。三个。'),
     line('alvaro', '念。'),
     line('emilio', '目标一：圣安东城北，利伯塔军队集结地。目标二：城西弹药存放点。目标三：城东圣安东街区域，疑似利伯塔军队指挥所。'),
-    narrator('（卡洛斯在装填位上停了一下，没抬头。）'),
+    narrator('（卡洛斯在座位上楞了一下，没抬头。）'),
     line('alvaro', '标绘手，按顺序来。'),
+  ],
+}
+
+export const CHAPTER1_DEVIATION: Script = {
+  id: 'chapter1-deviation',
+  lines: [
+    line('emilio', '观察哨报告。落点略有偏差。但有大量平民从E4区域逃出。观察哨建议停止轰击。'),
+    line('alvaro', '向上级汇报。铁巢炮组报告：观察到预定轰击区域有大量平民，请求指示。'),
+    line('emilio', '是。'),
+    narrator('（他发报。等了一会儿。电台连续响了两声。）'),
+    line('emilio', '两封回电。'),
+    line('alvaro', '念。'),
+    line('emilio', '第一封，陆军部命令：‘按原定目标继续轰击E4。’'),
+    line('alvaro', '第二封。'),
+    line('emilio', '王室军事监察处命令：‘立即停止对E4区域的轰击。该区域有平民活动迹象，须重新评估目标性质。’'),
+    narrator('（炮塔里安静了几秒。）'),
+    line('player', '上尉，开不开火？'),
+    line('alvaro', '……先别动。'),
+    narrator('（转向埃米利奥）'),
+    line('alvaro', '向上级汇报命令冲突。陆军部要求继续，王室军事监察处要求停止。请求裁决。'),
+    line('emilio', '是。'),
+    narrator('（他发报。等待的时间比之前长。一动不动。埃米利奥的电台终于响了。）'),
+    line('emilio', '回电。‘经协调，停止对E4区域的轰击。铁巢炮组待命。’'),
+    line('alvaro', '停止轰击。炮组待命。'),
+    narrator('（卡洛斯瘫在座位上，长长地出了一口气。没说话。）'),
   ],
 }
 
@@ -77,12 +102,12 @@ export const CHAPTER1_AFTERMATH: Script = {
 export const CHAPTER1_FLARE_BRIEF: Script = {
   id: 'chapter1-flare-brief',
   lines: [
-    narrator('（埃米利奥的打字机突然响了，声音比平时急促。）'),
+    narrator('（埃米利奥的电台突然响了，声音比平时急促。）'),
     line('emilio', '收到紧急任务。'),
     line('alvaro', '念。'),
     line('emilio', '最高统帅部命令：铁巢炮组向圣安东市区发射照明弹，庆祝我军控制圣安东。发射时间：22:00整。弹种：STAR。目标坐标：城中心广场上空。'),
     line('alvaro', '这是把照明弹当礼花弹用了。'),
-    line('emilio', '将军可真是奇思妙想。'),
+    line('emilio', '蒙特罗将军可真是奇思妙想。'),
     line('alvaro', '标绘手。目标方格，城中心广场上空。弹种STAR。准备。'),
   ],
 }

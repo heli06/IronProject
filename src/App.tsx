@@ -9,6 +9,7 @@ import { LetterScene } from './scenes/LetterScene'
 import { CinematicScene } from './scenes/CinematicScene'
 import { PrologueScene } from './scenes/PrologueScene'
 import { Chapter1Scene } from './scenes/Chapter1Scene'
+import { Chapter2Scene } from './scenes/Chapter2Scene'
 import { EndingScene } from './scenes/EndingScene'
 import { SettingsPanel } from './components/SettingsPanel'
 import { AboutPanel } from './components/AboutPanel'
@@ -73,6 +74,10 @@ export function App() {
       setScene('title')
       return
     }
+    if (checkpoint.startsWith('chapter2')) {
+      setScene('chapter2')
+      return
+    }
     if (checkpoint === 'completed' || checkpoint.startsWith('chapter1')) {
       setScene('chapter1')
       return
@@ -105,7 +110,13 @@ export function App() {
     setScene('chapter1')
   }, [])
 
-  const handleChapter1Complete = useCallback(() => {
+  const handleChapter1Complete = useCallback(async () => {
+    const flags = save.progress?.flags ?? DEFAULT_FLAGS
+    await setProgress({ checkpoint: 'chapter2', flags: { ...flags }, completed: false })
+    setScene('chapter2')
+  }, [save.progress?.flags, setProgress])
+
+  const handleChapter2Complete = useCallback(() => {
     setScene('title')
   }, [])
 
@@ -113,6 +124,12 @@ export function App() {
     const flags = save.progress?.flags ?? DEFAULT_FLAGS
     await setProgress({ checkpoint: 'chapter1', flags: { ...flags }, completed: false })
     setScene('chapter1')
+  }, [save.progress?.flags, setProgress])
+
+  const handleStartChapter2 = useCallback(async () => {
+    const flags = save.progress?.flags ?? DEFAULT_FLAGS
+    await setProgress({ checkpoint: 'chapter2', flags: { ...flags }, completed: false })
+    setScene('chapter2')
   }, [save.progress?.flags, setProgress])
 
   const handlePrologueExit = useCallback(() => {
@@ -171,6 +188,7 @@ export function App() {
           onStartNew={handleStartNew}
           onContinue={handleContinue}
           onStartChapter1={handleStartChapter1}
+          onStartChapter2={handleStartChapter2}
           onSettings={() => setSettingsOpen(true)}
           onAbout={() => setAboutOpen(true)}
         />
@@ -191,6 +209,12 @@ export function App() {
           onExitToTitle={handlePrologueExit}
         />
       ) : null}
+      {scene === 'chapter2' ? (
+        <Chapter2Scene
+          onComplete={handleChapter2Complete}
+          onExitToTitle={handlePrologueExit}
+        />
+      ) : null}
       {scene === 'ending' ? <EndingScene onReturn={handleEndingReturn} /> : null}
 
       <SettingsPanel
@@ -200,13 +224,22 @@ export function App() {
       />
       <AboutPanel open={aboutOpen} onClose={() => setAboutOpen(false)} />
       {DEBUG_ENABLED && scene === 'title' ? (
-        <button
-          type="button"
-          className="debug-entry"
-          onClick={() => setDebugFireOpen(true)}
-        >
-          DEBUG · 第一关火控
-        </button>
+        <div className="debug-entry-stack">
+          <button
+            type="button"
+            className="debug-entry"
+            onClick={() => setDebugFireOpen(true)}
+          >
+            DEBUG · 第一关火控
+          </button>
+          <button
+            type="button"
+            className="debug-entry"
+            onClick={handleStartChapter1}
+          >
+            DEBUG · 直接第1章
+          </button>
+        </div>
       ) : null}
       <div className="grain" aria-hidden="true" />
     </div>

@@ -52,7 +52,7 @@ export const OPENING: Script = {
     n('他又转了回去。'),
     l('alvaro', '埃米利奥，今天的训练命令下达了吗？'),
     l('emilio', '正在接收。请稍等。'),
-    n('打字机开始工作，纸带一格一格地吐出来。'),
+    n('电台开始工作，纸带一格一格地吐出来。'),
     l('emilio', '接收完毕。今日科目：实弹炮击演习。'),
     l('alvaro', '正好阿德里安也到了。那就开始吧。露西亚，你该离场了。'),
     l('lucia', '可是中尉，物资我还没整理好……'),
@@ -169,7 +169,7 @@ export const CHAT_EMILIO: Script = {
 export const HOSPITAL_BRIEFING: Script = {
   id: 'hospitalBriefing',
   lines: [
-    n('演习结束后不到半小时，打字机又响了。'),
+    n('演习结束后不到半小时，电台又响了。'),
     l('emilio', '新命令。演戏继续。目标：石桥镇东侧。高爆弹。立即执行。'),
     l('alvaro', '阿德里安，标绘。'),
     n('中尉把命令纸压在标绘桌的铜尺下面。'),
@@ -204,7 +204,7 @@ export const HOSPITAL_INTERCEPT: Script = {
     n('中尉放下听筒，回到标绘桌前。'),
     l('alvaro', '确认无误。开火。'),
     l('carlos', '可是——'),
-    l('alvaro', '是将军亲自下达的命令。没有可是。开火。'),
+    l('alvaro', '是蒙特罗将军亲自下达的命令。没有可是。开火。'),
   ],
 }
 

@@ -61,7 +61,7 @@ const polar = (origin: Point, degrees: number, radius: number) => {
   }
 }
 
-const snapBearing = (degrees: number) => (Math.round(normalizeAngle(degrees) * 2) / 2) % 360
+const snapBearing = (degrees: number) => Math.round(normalizeAngle(degrees)) % 360
 const snapDistance = (px: number) => Math.min(9.5, Math.max(0.2, roundKm(pxToKm(px))))
 
 export function TacticalMap({
@@ -274,6 +274,13 @@ export function TacticalMap({
         <rect width={MAP_WIDTH} height={MAP_HEIGHT} fill="none" stroke="#6c583c" strokeOpacity="0.35" strokeWidth="2" />
 
         <g className="map-terrain" clipPath={`url(#${clipId})`}>
+          {mapData.sea ? (
+            <>
+              <path d={mapData.sea.path} fill="#a9bdc1" fillOpacity="0.3" stroke="#5d7c84" strokeOpacity="0.25" strokeWidth="1.5" />
+              <path d={mapData.sea.path} fill="none" stroke="#4e6970" strokeOpacity="0.14" strokeWidth="0.8" strokeDasharray="3 8" />
+            </>
+          ) : null}
+
           {mapData.river ? (
             <>
               <path d={mapData.river.path} fill="none" stroke="#6d8791" strokeOpacity="0.34" strokeWidth="30" strokeLinecap="round" />
@@ -284,8 +291,8 @@ export function TacticalMap({
 
           {mapData.roads.map((road) => (
             <g key={road.id}>
-              <path d={road.d} fill="none" stroke="#7b6445" strokeOpacity="0.34" strokeWidth="5" strokeLinecap="round" />
-              <path d={road.d} fill="none" stroke="#efe3c9" strokeOpacity="0.26" strokeWidth="1.2" strokeDasharray="5 7" strokeLinecap="round" />
+              <path d={road.d} fill="none" stroke="#7b6445" strokeOpacity="0.2" strokeWidth="4" strokeLinecap="round" />
+              <path d={road.d} fill="none" stroke="#efe3c9" strokeOpacity="0.16" strokeWidth="1" strokeDasharray="5 7" strokeLinecap="round" />
             </g>
           ))}
 
@@ -383,8 +390,8 @@ export function TacticalMap({
               x2={index * CELL_SIZE}
               y2={MAP_HEIGHT}
               stroke="#5c4a33"
-              strokeOpacity={index === 0 || index === GRID_COLS ? 0.45 : 0.22}
-              strokeWidth={index === 0 || index === GRID_COLS ? 1.4 : 1}
+              strokeOpacity={index === 0 || index === GRID_COLS ? 0.3 : 0.13}
+              strokeWidth={index === 0 || index === GRID_COLS ? 1.2 : 0.8}
             />
           ))}
           {Array.from({ length: GRID_ROWS + 1 }, (_, index) => (
@@ -395,8 +402,8 @@ export function TacticalMap({
               x2={MAP_WIDTH}
               y2={index * CELL_SIZE}
               stroke="#5c4a33"
-              strokeOpacity={index === 0 || index === GRID_ROWS ? 0.45 : 0.22}
-              strokeWidth={index === 0 || index === GRID_ROWS ? 1.4 : 1}
+              strokeOpacity={index === 0 || index === GRID_ROWS ? 0.3 : 0.13}
+              strokeWidth={index === 0 || index === GRID_ROWS ? 1.2 : 0.8}
             />
           ))}
           {Array.from({ length: GRID_COLS }, (_, col) => (

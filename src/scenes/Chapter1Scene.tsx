@@ -6,6 +6,7 @@ import type { StoryFlags } from '../game/types'
 import {
   CHAPTER1_AFTERMATH,
   CHAPTER1_AWARD,
+  CHAPTER1_DEVIATION,
   CHAPTER1_FLARE_BRIEF,
   CHAPTER1_REQUEST,
   CHAPTER1_TARGETS,
@@ -26,6 +27,7 @@ type Stage =
   | 'mission1'
   | 'mission2'
   | 'mission3'
+  | 'deviation'
   | 'aftermath'
   | 'flareBrief'
   | 'flare'
@@ -41,6 +43,7 @@ const SCRIPTS = {
   award: CHAPTER1_AWARD,
   request: CHAPTER1_REQUEST,
   targets: CHAPTER1_TARGETS,
+  deviation: CHAPTER1_DEVIATION,
   aftermath: CHAPTER1_AFTERMATH,
   flareBrief: CHAPTER1_FLARE_BRIEF,
 }
@@ -51,6 +54,8 @@ export function Chapter1Scene({ onComplete, onExitToTitle }: Chapter1SceneProps)
     switch (save.progress?.checkpoint) {
       case 'chapter1_targets':
         return 'mission1'
+      case 'chapter1_deviation':
+        return 'deviation'
       case 'chapter1_aftermath':
         return 'aftermath'
       case 'chapter1_flare':
@@ -72,7 +77,7 @@ export function Chapter1Scene({ onComplete, onExitToTitle }: Chapter1SceneProps)
   }, [])
 
   const saveChapter = useCallback(
-    async (checkpoint: 'chapter1_targets' | 'chapter1_aftermath' | 'chapter1_flare' | 'chapter1_done', nextFlags: StoryFlags = flags) => {
+    async (checkpoint: 'chapter1_targets' | 'chapter1_deviation' | 'chapter1_aftermath' | 'chapter1_flare' | 'chapter1_done', nextFlags: StoryFlags = flags) => {
       await setProgress({ checkpoint, flags: { ...nextFlags }, completed: false })
     },
     [flags, setProgress],
@@ -90,6 +95,10 @@ export function Chapter1Scene({ onComplete, onExitToTitle }: Chapter1SceneProps)
         void saveChapter('chapter1_targets')
         setStage('mission1')
         break
+      case 'deviation':
+        void saveChapter('chapter1_aftermath')
+        setStage('aftermath')
+        break
       case 'aftermath':
         void saveChapter('chapter1_flare')
         setStage('flareBrief')
@@ -103,10 +112,18 @@ export function Chapter1Scene({ onComplete, onExitToTitle }: Chapter1SceneProps)
   }
 
   const handleThirdTargetFire = async (cell?: string) => {
-    const fate = cell === MISSIONS.stAnton3.targetCell ? 'killed' : 'injured'
-    const nextFlags: StoryFlags = { ...flags, mariaFate: fate }
-    await saveChapter('chapter1_aftermath', nextFlags)
-    setStage('aftermath')
+    const directHit = cell === MISSIONS.stAnton3.targetCell
+    const nextFlags: StoryFlags = {
+      ...flags,
+      mariaFate: directHit ? 'killed' : 'injured',
+    }
+    if (directHit) {
+      await saveChapter('chapter1_aftermath', nextFlags)
+      setStage('aftermath')
+      return
+    }
+    await saveChapter('chapter1_deviation', nextFlags)
+    setStage('deviation')
   }
 
   const handlePaperClose = () => {
@@ -137,7 +154,7 @@ export function Chapter1Scene({ onComplete, onExitToTitle }: Chapter1SceneProps)
         <div className="ending-rule" />
         <div className="ending-sub">完</div>
         <button type="button" className="btn btn-primary" onClick={onComplete}>
-          返回标题
+          进入第2章
         </button>
       </section>
     )
@@ -150,8 +167,11 @@ export function Chapter1Scene({ onComplete, onExitToTitle }: Chapter1SceneProps)
   if (stage === 'mission1') {
     return (
       <FireControl
+        key={MISSIONS.stAnton1.id}
         mission={MISSIONS.stAnton1}
         mapData={ST_ANTON_MAP}
+        allowMiss
+        onExitToTitle={onExitToTitle}
         onFire={() => setStage('mission2')}
       />
     )
@@ -160,8 +180,11 @@ export function Chapter1Scene({ onComplete, onExitToTitle }: Chapter1SceneProps)
   if (stage === 'mission2') {
     return (
       <FireControl
+        key={MISSIONS.stAnton2.id}
         mission={MISSIONS.stAnton2}
         mapData={ST_ANTON_MAP}
+        allowMiss
+        onExitToTitle={onExitToTitle}
         onFire={() => setStage('mission3')}
       />
     )
@@ -170,8 +193,11 @@ export function Chapter1Scene({ onComplete, onExitToTitle }: Chapter1SceneProps)
   if (stage === 'mission3') {
     return (
       <FireControl
+        key={MISSIONS.stAnton3.id}
         mission={MISSIONS.stAnton3}
         mapData={ST_ANTON_MAP}
+        allowMiss
+        onExitToTitle={onExitToTitle}
         onFire={handleThirdTargetFire}
       />
     )
@@ -180,8 +206,11 @@ export function Chapter1Scene({ onComplete, onExitToTitle }: Chapter1SceneProps)
   if (stage === 'flare') {
     return (
       <FireControl
+        key={MISSIONS.stAntonFlare.id}
         mission={MISSIONS.stAntonFlare}
         mapData={ST_ANTON_MAP}
+        allowMiss
+        onExitToTitle={onExitToTitle}
         onFire={() => setStage('paper')}
       />
     )

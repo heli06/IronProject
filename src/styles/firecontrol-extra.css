@@ -572,6 +572,54 @@
   margin-top: 20px;
 }
 
+.fire-bad-ending {
+  position: fixed;
+  inset: 0;
+  z-index: 600;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(3, 3, 2, 0.94);
+}
+
+.fire-bad-ending-card {
+  width: min(520px, 92vw);
+  padding: 34px 32px;
+  border: 1px solid rgba(156, 59, 46, 0.52);
+  background: linear-gradient(180deg, rgba(26, 17, 14, 0.98), rgba(8, 7, 6, 0.99));
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.6);
+}
+
+.fire-bad-ending-kicker {
+  color: #c17968;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.22em;
+}
+
+.fire-bad-ending-card strong {
+  display: block;
+  margin-top: 16px;
+  color: var(--brass-bright);
+  font-family: var(--font-ui);
+  font-size: 14px;
+  letter-spacing: 0.16em;
+}
+
+.fire-bad-ending-card p {
+  margin: 14px 0 26px;
+  color: var(--paper-bright);
+  font-family: var(--font-serif);
+  font-size: clamp(20px, 3vw, 27px);
+  line-height: 1.7;
+}
+
+.fire-bad-ending-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
 .fire-side-section .fire-side-label {
   margin-bottom: 5px;
 }

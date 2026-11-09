@@ -11,6 +11,7 @@ import './styles/firecontrol-extra.css'
 import './styles/typography-extra.css'
 import './styles/touch-guard.css'
 import './styles/debug.css'
+import './styles/chapter2.css'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

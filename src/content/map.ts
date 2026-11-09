@@ -83,8 +83,6 @@ export const QUARRY_BLOCK: TownBlock = { x: 636, y: 392, w: 52, h: 42, r: 2 }
 
 export const MAP_LABELS: MapLabel[] = [
   { x: 610, y: 590, text: '石桥镇', kind: 'town', anchor: 'middle' },
-  { x: 420, y: 224, text: '废弃谷仓', kind: 'target', anchor: 'middle' },
-  { x: 662, y: 378, text: '旧采石场', kind: 'target', anchor: 'middle' },
   { x: 200, y: 275, text: '浅水河', kind: 'terrain', anchor: 'middle' },
   { x: 332, y: 572, text: '铁巢补给道', kind: 'road', anchor: 'middle' },
   { x: 752, y: 596, text: '南下公路', kind: 'road', anchor: 'middle' },
@@ -92,6 +90,7 @@ export const MAP_LABELS: MapLabel[] = [
 ]
 
 export interface TacticalMapData {
+  sea?: { path: string }
   river?: { path: string; inner: string }
   roads: { id: string; d: string }[]
   townBlocks: TownBlock[]
@@ -109,6 +108,23 @@ export const DEFAULT_MAP_DATA: TacticalMapData = {
   quarryBlock: QUARRY_BLOCK,
   labels: MAP_LABELS,
   friendlyZone: FRIENDLY_ZONE,
+}
+
+export const STRAIT_MAP: TacticalMapData = {
+  sea: {
+    path: 'M 0 0 H 960 V 470 C 820 455, 730 535, 480 535 C 230 535, 150 455, 0 470 Z',
+  },
+  roads: [{ id: 'coast-road', d: 'M 0 590 C 260 575, 700 575, 960 590' }],
+  townBlocks: [
+    { x: 80, y: 590, w: 120, h: 38, r: 4 },
+    { x: 250, y: 600, w: 90, h: 32, r: 4, filled: true },
+    { x: 580, y: 596, w: 110, h: 36, r: 4 },
+    { x: 740, y: 590, w: 90, h: 38, r: 4 },
+  ],
+  labels: [
+    { x: 480, y: 270, text: '海峡', kind: 'terrain', anchor: 'middle' },
+    { x: 480, y: 680, text: '圣安东港', kind: 'town', anchor: 'middle' },
+  ],
 }
 
 export const ST_ANTON_MAP: TacticalMapData = {
@@ -141,10 +157,6 @@ export const ST_ANTON_MAP: TacticalMapData = {
   ],
   labels: [
     { x: 480, y: 350, text: '圣安东', kind: 'town', anchor: 'middle' },
-    { x: 300, y: 140, text: '城北集结地', kind: 'target', anchor: 'middle' },
-    { x: 180, y: 390, text: '城西弹药点', kind: 'target', anchor: 'middle' },
-    { x: 540, y: 390, text: '圣安东街', kind: 'target', anchor: 'middle' },
-    { x: 420, y: 270, text: '中心广场', kind: 'terrain', anchor: 'middle' },
     { x: 480, y: 680, text: '利伯塔控制区', kind: 'terrain', anchor: 'middle' },
   ],
 }

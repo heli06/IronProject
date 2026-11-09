@@ -101,6 +101,43 @@ class AudioEngine {
     this.fadeElement(element, this.bgmVolume(level), fade)
   }
 
+  playFolkInterlude(): void {
+    if (!this.ctx || !this.synthGain) return
+    if (this.settings.muted || this.settings.sfxVolume <= 0) return
+    const previousKey = this.bgmKey
+    const previousLevel = this.bgmLevel
+    this.stopBgm(600)
+
+    const ctx = this.ctx
+    const start = ctx.currentTime + 0.08
+    const step = 0.43
+    const notes = [
+      293.66, 349.23, 440, 523.25, 440, 349.23, 392, 293.66,
+      349.23, 392, 523.25, 587.33, 523.25, 440, 392, 349.23,
+      293.66, 349.23, 440, 493.88, 440, 392, 349.23, 293.66,
+    ]
+    notes.forEach((frequency, index) => {
+      const noteStart = start + index * step
+      const osc = ctx.createOscillator()
+      const gain = ctx.createGain()
+      osc.type = index % 4 === 0 ? 'sine' : 'triangle'
+      osc.frequency.value = frequency
+      gain.gain.setValueAtTime(0.0001, noteStart)
+      gain.gain.exponentialRampToValueAtTime(0.045, noteStart + 0.035)
+      gain.gain.exponentialRampToValueAtTime(0.0001, noteStart + 0.34)
+      osc.connect(gain)
+      gain.connect(this.synthGain!)
+      osc.start(noteStart)
+      osc.stop(noteStart + 0.4)
+    })
+
+    if (previousKey) {
+      window.setTimeout(() => {
+        this.playBgm(previousKey, { level: previousLevel, fade: 1400 })
+      }, notes.length * step * 1000 + 500)
+    }
+  }
+
   stopBgm(fade = 800): void {
     this.pendingBgm = null
     if (!this.bgm) return

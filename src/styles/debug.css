@@ -1,9 +1,15 @@
-.debug-entry,
-.debug-exit {
+.debug-entry-stack {
   position: fixed;
   left: 12px;
   bottom: calc(12px + env(safe-area-inset-bottom, 0px));
   z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.debug-entry,
+.debug-exit {
   padding: 8px 10px;
   border: 1px dashed rgba(199, 154, 90, 0.58);
   background: rgba(12, 10, 8, 0.92);
@@ -12,6 +18,18 @@
   font-size: 11px;
   letter-spacing: 0.08em;
   cursor: pointer;
+}
+
+.debug-entry {
+  position: static;
+}
+
+.debug-exit {
+  position: fixed;
+  right: 12px;
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  left: auto;
+  z-index: 1000;
 }
 
 .debug-entry:hover,
