@@ -25,6 +25,7 @@ export const DEFAULT_FLAGS: StoryFlags = {
   mariaSaved: false,
   hasPistol: false,
   luciaReported: false,
+  mariaFate: 'unknown',
 }
 
 const CHECKPOINTS: Checkpoint[] = [
@@ -35,6 +36,11 @@ const CHECKPOINTS: Checkpoint[] = [
   'hospital_ready',
   'newspaper',
   'completed',
+  'chapter1',
+  'chapter1_targets',
+  'chapter1_aftermath',
+  'chapter1_flare',
+  'chapter1_done',
 ]
 
 const TEXT_SPEEDS: TextSpeed[] = ['slow', 'normal', 'fast']
@@ -120,6 +126,10 @@ function normalizeFlags(input: unknown): StoryFlags {
     mariaSaved: input.mariaSaved === true,
     hasPistol: input.hasPistol === true,
     luciaReported: input.luciaReported === true,
+    mariaFate:
+      input.mariaFate === 'injured' || input.mariaFate === 'killed'
+        ? input.mariaFate
+        : 'unknown',
   }
 }
 
@@ -181,6 +191,11 @@ export const checkpointLabels: Record<Checkpoint, string> = {
   hospital_ready: '医院任务',
   newspaper: '当晚报纸',
   completed: '序章完成',
+  chapter1: '第1章 · 圣安东',
+  chapter1_targets: '第1章 · 三目标',
+  chapter1_aftermath: '第1章 · 战后',
+  chapter1_flare: '第1章 · 广场照明弹',
+  chapter1_done: '第1章完成',
 }
 
 export function checkpointLabel(checkpoint: Checkpoint): string {

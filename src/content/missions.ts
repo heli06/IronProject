@@ -1,7 +1,14 @@
 import { cellCenter, type Point } from '../game/geometry'
 import { POST_A, POST_B } from './map'
 
-export type MissionId = 'training1' | 'training2' | 'hospital'
+export type MissionId =
+  | 'training1'
+  | 'training2'
+  | 'hospital'
+  | 'stAnton1'
+  | 'stAnton2'
+  | 'stAnton3'
+  | 'stAntonFlare'
 
 export type AmmoCode = 'HE' | 'AP' | 'TEAR' | 'STAR'
 
@@ -48,6 +55,8 @@ export interface Mission {
   ammo: AmmoCode
   observations: [ObservationSpec, ObservationSpec]
   targetCell: string
+  acceptedCells?: string[]
+  confirmationLine?: string
   redZone: RedZone
   training: boolean
   thomasChatter?: boolean
@@ -126,6 +135,88 @@ export const MISSIONS: Record<MissionId, Mission> = {
     hintLine: 'A 哨 070° 与 B 哨 317°，交点在 F 列第 4 行。',
     firePrompt: '两条方位线交会，长按提交',
   },
+  stAnton1: {
+    id: 'stAnton1',
+    title: '圣安东实战 · 第一目标',
+    targetName: '城北集结地',
+    targetDisplay: '目标一 · 城北集结地',
+    orderCode: 'A-7 / 201',
+    ammo: 'HE',
+    observations: [
+      { id: 'A', post: 'A', kind: 'bearing', value: 23.5, label: '方位 023.5°' },
+      { id: 'B', post: 'B', kind: 'bearing', value: 308.5, label: '方位 308.5°' },
+    ],
+    targetCell: 'C2',
+    redZone: zone('C2', 72, '目标区域'),
+    training: false,
+    coach: [],
+    successLine: '确认命中。',
+    wrongLine: '格号不对。重新核对两条方位线。',
+    hintLine: 'A 哨与 B 哨的交点在 C 列第 2 行。',
+    firePrompt: '标绘目标，输入方格编号，长按提交',
+  },
+  stAnton2: {
+    id: 'stAnton2',
+    title: '圣安东实战 · 第二目标',
+    targetName: '城西弹药点',
+    targetDisplay: '目标二 · 城西弹药点',
+    orderCode: 'A-7 / 202',
+    ammo: 'HE',
+    observations: [
+      { id: 'A', post: 'A', kind: 'bearing', value: 19.5, label: '方位 019.5°' },
+      { id: 'B', post: 'B', kind: 'bearing', value: 286.5, label: '方位 286.5°' },
+    ],
+    targetCell: 'B4',
+    redZone: zone('B4', 72, '目标区域'),
+    training: false,
+    coach: [],
+    successLine: '确认命中。',
+    wrongLine: '格号不对。重新核对两条方位线。',
+    hintLine: 'A 哨与 B 哨的交点在 B 列第 4 行。',
+    firePrompt: '标绘目标，输入方格编号，长按提交',
+  },
+  stAnton3: {
+    id: 'stAnton3',
+    title: '圣安东实战 · 第三目标',
+    targetName: '圣安东街指挥所',
+    targetDisplay: '目标三 · 圣安东街',
+    orderCode: 'A-7 / 203',
+    ammo: 'HE',
+    observations: [
+      { id: 'A', post: 'A', kind: 'bearing', value: 65, label: '方位 065°' },
+      { id: 'B', post: 'B', kind: 'bearing', value: 303, label: '方位 303°' },
+    ],
+    targetCell: 'E4',
+    acceptedCells: ['E4', 'D3', 'D4', 'D5', 'E3', 'E5', 'F3', 'F4', 'F5'],
+    redZone: zone('E4', 72, '目标区域'),
+    training: false,
+    coach: [],
+    successLine: '确认命中。',
+    wrongLine: '这个格不在目标区域。重新核对。',
+    hintLine: 'A 哨 065° 与 B 哨 303°，交点在 E 列第 4 行。',
+    firePrompt: '标绘目标，输入方格编号，长按提交',
+  },
+  stAntonFlare: {
+    id: 'stAntonFlare',
+    title: '圣安东 · 广场照明弹',
+    targetName: '中心广场上空',
+    targetDisplay: '目标 · 中心广场上空',
+    orderCode: 'A-7 / 220',
+    ammo: 'STAR',
+    observations: [
+      { id: 'A', post: 'A', kind: 'bearing', value: 44, label: '方位 044°' },
+      { id: 'B', post: 'B', kind: 'bearing', value: 306.5, label: '方位 306.5°' },
+    ],
+    targetCell: 'D3',
+    redZone: zone('D3', 72, '广场上空'),
+    confirmationLine: '礼花已升空。',
+    training: false,
+    coach: [],
+    successLine: '礼花已升空。',
+    wrongLine: '格号不对。重新核对广场位置。',
+    hintLine: '广场方位交会点在 D 列第 3 行。',
+    firePrompt: '标定广场，输入方格编号，选择 STAR，长按发射',
+  },
   hospital: {
     id: 'hospital',
     title: '射击任务 · 前沿目标',
@@ -150,7 +241,15 @@ export const MISSIONS: Record<MissionId, Mission> = {
   },
 }
 
-export const MISSION_LIST = [MISSIONS.training1, MISSIONS.training2, MISSIONS.hospital]
+export const MISSION_LIST = [
+  MISSIONS.training1,
+  MISSIONS.training2,
+  MISSIONS.hospital,
+  MISSIONS.stAnton1,
+  MISSIONS.stAnton2,
+  MISSIONS.stAnton3,
+  MISSIONS.stAntonFlare,
+]
 
 export const OBSERVATION_POSTS = {
   A: POST_A,

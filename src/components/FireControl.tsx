@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import type { Mission } from '../content/missions'
 import { AMMO_BY_CODE, AMMO_TYPES } from '../content/missions'
 import { observationTelegram } from '../content/files'
+import type { TacticalMapData } from '../content/map'
 import { audio } from '../game/audio'
 import {
   computePlotIntersections,
@@ -17,7 +18,8 @@ import { TacticalMap } from './TacticalMap'
 
 interface FireControlProps {
   mission: Mission
-  onFire: () => void
+  mapData?: TacticalMapData
+  onFire?: (cell?: string) => void
   onIntercept?: () => void
   interceptDone?: boolean
 }
@@ -105,7 +107,13 @@ function HoldButton({ disabled, label, onComplete }: HoldButtonProps) {
 const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H']
 const NUMBERS = ['1', '2', '3', '4', '5', '6']
 
-export function FireControl({ mission, onFire, onIntercept, interceptDone = false }: FireControlProps) {
+export function FireControl({
+  mission,
+  mapData,
+  onFire,
+  onIntercept,
+  interceptDone = false,
+}: FireControlProps) {
   const [plots, setPlots] = useState<PlotMap>({})
   const [tool, setTool] = useState<PlotTool | null>(null)
   const [telegramOpen, setTelegramOpen] = useState(false)
@@ -121,6 +129,7 @@ export function FireControl({ mission, onFire, onIntercept, interceptDone = fals
   const [countdown, setCountdown] = useState<number | null>(null)
   const [confirmed, setConfirmed] = useState<'hit' | 'miss' | null>(null)
   const [radioOpen, setRadioOpen] = useState(false)
+  const [firedCell, setFiredCell] = useState<string | null>(null)
   const [flash, setFlash] = useState(false)
   const [impactCell, setImpactCell] = useState<string | null>(null)
   const sidePanelRef = useRef<HTMLElement>(null)
@@ -160,7 +169,7 @@ export function FireControl({ mission, onFire, onIntercept, interceptDone = fals
   const finishMission = () => {
     audio.playSfx('button', { volume: 0.5 })
     setRadioOpen(false)
-    onFire()
+    onFire?.(firedCell ?? mission.targetCell)
   }
 
   const openTelegram = () => {
@@ -285,14 +294,15 @@ export function FireControl({ mission, onFire, onIntercept, interceptDone = fals
     audio.playSfx('button', { volume: 0.18 })
   }
 
-  const startFire = () => {
+  const startFire = (cell: string = mission.targetCell) => {
+    setFiredCell(cell)
     if (mission.postFireLine) {
       setPrefire(true)
       window.setTimeout(() => {
         setPrefire(false)
         setFiring(true)
         setFlash(true)
-        setImpactCell(mission.targetCell)
+        setImpactCell(cell)
         audio.fireSequence()
         window.setTimeout(() => setFlash(false), 220)
         window.setTimeout(() => {
@@ -304,7 +314,7 @@ export function FireControl({ mission, onFire, onIntercept, interceptDone = fals
     }
     setFiring(true)
     setFlash(true)
-    setImpactCell(mission.targetCell)
+    setImpactCell(cell)
     audio.fireSequence()
     window.setTimeout(() => setFlash(false), 220)
     window.setTimeout(() => {
@@ -323,7 +333,7 @@ export function FireControl({ mission, onFire, onIntercept, interceptDone = fals
       setCoachLine('方格编号由字母和数字组成，例如 E4。')
       return
     }
-    if (typed !== mission.targetCell) {
+    if (!(mission.acceptedCells ?? [mission.targetCell]).includes(typed)) {
       const nextErrors = errors + 1
       setErrors(nextErrors)
       setShowHint(nextErrors >= 2)
@@ -338,7 +348,7 @@ export function FireControl({ mission, onFire, onIntercept, interceptDone = fals
       onIntercept?.()
       return
     }
-    startFire()
+    startFire(typed)
   }
 
   const canSubmit = plottedCount === 2 && typed.length === 2 && !busy
@@ -438,6 +448,7 @@ export function FireControl({ mission, onFire, onIntercept, interceptDone = fals
             drawingEnabled={drawingEnabled}
             hint={showHint}
             impactCell={impactCell}
+            mapData={mapData}
             onPlot={handlePlot}
             onCoach={setCoachLine}
           />
@@ -585,7 +596,7 @@ export function FireControl({ mission, onFire, onIntercept, interceptDone = fals
           <div className="fire-radio-card">
             <div className="fire-radio-kicker">INCOMING / 前沿观察哨</div>
             <strong>A 哨 · 托马斯</strong>
-            <p>{confirmed === 'miss' ? '确认未命中。' : '确认命中。'}</p>
+            <p>{confirmed === 'miss' ? '确认未命中。' : (mission.confirmationLine ?? '确认命中。')}</p>
             <span>埃米利奥接收</span>
             <button type="button" className="btn btn-primary fire-radio-continue" onClick={finishMission}>
               继续

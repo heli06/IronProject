@@ -8,6 +8,7 @@ import { TitleScene } from './scenes/TitleScene'
 import { LetterScene } from './scenes/LetterScene'
 import { CinematicScene } from './scenes/CinematicScene'
 import { PrologueScene } from './scenes/PrologueScene'
+import { Chapter1Scene } from './scenes/Chapter1Scene'
 import { EndingScene } from './scenes/EndingScene'
 import { SettingsPanel } from './components/SettingsPanel'
 import { AboutPanel } from './components/AboutPanel'
@@ -24,6 +25,7 @@ export function App() {
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [aboutOpen, setAboutOpen] = useState(false)
   const [debugFireOpen, setDebugFireOpen] = useState(false)
+  const [debugPrologueStage, setDebugPrologueStage] = useState<'afterMission1' | null>(null)
 
   useEffect(() => {
     const unlock = () => audio.unlock()
@@ -67,8 +69,12 @@ export function App() {
 
   const handleContinue = useCallback(() => {
     const checkpoint = save.progress?.checkpoint
-    if (!checkpoint || checkpoint === 'completed') {
+    if (!checkpoint) {
       setScene('title')
+      return
+    }
+    if (checkpoint === 'completed' || checkpoint.startsWith('chapter1')) {
+      setScene('chapter1')
       return
     }
     if (checkpoint === 'letter') {
@@ -95,8 +101,19 @@ export function App() {
   }, [save.progress?.flags, setProgress])
 
   const handlePrologueComplete = useCallback(() => {
-    setScene('ending')
+    setDebugPrologueStage(null)
+    setScene('chapter1')
   }, [])
+
+  const handleChapter1Complete = useCallback(() => {
+    setScene('title')
+  }, [])
+
+  const handleStartChapter1 = useCallback(async () => {
+    const flags = save.progress?.flags ?? DEFAULT_FLAGS
+    await setProgress({ checkpoint: 'chapter1', flags: { ...flags }, completed: false })
+    setScene('chapter1')
+  }, [save.progress?.flags, setProgress])
 
   const handlePrologueExit = useCallback(() => {
     setScene('title')
@@ -127,7 +144,11 @@ export function App() {
       <div className="app-shell">
         <FireControl
           mission={MISSIONS.training1}
-          onFire={() => setDebugFireOpen(false)}
+          onFire={() => {
+            setDebugFireOpen(false)
+            setDebugPrologueStage('afterMission1')
+            setScene('prologue')
+          }}
         />
         <button
           type="button"
@@ -149,6 +170,7 @@ export function App() {
         <TitleScene
           onStartNew={handleStartNew}
           onContinue={handleContinue}
+          onStartChapter1={handleStartChapter1}
           onSettings={() => setSettingsOpen(true)}
           onAbout={() => setAboutOpen(true)}
         />
@@ -160,6 +182,13 @@ export function App() {
           onComplete={handlePrologueComplete}
           onExitToTitle={handlePrologueExit}
           onOpenSettings={() => setSettingsOpen(true)}
+          initialStageOverride={debugPrologueStage ?? undefined}
+        />
+      ) : null}
+      {scene === 'chapter1' ? (
+        <Chapter1Scene
+          onComplete={handleChapter1Complete}
+          onExitToTitle={handlePrologueExit}
         />
       ) : null}
       {scene === 'ending' ? <EndingScene onReturn={handleEndingReturn} /> : null}

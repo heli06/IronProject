@@ -90,3 +90,61 @@ export const MAP_LABELS: MapLabel[] = [
   { x: 752, y: 596, text: '南下公路', kind: 'road', anchor: 'middle' },
   { x: 718, y: 208, text: '北岭支线', kind: 'road', anchor: 'middle' },
 ]
+
+export interface TacticalMapData {
+  river?: { path: string; inner: string }
+  roads: { id: string; d: string }[]
+  townBlocks: TownBlock[]
+  barnBlock?: TownBlock
+  quarryBlock?: TownBlock
+  labels: MapLabel[]
+  friendlyZone?: { x: number; y: number; r: number; label: string }
+}
+
+export const DEFAULT_MAP_DATA: TacticalMapData = {
+  river: { path: RIVER_PATH, inner: RIVER_PATH_INNER },
+  roads: ROADS,
+  townBlocks: TOWN_BLOCKS,
+  barnBlock: BARN_BLOCK,
+  quarryBlock: QUARRY_BLOCK,
+  labels: MAP_LABELS,
+  friendlyZone: FRIENDLY_ZONE,
+}
+
+export const ST_ANTON_MAP: TacticalMapData = {
+  roads: [
+    { id: 'main-east-west', d: 'M 0 360 H 960' },
+    { id: 'main-north-south', d: 'M 480 0 V 720' },
+    { id: 'north-ring', d: 'M 0 170 H 960' },
+    { id: 'south-ring', d: 'M 0 500 H 960' },
+    { id: 'west-avenue', d: 'M 210 0 V 720' },
+    { id: 'east-avenue', d: 'M 760 0 V 720' },
+  ],
+  townBlocks: [
+    { x: 70, y: 70, w: 140, h: 42, r: 4 },
+    { x: 250, y: 58, w: 100, h: 46, r: 4, filled: true },
+    { x: 390, y: 70, w: 130, h: 40, r: 4 },
+    { x: 560, y: 62, w: 110, h: 48, r: 4 },
+    { x: 710, y: 78, w: 150, h: 42, r: 4 },
+    { x: 70, y: 230, w: 140, h: 44, r: 4 },
+    { x: 260, y: 230, w: 120, h: 40, r: 4 },
+    { x: 620, y: 230, w: 150, h: 42, r: 4 },
+    { x: 760, y: 230, w: 120, h: 42, r: 4 },
+    { x: 70, y: 420, w: 130, h: 42, r: 4 },
+    { x: 260, y: 410, w: 150, h: 44, r: 4, filled: true },
+    { x: 650, y: 410, w: 100, h: 42, r: 4 },
+    { x: 780, y: 420, w: 110, h: 42, r: 4 },
+    { x: 120, y: 540, w: 120, h: 40, r: 4 },
+    { x: 300, y: 540, w: 140, h: 40, r: 4 },
+    { x: 520, y: 540, w: 150, h: 40, r: 4 },
+    { x: 700, y: 540, w: 110, h: 40, r: 4 },
+  ],
+  labels: [
+    { x: 480, y: 350, text: '圣安东', kind: 'town', anchor: 'middle' },
+    { x: 300, y: 140, text: '城北集结地', kind: 'target', anchor: 'middle' },
+    { x: 180, y: 390, text: '城西弹药点', kind: 'target', anchor: 'middle' },
+    { x: 540, y: 390, text: '圣安东街', kind: 'target', anchor: 'middle' },
+    { x: 420, y: 270, text: '中心广场', kind: 'terrain', anchor: 'middle' },
+    { x: 480, y: 680, text: '利伯塔控制区', kind: 'terrain', anchor: 'middle' },
+  ],
+}

@@ -12,6 +12,7 @@ interface DialogueBoxProps {
   variant?: 'stage' | 'overlay' | 'chat'
   active?: boolean
   hint?: string
+  nameOverrides?: Partial<Record<SpeakerId, { name?: string; shortName?: string; role?: string }>>
 }
 
 const NO_STANDEE: SpeakerId[] = ['narrator', 'unknown', 'general', 'thomas', 'player']
@@ -29,6 +30,7 @@ export function DialogueBox({
   variant = 'stage',
   active = true,
   hint,
+  nameOverrides,
 }: DialogueBoxProps) {
   const { save } = useGameSave()
   const [index, setIndex] = useState(0)
@@ -149,6 +151,9 @@ export function DialogueBox({
   if (!line) return null
 
   const displayed = chars.slice(0, shown).join('')
+  const override = nameOverrides?.[line.speaker]
+  const speakerName = override?.name ?? (character.name || character.shortName)
+  const speakerRole = override?.role ?? character.role
   const isNarration = line.speaker === 'narrator' || line.variant === 'narration'
   const isRadio = line.variant === 'radio' || line.speaker === 'general' || line.speaker === 'thomas'
   const standeeActive =
@@ -182,8 +187,8 @@ export function DialogueBox({
           <div className="dialogue-main">
             {!isNarration ? (
               <div className="dialogue-speaker-row">
-                <span className="dialogue-speaker">{character.name || character.shortName}</span>
-                {character.role ? <span className="dialogue-role">{character.role}</span> : null}
+                <span className="dialogue-speaker">{speakerName}</span>
+                {speakerRole ? <span className="dialogue-role">{speakerRole}</span> : null}
                 {isRadio ? <span className="radio-tag">无线电</span> : null}
               </div>
             ) : null}

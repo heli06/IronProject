@@ -1,0 +1,231 @@
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { audio } from '../game/audio'
+import { useGameSave } from '../game/SaveContext'
+import { DEFAULT_FLAGS } from '../game/save'
+import type { StoryFlags } from '../game/types'
+import {
+  CHAPTER1_AFTERMATH,
+  CHAPTER1_AWARD,
+  CHAPTER1_FLARE_BRIEF,
+  CHAPTER1_REQUEST,
+  CHAPTER1_TARGETS,
+} from '../content/chapter1'
+import { MISSIONS } from '../content/missions'
+import { ST_ANTON_MAP } from '../content/map'
+import { ST_ANTON_PAPER } from '../content/newspapers'
+import { DialogueBox } from '../components/DialogueBox'
+import { FireControl } from '../components/FireControl'
+import { NewspaperView } from '../components/PaperView'
+import bgTurret from '../../assets/images/bg-turret.webp'
+
+type Stage =
+  | 'title'
+  | 'award'
+  | 'request'
+  | 'targets'
+  | 'mission1'
+  | 'mission2'
+  | 'mission3'
+  | 'aftermath'
+  | 'flareBrief'
+  | 'flare'
+  | 'paper'
+  | 'done'
+
+interface Chapter1SceneProps {
+  onComplete: () => void
+  onExitToTitle: () => void
+}
+
+const SCRIPTS = {
+  award: CHAPTER1_AWARD,
+  request: CHAPTER1_REQUEST,
+  targets: CHAPTER1_TARGETS,
+  aftermath: CHAPTER1_AFTERMATH,
+  flareBrief: CHAPTER1_FLARE_BRIEF,
+}
+
+export function Chapter1Scene({ onComplete, onExitToTitle }: Chapter1SceneProps) {
+  const { save, setProgress } = useGameSave()
+  const initialStage = useMemo<Stage>(() => {
+    switch (save.progress?.checkpoint) {
+      case 'chapter1_targets':
+        return 'mission1'
+      case 'chapter1_aftermath':
+        return 'aftermath'
+      case 'chapter1_flare':
+        return 'flareBrief'
+      case 'chapter1_done':
+        return 'done'
+      default:
+        return 'title'
+    }
+  }, [])
+  const [stage, setStage] = useState<Stage>(initialStage)
+
+  const flags = save.progress?.flags ?? DEFAULT_FLAGS
+  const script = SCRIPTS[stage as keyof typeof SCRIPTS]
+
+  useEffect(() => {
+    audio.startAmbience('hum')
+    audio.playBgm('depot', { level: 0.44 })
+  }, [])
+
+  const saveChapter = useCallback(
+    async (checkpoint: 'chapter1_targets' | 'chapter1_aftermath' | 'chapter1_flare' | 'chapter1_done', nextFlags: StoryFlags = flags) => {
+      await setProgress({ checkpoint, flags: { ...nextFlags }, completed: false })
+    },
+    [flags, setProgress],
+  )
+
+  const handleDialogueComplete = () => {
+    switch (stage) {
+      case 'award':
+        setStage('request')
+        break
+      case 'request':
+        setStage('targets')
+        break
+      case 'targets':
+        void saveChapter('chapter1_targets')
+        setStage('mission1')
+        break
+      case 'aftermath':
+        void saveChapter('chapter1_flare')
+        setStage('flareBrief')
+        break
+      case 'flareBrief':
+        setStage('flare')
+        break
+      default:
+        break
+    }
+  }
+
+  const handleThirdTargetFire = async (cell?: string) => {
+    const fate = cell === MISSIONS.stAnton3.targetCell ? 'killed' : 'injured'
+    const nextFlags: StoryFlags = { ...flags, mariaFate: fate }
+    await saveChapter('chapter1_aftermath', nextFlags)
+    setStage('aftermath')
+  }
+
+  const handlePaperClose = () => {
+    void saveChapter('chapter1_done')
+    setStage('done')
+  }
+
+  if (stage === 'title') {
+    return (
+      <section className="ending-card scene-root chapter1-card">
+        <div className="ending-kicker">CHAPTER 01 / ST. ANTON</div>
+        <div className="ending-title">第1章 · 圣安东</div>
+        <div className="ending-rule" />
+        <div className="ending-sub">王历四十七年 · 九月十三日</div>
+        <div className="ending-sub">利伯塔控制区 · 圣安东</div>
+        <button type="button" className="btn btn-primary" onClick={() => setStage('award')}>
+          开始
+        </button>
+      </section>
+    )
+  }
+
+  if (stage === 'done') {
+    return (
+      <section className="ending-card scene-root chapter1-card">
+        <div className="ending-kicker">CHAPTER 01 / ST. ANTON</div>
+        <div className="ending-title">第1章 · 圣安东</div>
+        <div className="ending-rule" />
+        <div className="ending-sub">完</div>
+        <button type="button" className="btn btn-primary" onClick={onComplete}>
+          返回标题
+        </button>
+      </section>
+    )
+  }
+
+  if (stage === 'paper') {
+    return <NewspaperView paper={ST_ANTON_PAPER} onClose={handlePaperClose} closeLabel="放下报纸" />
+  }
+
+  if (stage === 'mission1') {
+    return (
+      <FireControl
+        mission={MISSIONS.stAnton1}
+        mapData={ST_ANTON_MAP}
+        onFire={() => setStage('mission2')}
+      />
+    )
+  }
+
+  if (stage === 'mission2') {
+    return (
+      <FireControl
+        mission={MISSIONS.stAnton2}
+        mapData={ST_ANTON_MAP}
+        onFire={() => setStage('mission3')}
+      />
+    )
+  }
+
+  if (stage === 'mission3') {
+    return (
+      <FireControl
+        mission={MISSIONS.stAnton3}
+        mapData={ST_ANTON_MAP}
+        onFire={handleThirdTargetFire}
+      />
+    )
+  }
+
+  if (stage === 'flare') {
+    return (
+      <FireControl
+        mission={MISSIONS.stAntonFlare}
+        mapData={ST_ANTON_MAP}
+        onFire={() => setStage('paper')}
+      />
+    )
+  }
+
+  return (
+    <section className="prologue-scene scene-root chapter1-scene">
+      <div className="prologue-backdrop with-art" aria-hidden="true">
+        <div className="prologue-bg-art">
+          <img
+            className="is-art-active"
+            src={bgTurret}
+            alt=""
+            draggable={false}
+          />
+        </div>
+      </div>
+      <div className="scene-shade soft" />
+      <div className="lamp-glow" />
+      <div className="vignette" />
+
+      <header className="top-bar prologue-top">
+        <div className="chapter-label">
+          <strong>第1章</strong>
+          <span>圣安东</span>
+          <span className="prologue-location">王历四十七年 · 九月十三日</span>
+        </div>
+        <div className="top-actions prologue-top-actions">
+          <button type="button" className="btn btn-small" onClick={onExitToTitle}>
+            返回标题
+          </button>
+        </div>
+      </header>
+
+      {script ? (
+        <DialogueBox
+          key={stage}
+          script={script}
+          onComplete={handleDialogueComplete}
+          nameOverrides={{
+            alvaro: { role: '上尉 / 炮长' },
+          }}
+        />
+      ) : null}
+    </section>
+  )
+}

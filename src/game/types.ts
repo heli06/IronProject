@@ -8,6 +8,11 @@ export type Checkpoint =
   | 'hospital_ready'
   | 'newspaper'
   | 'completed'
+  | 'chapter1'
+  | 'chapter1_targets'
+  | 'chapter1_aftermath'
+  | 'chapter1_flare'
+  | 'chapter1_done'
 
 export interface Settings {
   textSpeed: TextSpeed
@@ -22,6 +27,7 @@ export interface StoryFlags {
   mariaSaved: boolean
   hasPistol: boolean
   luciaReported: boolean
+  mariaFate: 'unknown' | 'injured' | 'killed'
 }
 
 export interface Progress {
@@ -38,7 +44,7 @@ export interface SaveData {
   savedAt: number
 }
 
-export type SceneId = 'title' | 'letter' | 'cinematic' | 'prologue' | 'ending'
+export type SceneId = 'title' | 'letter' | 'cinematic' | 'prologue' | 'chapter1' | 'ending'
 
 export type SpeakerId =
   | 'narrator'

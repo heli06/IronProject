@@ -12,7 +12,7 @@ export interface PaperBlock {
 }
 
 export interface NewspaperData {
-  id: 'daily' | 'night'
+  id: 'daily' | 'night' | 'stAnton'
   masthead: string
   edition: string
   date: string
@@ -150,7 +150,42 @@ export const NIGHT_PAPER: NewspaperData = {
   ],
 }
 
+export const ST_ANTON_PAPER: NewspaperData = {
+  id: 'stAnton',
+  masthead: '阿尔登日报',
+  edition: '圣安东版 · 第 116 期',
+  date: '王历四十七年 九月 十四日',
+  headline: '圣安东恢复秩序',
+  deck: '阿尔登军队推进顺利，利伯塔势力向南撤离',
+  stamp: '圣安东版',
+  blocks: [
+    {
+      kind: 'lead',
+      paragraphs: [
+        '昨日，阿尔登军队进入圣安东，恢复该地区秩序。利伯塔方面在短暂接火后向南撤离。行动中，铁巢炮组对敌方阵地实施了精确打击，有效削弱了利伯塔方面的防御能力。',
+        '目前圣安东部分地区供电中断，市政部门正在抢修。军方提醒居民，如遇生活困难可前往临时安置点。',
+      ],
+    },
+    {
+      kind: 'body',
+      title: '广场庆祝晚会举行，蒙特罗将军发表演说',
+      paragraphs: [
+        '当晚22时，城中心广场举行庆祝晚会。奥克塔维奥·蒙特罗将军出席并发表演说，称圣安东的回归是“恢复旧疆域进程中值得纪念的一夜”。演说结束后，铁巢炮组向广场上空发射礼花弹，部队官兵与到场居民共同观看了礼花。',
+      ],
+    },
+    {
+      kind: 'brief',
+      paragraphs: ['铁巢炮组获最高统帅部嘉奖。炮长阿尔瓦罗·德·拉·塞尔纳晋升上尉。'],
+    },
+    {
+      kind: 'brief',
+      paragraphs: ['圣安东市政部门提醒：近期供水管道检修，部分街区水压偏低。请居民提前储水。'],
+    },
+  ],
+}
+
 export const NEWSPAPERS = {
   daily: DAILY_PAPER,
   night: NIGHT_PAPER,
+  stAnton: ST_ANTON_PAPER,
 } as const

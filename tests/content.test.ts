@@ -11,7 +11,14 @@ import {
   TUTORIAL_BRIEFING,
 } from '../src/content/scripts'
 import { MISSION_LIST, MISSIONS } from '../src/content/missions'
-import { NEWSPAPERS } from '../src/content/newspapers'
+import {
+  CHAPTER1_AFTERMATH,
+  CHAPTER1_AWARD,
+  CHAPTER1_FLARE_BRIEF,
+  CHAPTER1_REQUEST,
+  CHAPTER1_TARGETS,
+} from '../src/content/chapter1'
+import { NEWSPAPERS, ST_ANTON_PAPER } from '../src/content/newspapers'
 import { FILE_DOCS, observationTelegram } from '../src/content/files'
 import { cellCenter, cellFromPoint, pointInCircle } from '../src/game/geometry'
 import {
@@ -43,6 +50,11 @@ const SCRIPTS = [
   HOSPITAL_BRIEFING,
   HOSPITAL_INTERCEPT,
   NIGHT_INTRO,
+  CHAPTER1_AWARD,
+  CHAPTER1_REQUEST,
+  CHAPTER1_TARGETS,
+  CHAPTER1_AFTERMATH,
+  CHAPTER1_FLARE_BRIEF,
   ...Object.values(CHAT_SCRIPTS),
 ]
 
@@ -82,6 +94,14 @@ describe('missions', () => {
     const points = missionIntersections(MISSIONS.hospital)
     expect(points).toHaveLength(1)
     expect(cellFromPoint(points[0])?.code).toBe('E4')
+  })
+
+  it('第三目标允许官方格和八邻格，其余格不通过', () => {
+    const accepted = MISSIONS.stAnton3.acceptedCells ?? []
+    expect(accepted).toHaveLength(9)
+    expect(accepted).toEqual(
+      expect.arrayContaining(['E4', 'D3', 'D4', 'D5', 'E3', 'E5', 'F3', 'F4', 'F5']),
+    )
   })
 
   it('手绘数据与任务观测数据得到相同的正确方格', () => {
@@ -151,6 +171,16 @@ describe('newspapers and files', () => {
         true,
       )
     }
+  })
+
+  it('圣安东报纸使用第1章原文标题与两篇简讯', () => {
+    expect(ST_ANTON_PAPER.headline).toBe('圣安东恢复秩序')
+    expect(ST_ANTON_PAPER.blocks.some((block) => block.title?.includes('蒙特罗将军'))).toBe(true)
+    expect(
+      ST_ANTON_PAPER.blocks.some((block) =>
+        block.paragraphs?.some((text) => text.includes('晋升上尉')),
+      ),
+    ).toBe(true)
   })
 
   it('归档文件都有抬头与正文', () => {

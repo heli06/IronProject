@@ -1,15 +1,9 @@
 import { useId, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
 import type { Mission } from '../content/missions'
 import {
-  BARN_BLOCK,
-  FRIENDLY_ZONE,
-  MAP_LABELS,
+  DEFAULT_MAP_DATA,
   MAP_POSTS,
-  QUARRY_BLOCK,
-  RIVER_PATH,
-  RIVER_PATH_INNER,
-  ROADS,
-  TOWN_BLOCKS,
+  type TacticalMapData,
 } from '../content/map'
 import {
   CELL_SIZE,
@@ -47,6 +41,7 @@ interface TacticalMapProps {
   drawingEnabled: boolean
   hint: boolean
   impactCell?: string | null
+  mapData?: TacticalMapData
   onPlot: (post: PlotPost, plot: Plot) => void
   onCoach: (text: string) => void
 }
@@ -76,6 +71,7 @@ export function TacticalMap({
   drawingEnabled,
   hint,
   impactCell,
+  mapData = DEFAULT_MAP_DATA,
   onPlot,
   onCoach,
 }: TacticalMapProps) {
@@ -278,36 +274,44 @@ export function TacticalMap({
         <rect width={MAP_WIDTH} height={MAP_HEIGHT} fill="none" stroke="#6c583c" strokeOpacity="0.35" strokeWidth="2" />
 
         <g className="map-terrain" clipPath={`url(#${clipId})`}>
-          <path d={RIVER_PATH} fill="none" stroke="#6d8791" strokeOpacity="0.34" strokeWidth="30" strokeLinecap="round" />
-          <path d={RIVER_PATH_INNER} fill="none" stroke="#8da4aa" strokeOpacity="0.28" strokeWidth="2" strokeLinecap="round" />
-          <path d={RIVER_PATH} fill="none" stroke="#1f2a2d" strokeOpacity="0.12" strokeWidth="1" strokeLinecap="round" />
+          {mapData.river ? (
+            <>
+              <path d={mapData.river.path} fill="none" stroke="#6d8791" strokeOpacity="0.34" strokeWidth="30" strokeLinecap="round" />
+              <path d={mapData.river.inner} fill="none" stroke="#8da4aa" strokeOpacity="0.28" strokeWidth="2" strokeLinecap="round" />
+              <path d={mapData.river.path} fill="none" stroke="#1f2a2d" strokeOpacity="0.12" strokeWidth="1" strokeLinecap="round" />
+            </>
+          ) : null}
 
-          {ROADS.map((road) => (
+          {mapData.roads.map((road) => (
             <g key={road.id}>
               <path d={road.d} fill="none" stroke="#7b6445" strokeOpacity="0.34" strokeWidth="5" strokeLinecap="round" />
               <path d={road.d} fill="none" stroke="#efe3c9" strokeOpacity="0.26" strokeWidth="1.2" strokeDasharray="5 7" strokeLinecap="round" />
             </g>
           ))}
 
-          <circle
-            cx={FRIENDLY_ZONE.x}
-            cy={FRIENDLY_ZONE.y}
-            r={FRIENDLY_ZONE.r}
-            fill="rgba(93, 116, 134, 0.06)"
-            stroke="#5d7486"
-            strokeOpacity="0.32"
-            strokeWidth="1"
-          />
-          <text
-            x={FRIENDLY_ZONE.x}
-            y={FRIENDLY_ZONE.y - FRIENDLY_ZONE.r - 10}
-            textAnchor="middle"
-            className="map-label friendly"
-          >
-            {FRIENDLY_ZONE.label}
-          </text>
+          {mapData.friendlyZone ? (
+            <>
+              <circle
+                cx={mapData.friendlyZone.x}
+                cy={mapData.friendlyZone.y}
+                r={mapData.friendlyZone.r}
+                fill="rgba(93, 116, 134, 0.06)"
+                stroke="#5d7486"
+                strokeOpacity="0.32"
+                strokeWidth="1"
+              />
+              <text
+                x={mapData.friendlyZone.x}
+                y={mapData.friendlyZone.y - mapData.friendlyZone.r - 10}
+                textAnchor="middle"
+                className="map-label friendly"
+              >
+                {mapData.friendlyZone.label}
+              </text>
+            </>
+          ) : null}
 
-          {TOWN_BLOCKS.map((block, index) => (
+          {mapData.townBlocks.map((block, index) => (
             <rect
               key={`town-${index}`}
               x={block.x}
@@ -322,44 +326,48 @@ export function TacticalMap({
             />
           ))}
 
-          <g>
-            <rect
-              x={BARN_BLOCK.x}
-              y={BARN_BLOCK.y}
-              width={BARN_BLOCK.w}
-              height={BARN_BLOCK.h}
-              rx={BARN_BLOCK.r}
-              fill="rgba(73, 59, 39, 0.2)"
-              stroke="#5d4a31"
-              strokeOpacity="0.42"
-            />
-            <path
-              d={`M${BARN_BLOCK.x + 5} ${BARN_BLOCK.y + 8}h${BARN_BLOCK.w - 10}M${BARN_BLOCK.x + 5} ${BARN_BLOCK.y + 18}h${BARN_BLOCK.w - 10}`}
-              stroke="#5d4a31"
-              strokeOpacity="0.18"
-              strokeWidth="1"
-            />
-          </g>
-          <g>
-            <rect
-              x={QUARRY_BLOCK.x}
-              y={QUARRY_BLOCK.y}
-              width={QUARRY_BLOCK.w}
-              height={QUARRY_BLOCK.h}
-              rx={QUARRY_BLOCK.r}
-              fill="rgba(73, 59, 39, 0.08)"
-              stroke="#5d4a31"
-              strokeOpacity="0.36"
-              strokeDasharray="4 3"
-            />
-            <path
-              d={`M${QUARRY_BLOCK.x + 8} ${QUARRY_BLOCK.y + QUARRY_BLOCK.h - 8}l12-18 10 12 9-16 14 22`}
-              fill="none"
-              stroke="#5d4a31"
-              strokeOpacity="0.28"
-              strokeWidth="1"
-            />
-          </g>
+          {mapData.barnBlock ? (
+            <g>
+              <rect
+                x={mapData.barnBlock.x}
+                y={mapData.barnBlock.y}
+                width={mapData.barnBlock.w}
+                height={mapData.barnBlock.h}
+                rx={mapData.barnBlock.r}
+                fill="rgba(73, 59, 39, 0.2)"
+                stroke="#5d4a31"
+                strokeOpacity="0.42"
+              />
+              <path
+                d={`M${mapData.barnBlock.x + 5} ${mapData.barnBlock.y + 8}h${mapData.barnBlock.w - 10}M${mapData.barnBlock.x + 5} ${mapData.barnBlock.y + 18}h${mapData.barnBlock.w - 10}`}
+                stroke="#5d4a31"
+                strokeOpacity="0.18"
+                strokeWidth="1"
+              />
+            </g>
+          ) : null}
+          {mapData.quarryBlock ? (
+            <g>
+              <rect
+                x={mapData.quarryBlock.x}
+                y={mapData.quarryBlock.y}
+                width={mapData.quarryBlock.w}
+                height={mapData.quarryBlock.h}
+                rx={mapData.quarryBlock.r}
+                fill="rgba(73, 59, 39, 0.08)"
+                stroke="#5d4a31"
+                strokeOpacity="0.36"
+                strokeDasharray="4 3"
+              />
+              <path
+                d={`M${mapData.quarryBlock.x + 8} ${mapData.quarryBlock.y + mapData.quarryBlock.h - 8}l12-18 10 12 9-16 14 22`}
+                fill="none"
+                stroke="#5d4a31"
+                strokeOpacity="0.28"
+                strokeWidth="1"
+              />
+            </g>
+          ) : null}
 
           {[0, 120, 240, 360, 480, 600].map((y) => (
             <line key={`contour-${y}`} x1="0" y1={y + 34} x2={MAP_WIDTH} y2={y + 34} stroke="#6b5a3f" strokeOpacity="0.06" strokeWidth="1" />
@@ -532,7 +540,7 @@ export function TacticalMap({
         ) : null}
 
         <g className="map-annotations" pointerEvents="none">
-          {MAP_LABELS.map((label) => (
+          {mapData.labels.map((label) => (
             <text
               key={`${label.text}-${label.x}-${label.y}`}
               x={label.x}

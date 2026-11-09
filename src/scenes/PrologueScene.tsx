@@ -66,17 +66,24 @@ interface PrologueSceneProps {
   onComplete: () => void
   onExitToTitle: () => void
   onOpenSettings: () => void
+  initialStageOverride?: Stage
 }
 
-export function PrologueScene({ onComplete, onExitToTitle, onOpenSettings }: PrologueSceneProps) {
+export function PrologueScene({
+  onComplete,
+  onExitToTitle,
+  onOpenSettings,
+  initialStageOverride,
+}: PrologueSceneProps) {
   const { save, setProgress, updateSettings } = useGameSave()
   const initialStage = useMemo<Stage>(() => {
+    if (initialStageOverride) return initialStageOverride
     const checkpoint = save.progress?.checkpoint
     if (checkpoint === 'freeroam') return 'freeRoam'
     if (checkpoint === 'hospital_ready') return 'hospitalMission'
     if (checkpoint === 'newspaper' || checkpoint === 'completed') return 'nightPaper'
     return 'opening'
-  }, [])
+  }, [initialStageOverride])
   const [stage, setStage] = useState<Stage>(initialStage)
   const [stageVisible, setStageVisible] = useState(initialStage !== 'opening')
   const [fileRackOpen, setFileRackOpen] = useState(false)
@@ -103,6 +110,7 @@ export function PrologueScene({ onComplete, onExitToTitle, onOpenSettings }: Pro
         mariaSaved: false,
         hasPistol: false,
         luciaReported: false,
+        mariaFate: 'unknown',
       }
       void setProgress({ checkpoint, flags: { ...flags }, completed: checkpoint === 'completed' })
     },
@@ -251,8 +259,9 @@ export function PrologueScene({ onComplete, onExitToTitle, onOpenSettings }: Pro
       mariaSaved: false,
       hasPistol: false,
       luciaReported: false,
+      mariaFate: 'unknown',
     }
-    await setProgress({ checkpoint: 'completed', flags: { ...flags }, completed: true })
+    await setProgress({ checkpoint: 'chapter1', flags: { ...flags }, completed: false })
     onComplete()
   }
 

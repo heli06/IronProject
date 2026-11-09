@@ -8,14 +8,27 @@ import bgTurret from '../../assets/images/bg-turret.webp'
 interface TitleSceneProps {
   onStartNew: () => void
   onContinue: () => void
+  onStartChapter1: () => void
   onSettings: () => void
   onAbout: () => void
 }
 
-export function TitleScene({ onStartNew, onContinue, onSettings, onAbout }: TitleSceneProps) {
+export function TitleScene({
+  onStartNew,
+  onContinue,
+  onStartChapter1,
+  onSettings,
+  onAbout,
+}: TitleSceneProps) {
   const { save, canSave, error, saving, retryLoad, updateSettings } = useGameSave()
   const progress = save.progress
-  const completed = progress?.completed === true
+  const checkpoint = progress?.checkpoint
+  const chapter1Done = checkpoint === 'chapter1_done'
+  const chapter1Started =
+    (Boolean(checkpoint?.startsWith('chapter1')) && checkpoint !== 'chapter1_done') ||
+    checkpoint === 'completed'
+  const prologueDone = chapter1Started || chapter1Done || progress?.completed === true
+  const completed = prologueDone
   const hasProgress = Boolean(progress)
   const [newGameOpen, setNewGameOpen] = useState(false)
   const [chaptersOpen, setChaptersOpen] = useState(false)
@@ -39,6 +52,16 @@ export function TitleScene({ onStartNew, onContinue, onSettings, onAbout }: Titl
   const startFromChapter = () => {
     setChaptersOpen(false)
     requestNewGame()
+  }
+
+  const startChapter1 = () => {
+    setChaptersOpen(false)
+    onStartChapter1()
+  }
+
+  const continueChapter1 = () => {
+    setChaptersOpen(false)
+    onContinue()
   }
 
   const handleRetry = async () => {
@@ -103,14 +126,30 @@ export function TitleScene({ onStartNew, onContinue, onSettings, onAbout }: Titl
         </div>
 
         <div className="title-menu">
-          {completed ? (
+          {chapter1Done ? (
             <>
-              <button type="button" className="btn btn-primary title-main-btn" onClick={requestNewGame}>
-                重玩序章
+              <button type="button" className="btn btn-primary title-main-btn" onClick={onStartChapter1}>
+                重玩第1章
               </button>
-              <div className="title-progress">序章已完成</div>
+              <div className="title-progress">第1章已完成</div>
               <button type="button" className="btn title-secondary-btn" onClick={() => setChaptersOpen(true)}>
                 章节选择
+              </button>
+              <button type="button" className="btn title-secondary-btn" onClick={requestNewGame}>
+                重玩序章
+              </button>
+            </>
+          ) : chapter1Started ? (
+            <>
+              <button type="button" className="btn btn-primary title-main-btn" onClick={onContinue}>
+                继续第1章
+              </button>
+              <div className="title-progress">
+                {checkpointLabel(checkpoint ?? 'chapter1')}
+                {save.savedAt ? ` · ${formatSavedAt(save.savedAt)}` : ''}
+              </div>
+              <button type="button" className="btn title-secondary-btn" onClick={requestNewGame}>
+                重玩序章
               </button>
             </>
           ) : hasProgress ? (
@@ -214,9 +253,29 @@ export function TitleScene({ onStartNew, onContinue, onSettings, onAbout }: Titl
               </button>
             </div>
           </div>
+          <div className="chapter-card">
+            <div>
+              <div className="chapter-card-kicker">第1章</div>
+              <div className="chapter-card-title">圣安东</div>
+              <div className="chapter-card-meta">圣安东 · 王历四十七年九月</div>
+            </div>
+            <div className="chapter-card-side">
+              <span className={`chapter-state ${chapter1Done ? 'done' : ''}`}>
+                {chapter1Done ? '已完成' : chapter1Started ? '进行中' : '未开始'}
+              </span>
+              <button
+                type="button"
+                className="btn btn-small"
+                onClick={chapter1Done ? startChapter1 : chapter1Started ? continueChapter1 : startChapter1}
+                disabled={!prologueDone}
+              >
+                {chapter1Done ? '重玩第1章' : chapter1Started ? '继续第1章' : '开始第1章'}
+              </button>
+            </div>
+          </div>
         </div>
         <p className="modal-copy muted">
-          后续章节开放后，会在这里加入章节选择与关键分支点。当前只需重玩整段序章。
+          第1章已开放；后续章节会继续加入这里。
         </p>
       </Modal>
 
