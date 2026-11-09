@@ -114,6 +114,7 @@ export function FireControl({ mission, onFire, onIntercept, interceptDone = fals
   const [errors, setErrors] = useState(0)
   const [showHint, setShowHint] = useState(false)
   const [coachLine, setCoachLine] = useState('先打开观察哨电文。')
+  const [mobileGuideOpen, setMobileGuideOpen] = useState(false)
   const [paused, setPaused] = useState(false)
   const [prefire, setPrefire] = useState(false)
   const [firing, setFiring] = useState(false)
@@ -122,6 +123,7 @@ export function FireControl({ mission, onFire, onIntercept, interceptDone = fals
   const [radioOpen, setRadioOpen] = useState(false)
   const [flash, setFlash] = useState(false)
   const [impactCell, setImpactCell] = useState<string | null>(null)
+  const sidePanelRef = useRef<HTMLElement>(null)
 
   const telegramDoc = useMemo(() => observationTelegram(mission), [mission])
   const plottedCount = Object.keys(plots).length
@@ -213,6 +215,12 @@ export function FireControl({ mission, onFire, onIntercept, interceptDone = fals
       return
     }
     setCoachLine('两条观测都落图了。自己读出交点在哪一格，输入右侧。')
+    if (
+      mission.id === 'training1' &&
+      window.matchMedia('(max-width: 950px)').matches
+    ) {
+      setMobileGuideOpen(true)
+    }
   }
 
   const clearPlots = () => {
@@ -222,6 +230,7 @@ export function FireControl({ mission, onFire, onIntercept, interceptDone = fals
     setErrors(0)
     setShowHint(false)
     setImpactCell(null)
+    setMobileGuideOpen(false)
     setCoachLine('标绘已清除。重新从 A / B 哨位开始。')
     audio.playSfx('button', { volume: 0.2 })
   }
@@ -234,13 +243,20 @@ export function FireControl({ mission, onFire, onIntercept, interceptDone = fals
     setErrors(0)
     setShowHint(false)
     setImpactCell(null)
+    setMobileGuideOpen(false)
     setCoachLine('标绘已自动装订。检查方格，长按提交复核。')
     audio.playSfx('button', { volume: 0.3 })
+  }
+
+  const scrollToInput = () => {
+    setMobileGuideOpen(false)
+    sidePanelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }
 
   const pressLetter = (letter: string) => {
     if (busy) return
     if (typed.length >= 2) return
+    setMobileGuideOpen(false)
     setTyped(letter)
     audio.synthClick()
   }
@@ -429,9 +445,25 @@ export function FireControl({ mission, onFire, onIntercept, interceptDone = fals
             <span className="fire-coach-label">卡洛斯</span>
             <span>{coachLine || mission.firePrompt}</span>
           </div>
+
+          {mobileGuideOpen ? (
+            <div className="mobile-input-guide">
+              <strong>图画好了</strong>
+              <span>地图下方还有方格输入和弹种选择。</span>
+              <button type="button" onClick={scrollToInput}>
+                去输入坐标 ↓
+              </button>
+            </div>
+          ) : null}
+
+          {plottedCount === 2 && typed.length === 0 && !mobileGuideOpen ? (
+            <button type="button" className="mobile-input-jump" onClick={scrollToInput}>
+              输入坐标 ↓
+            </button>
+          ) : null}
         </div>
 
-        <aside className="fire-side-panel">
+        <aside className="fire-side-panel" ref={sidePanelRef}>
           <div className="fire-side-section">
             <div className="fire-side-label">方格输入</div>
             <div className="coordinate-display">

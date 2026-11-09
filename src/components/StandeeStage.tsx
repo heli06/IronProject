@@ -18,6 +18,14 @@ const SLOT_X: Record<number, number[]> = {
   4: [18, 39, 61, 82],
 }
 
+// 各原图取景不同，按头部占比单独校准；不做整体高度拉伸
+const STANDEE_SCALE: Partial<Record<SpeakerId, number>> = {
+  alvaro: 1,
+  lucia: 0.94,
+  carlos: 1,
+  emilio: 1,
+}
+
 export function StandeeStage({ cast, present, active, variant = 'stage' }: StandeeStageProps) {
   const slots = cast
     .filter((id) => Boolean(CHARACTERS[id]?.portrait))
@@ -39,6 +47,7 @@ export function StandeeStage({ cast, present, active, variant = 'stage' }: Stand
               {
                 '--speaker': character.color,
                 '--slot-x': `${positions[index] ?? 50}%`,
+                '--standee-scale': STANDEE_SCALE[id] ?? 1,
               } as CSSProperties
             }
           >

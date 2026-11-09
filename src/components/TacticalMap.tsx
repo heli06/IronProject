@@ -89,6 +89,25 @@ export function TacticalMap({
   const impactPoint = impactCell ? cellCenter(impactCell) : null
   const hintPoint = mission.targetCell ? cellCenter(mission.targetCell) : null
   const hintPlots = hint ? missionPlots(mission) : null
+  const plotEntries = Object.values(plots)
+  const lastPlot = plotEntries[plotEntries.length - 1] ?? null
+  const displayPlot = drag
+    ? { post: drag.post, kind: drag.kind, value: drag.value }
+    : lastPlot
+  const overflowFor = (post: PlotPost, kind: PlotTool, value: number) => {
+    if (kind !== 'distance') return false
+    const origin = postPoint(post)
+    const radius = kmToPx(value)
+    return (
+      origin.x - radius < 0 ||
+      origin.x + radius > MAP_WIDTH ||
+      origin.y - radius < 0 ||
+      origin.y + radius > MAP_HEIGHT
+    )
+  }
+  const displayOverflow = displayPlot
+    ? overflowFor(displayPlot.post, displayPlot.kind, displayPlot.value)
+    : false
 
   const setDrag = (next: DragState | null) => {
     dragRef.current = next
@@ -540,15 +559,33 @@ export function TacticalMap({
           </text>
         </g>
       </svg>
-      <div className="map-hover-readout">
+
+      {drag ? (
+        <div
+          className={`map-live-readout ${displayOverflow ? 'is-overflow' : ''}`}
+          aria-live="polite"
+        >
+          <span className="map-live-kicker">当前读数</span>
+          <strong>
+            {drag.kind === 'bearing'
+              ? `方位 ${formatBearing(drag.value)}°`
+              : `距离 ${drag.value.toFixed(1)} km`}
+          </strong>
+          {displayOverflow ? <span className="map-live-warning">超出图幅</span> : null}
+        </div>
+      ) : null}
+
+      <div className={`map-hover-readout ${displayOverflow ? 'is-overflow' : ''}`}>
         <span>
-          {drag
-            ? `${drag.kind === 'bearing' ? '方位线' : '距离圆'} ${drag.kind === 'bearing' ? `${formatBearing(drag.value)}°` : `${drag.value.toFixed(1)} km`}`
+          {displayPlot
+            ? `${displayPlot.kind === 'bearing' ? '方位' : '距离'} ${displayPlot.kind === 'bearing' ? `${formatBearing(displayPlot.value)}°` : `${displayPlot.value.toFixed(1)} km`}`
             : drawingEnabled
               ? '从 A / B 哨位按住拖出'
               : '先读观察哨电文'}
         </span>
-        <span className="map-hover-scale">比例 1 : 25 000</span>
+        <span className="map-hover-scale">
+          {displayOverflow ? '超出图幅 · ' : ''}比例 1 : 25 000
+        </span>
       </div>
     </div>
   )
