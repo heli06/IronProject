@@ -1,0 +1,158 @@
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
+import { CHARACTERS } from '../content/characters'
+import { useGameSave } from '../game/SaveContext'
+import { audio } from '../game/audio'
+import type { Script, ScriptLine } from '../game/types'
+import { CharacterPortrait } from './CharacterPortrait'
+
+interface DialogueBoxProps {
+  script: Script
+  onComplete: () => void
+  onLine?: (line: ScriptLine, index: number) => void
+  variant?: 'stage' | 'overlay' | 'chat'
+  active?: boolean
+  showPortrait?: boolean
+  hint?: string
+}
+
+const SPEED_MS = {
+  slow: 58,
+  normal: 30,
+  fast: 13,
+} as const
+
+export function DialogueBox({
+  script,
+  onComplete,
+  onLine,
+  variant = 'stage',
+  active = true,
+  showPortrait = true,
+  hint,
+}: DialogueBoxProps) {
+  const { save } = useGameSave()
+  const [index, setIndex] = useState(0)
+  const [shown, setShown] = useState(0)
+  const [typing, setTyping] = useState(true)
+  const frameRef = useRef<number | null>(null)
+  const clickCountRef = useRef(0)
+  const line = script.lines[index]
+  const chars = useMemo(() => (line ? Array.from(line.text) : []), [line])
+  const character = line ? CHARACTERS[line.speaker] : CHARACTERS.narrator
+
+  useEffect(() => {
+    setIndex(0)
+    setShown(0)
+    setTyping(true)
+  }, [script.id])
+
+  useEffect(() => {
+    if (!line) return
+    setShown(0)
+    setTyping(true)
+    clickCountRef.current = 0
+    onLine?.(line, index)
+
+    const speed = SPEED_MS[save.settings.textSpeed] ?? SPEED_MS.normal
+    const start = performance.now()
+    const total = Array.from(line.text).length
+
+    const step = (now: number) => {
+      const count = Math.min(total, Math.max(0, Math.floor((now - start) / speed)))
+      setShown(count)
+      if (Math.floor(count / 3) > clickCountRef.current) {
+        clickCountRef.current = Math.floor(count / 3)
+        audio.synthClick()
+      }
+      if (count < total) {
+        frameRef.current = requestAnimationFrame(step)
+      } else {
+        setTyping(false)
+        frameRef.current = null
+      }
+    }
+    frameRef.current = requestAnimationFrame(step)
+    return () => {
+      if (frameRef.current) cancelAnimationFrame(frameRef.current)
+      frameRef.current = null
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [index, line, save.settings.textSpeed])
+
+  const advance = useCallback(() => {
+    if (!line) return
+    if (typing) {
+      if (frameRef.current) cancelAnimationFrame(frameRef.current)
+      frameRef.current = null
+      setShown(Array.from(line.text).length)
+      setTyping(false)
+      return
+    }
+    audio.playSfx('button', { volume: 0.22 })
+    if (index + 1 < script.lines.length) {
+      setIndex((value) => value + 1)
+    } else {
+      onComplete()
+    }
+  }, [index, line, onComplete, script.lines.length, typing])
+
+  useEffect(() => {
+    if (!active) return
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== ' ' && event.key !== 'Enter') return
+      const target = event.target as HTMLElement | null
+      if (target && /^(INPUT|TEXTAREA|BUTTON|SELECT)$/.test(target.tagName)) return
+      event.preventDefault()
+      advance()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [active, advance])
+
+  if (!line) return null
+
+  const displayed = chars.slice(0, shown).join('')
+  const isNarration = line.speaker === 'narrator' || line.variant === 'narration'
+  const isRadio = line.variant === 'radio' || line.speaker === 'general' || line.speaker === 'thomas'
+
+  return (
+    <div
+      className={`dialogue-wrap ${variant} ${isNarration ? 'is-narration' : ''}`}
+      onPointerDown={(event) => {
+        if (event.button !== 0) return
+        advance()
+      }}
+      role="button"
+      tabIndex={0}
+      aria-label="点击继续对话"
+      data-speaker={line.speaker}
+    >
+      <div
+        className={`dialogue-box ${isNarration ? 'narration' : ''} ${isRadio ? 'radio' : ''}`}
+        style={{ '--speaker': character.color } as CSSProperties}
+      >
+        {showPortrait && !isNarration && !isRadio ? (
+          <CharacterPortrait id={line.speaker} size="medium" className="dialogue-portrait" />
+        ) : null}
+
+        <div className="dialogue-main">
+          {!isNarration ? (
+            <div className="dialogue-speaker-row">
+              <span className="dialogue-speaker">{character.name || character.shortName}</span>
+              {character.role ? <span className="dialogue-role">{character.role}</span> : null}
+              {isRadio ? <span className="radio-tag">无线电</span> : null}
+            </div>
+          ) : null}
+          <p className={`dialogue-text ${isRadio ? 'radio-text' : ''}`}>
+            {displayed}
+            {typing ? <span className="type-caret" /> : null}
+          </p>
+          <div className="dialogue-foot">
+            <span className="dialogue-hint">{hint || (typing ? '点击显示整句' : '点击继续')}</span>
+            {!typing ? <span className="dialogue-next" aria-hidden="true" /> : null}
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}

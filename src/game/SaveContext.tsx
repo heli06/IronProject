@@ -1,0 +1,338 @@
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react'
+import { audio } from './audio'
+import {
+  LumimakerSaveStore,
+  createDefaultSave,
+  createProgress,
+  decodeSaveCode,
+  downloadSaveFile,
+  encodeSaveCode,
+  parseImport,
+  toSaveError,
+  type SaveStore,
+} from './save'
+import { initPlatform, resetPlatformInit, sdk } from './platform'
+import type { Checkpoint, Progress, SaveData, Settings } from './types'
+
+export interface BootResult {
+  save: SaveData
+  canSave: boolean
+  error: string | null
+  store: SaveStore | null
+}
+
+let bootPromise: Promise<BootResult> | null = null
+
+async function boot(): Promise<BootResult> {
+  const platform = await initPlatform()
+  if (!platform.ready) {
+    return {
+      save: createDefaultSave(),
+      canSave: false,
+      error: platform.error || '运行环境初始化失败，进度不会保存',
+      store: null,
+    }
+  }
+  if (!platform.loggedIn) {
+    return {
+      save: createDefaultSave(),
+      canSave: false,
+      error: '未登录，进度不会保存。可在幻光内登录后重试。',
+      store: new LumimakerSaveStore(),
+    }
+  }
+
+  const store = new LumimakerSaveStore()
+  try {
+    const loaded = await store.load()
+    return {
+      save: loaded ?? createDefaultSave(),
+      canSave: true,
+      error: null,
+      store,
+    }
+  } catch (error) {
+    const info = toSaveError(error)
+    return {
+      save: createDefaultSave(),
+      canSave: false,
+      error: `存档读取失败：${info.message}。为避免覆盖云端进度，本次不会自动保存。`,
+      store,
+    }
+  }
+}
+
+function getBoot(): Promise<BootResult> {
+  if (!bootPromise) bootPromise = boot()
+  return bootPromise
+}
+
+async function copyText(text: string): Promise<void> {
+  if (navigator.clipboard?.writeText) {
+    await navigator.clipboard.writeText(text)
+    return
+  }
+  const textarea = document.createElement('textarea')
+  textarea.value = text
+  textarea.style.position = 'fixed'
+  textarea.style.opacity = '0'
+  document.body.appendChild(textarea)
+  textarea.select()
+  document.execCommand('copy')
+  textarea.remove()
+}
+
+export interface SaveContextValue {
+  save: SaveData
+  status: 'loading' | 'ready'
+  canSave: boolean
+  error: string | null
+  saving: boolean
+  lastSavedAt: number
+  updateSettings: (patch: Partial<Settings>) => void
+  setProgress: (progress: Progress | null, options?: { persist?: boolean }) => Promise<void>
+  startNewGame: () => Promise<void>
+  clearProgress: () => Promise<void>
+  retryLoad: () => Promise<void>
+  importText: (text: string) => Promise<void>
+  importCode: (code: string) => Promise<void>
+  exportFile: () => void
+  copySaveCode: () => Promise<void>
+  dismissError: () => void
+}
+
+const SaveContext = createContext<SaveContextValue | null>(null)
+
+export function SaveProvider({ children }: { children: ReactNode }) {
+  const [save, setSave] = useState<SaveData>(() => createDefaultSave())
+  const [status, setStatus] = useState<'loading' | 'ready'>('loading')
+  const [canSave, setCanSaveState] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const [saving, setSaving] = useState(false)
+  const [lastSavedAt, setLastSavedAt] = useState(0)
+
+  const saveRef = useRef(save)
+  const storeRef = useRef<SaveStore | null>(null)
+  const canSaveRef = useRef(false)
+  const writeChainRef = useRef<Promise<void>>(Promise.resolve())
+  const settingsTimerRef = useRef<number | null>(null)
+
+  const commit = useCallback((next: SaveData) => {
+    saveRef.current = next
+    setSave(next)
+  }, [])
+
+  const setCanSave = useCallback((value: boolean) => {
+    canSaveRef.current = value
+    setCanSaveState(value)
+  }, [])
+
+  const applyBootResult = useCallback(
+    (result: BootResult) => {
+      storeRef.current = result.store
+      setCanSave(result.canSave)
+      setError(result.error)
+      commit(result.save)
+      audio.applySettings(result.save.settings)
+      setStatus('ready')
+    },
+    [commit, setCanSave],
+  )
+
+  useEffect(() => {
+    let alive = true
+    getBoot().then((result) => {
+      if (!alive) return
+      applyBootResult(result)
+    })
+    return () => {
+      alive = false
+      if (settingsTimerRef.current) window.clearTimeout(settingsTimerRef.current)
+    }
+  }, [applyBootResult])
+
+  const enqueueWrite = useCallback(
+    (next: SaveData): Promise<void> => {
+      if (!canSaveRef.current || !storeRef.current) return Promise.resolve()
+      const store = storeRef.current
+      const run = writeChainRef.current
+        .catch(() => undefined)
+        .then(async () => {
+          setSaving(true)
+          await store.save(next)
+          setLastSavedAt(Date.now())
+          setSaving(false)
+          setError(null)
+        })
+        .catch((err) => {
+          setSaving(false)
+          const info = toSaveError(err)
+          setError(`保存失败：${info.message}`)
+          throw err
+        })
+      writeChainRef.current = run.catch(() => undefined)
+      return run
+    },
+    [],
+  )
+
+  const persist = useCallback(
+    (next: SaveData): Promise<void> => {
+      if (settingsTimerRef.current) {
+        window.clearTimeout(settingsTimerRef.current)
+        settingsTimerRef.current = null
+      }
+      return enqueueWrite(next)
+    },
+    [enqueueWrite],
+  )
+
+  const scheduleSettingsWrite = useCallback(() => {
+    if (!canSaveRef.current) return
+    if (settingsTimerRef.current) window.clearTimeout(settingsTimerRef.current)
+    settingsTimerRef.current = window.setTimeout(() => {
+      settingsTimerRef.current = null
+      void enqueueWrite(saveRef.current)
+    }, 600)
+  }, [enqueueWrite])
+
+  const updateSettings = useCallback(
+    (patch: Partial<Settings>) => {
+      const next: SaveData = {
+        ...saveRef.current,
+        settings: { ...saveRef.current.settings, ...patch },
+        savedAt: Date.now(),
+      }
+      commit(next)
+      audio.applySettings(next.settings)
+      scheduleSettingsWrite()
+    },
+    [commit, scheduleSettingsWrite],
+  )
+
+  const setProgress = useCallback(
+    async (progress: Progress | null, options: { persist?: boolean } = {}) => {
+      const next: SaveData = {
+        ...saveRef.current,
+        progress,
+        savedAt: Date.now(),
+      }
+      commit(next)
+      if (options.persist !== false) await persist(next)
+    },
+    [commit, persist],
+  )
+
+  const startNewGame = useCallback(async () => {
+    await setProgress(createProgress('letter'))
+  }, [setProgress])
+
+  const clearProgress = useCallback(async () => {
+    await setProgress(null)
+  }, [setProgress])
+
+  const retryLoad = useCallback(async () => {
+    setStatus('loading')
+    setError(null)
+    resetPlatformInit()
+    bootPromise = null
+    try {
+      await sdk.ready()
+      if (!sdk.isLoggedIn()) await sdk.requireLogin()
+    } catch {
+      // boot 会给出更准确的结果
+    }
+    const result = await getBoot()
+    applyBootResult(result)
+  }, [applyBootResult])
+
+  const importText = useCallback(
+    async (text: string) => {
+      const imported = parseImport(text)
+      commit(imported)
+      audio.applySettings(imported.settings)
+      await persist(imported)
+    },
+    [commit, persist],
+  )
+
+  const importCode = useCallback(
+    async (code: string) => {
+      const imported = decodeSaveCode(code)
+      commit(imported)
+      audio.applySettings(imported.settings)
+      await persist(imported)
+    },
+    [commit, persist],
+  )
+
+  const exportFile = useCallback(() => {
+    downloadSaveFile(saveRef.current)
+  }, [])
+
+  const copySaveCode = useCallback(async () => {
+    await copyText(encodeSaveCode(saveRef.current))
+  }, [])
+
+  const dismissError = useCallback(() => setError(null), [])
+
+  const value = useMemo<SaveContextValue>(
+    () => ({
+      save,
+      status,
+      canSave,
+      error,
+      saving,
+      lastSavedAt,
+      updateSettings,
+      setProgress,
+      startNewGame,
+      clearProgress,
+      retryLoad,
+      importText,
+      importCode,
+      exportFile,
+      copySaveCode,
+      dismissError,
+    }),
+    [
+      save,
+      status,
+      canSave,
+      error,
+      saving,
+      lastSavedAt,
+      updateSettings,
+      setProgress,
+      startNewGame,
+      clearProgress,
+      retryLoad,
+      importText,
+      importCode,
+      exportFile,
+      copySaveCode,
+      dismissError,
+    ],
+  )
+
+  return <SaveContext.Provider value={value}>{children}</SaveContext.Provider>
+}
+
+export function useGameSave(): SaveContextValue {
+  const value = useContext(SaveContext)
+  if (!value) throw new Error('useGameSave 必须在 SaveProvider 内使用')
+  return value
+}
+
+export function checkpointFromProgress(progress: Progress | null): Checkpoint | null {
+  return progress?.checkpoint ?? null
+}

@@ -1,0 +1,129 @@
+import { cellCenter, type Point } from '../game/geometry'
+import { POST_A, POST_B } from './map'
+
+export type MissionId = 'training1' | 'training2' | 'hospital'
+
+export interface ObservationSpec {
+  id: string
+  post: 'A' | 'B' | 'C'
+  kind: 'bearing' | 'distance'
+  value: number
+  label: string
+}
+
+export interface RedZone {
+  x: number
+  y: number
+  r: number
+  label: string
+}
+
+export interface Mission {
+  id: MissionId
+  title: string
+  targetName: string
+  orderCode: string
+  ammo: 'HE'
+  observations: [ObservationSpec, ObservationSpec]
+  targetCell: string
+  redZone: RedZone
+  training: boolean
+  interceptFirstSubmit?: boolean
+  coach: string[]
+  successLine: string
+  wrongLine: string
+  hintLine: string
+  firePrompt: string
+  postFireLine?: string
+}
+
+const centerOf = (cell: string): Point => {
+  const point = cellCenter(cell)
+  if (!point) throw new Error(`未知方格：${cell}`)
+  return point
+}
+
+const zone = (cell: string, r: number, label: string): RedZone => ({
+  ...centerOf(cell),
+  r,
+  label,
+})
+
+export const MISSIONS: Record<MissionId, Mission> = {
+  training1: {
+    id: 'training1',
+    title: '实弹炮击演习 · 第一目标',
+    targetName: '废弃谷仓',
+    orderCode: 'T-01',
+    ammo: 'HE',
+    observations: [
+      { id: 'A', post: 'A', kind: 'bearing', value: 44, label: '方位 044°' },
+      { id: 'B', post: 'B', kind: 'bearing', value: 307, label: '方位 307°' },
+    ],
+    targetCell: 'D3',
+    redZone: zone('D3', 82, '演习目标区'),
+    training: true,
+    coach: [
+      '读左边的观测报告',
+      '点报告行，再点对应的 A / B 哨位',
+      '点地图上的交点，读出方格编号',
+      '敲入方格编号，选高爆弹，长按提交',
+    ],
+    successLine: '命中。第一目标，废弃谷仓。',
+    wrongLine: '等等，这个格不对。再看一眼报告。',
+    hintLine: '两条方位线只有一个交点。看 D 列和第 3 行。',
+    firePrompt: '输入方格编号，选 HE，长按提交',
+  },
+  training2: {
+    id: 'training2',
+    title: '实弹炮击演习 · 第二目标',
+    targetName: '旧采石场',
+    orderCode: 'T-02',
+    ammo: 'HE',
+    observations: [
+      { id: 'A', post: 'A', kind: 'bearing', value: 70, label: '方位 070°' },
+      { id: 'B', post: 'B', kind: 'distance', value: 2.3, label: '距离 2.3 km' },
+    ],
+    targetCell: 'F4',
+    redZone: zone('F4', 82, '演习目标区'),
+    training: true,
+    coach: [
+      '这次是线圆交会：A 哨方位 + B 哨距离',
+      '先画方位线，再画距离圆',
+      '会有两个交点，红圈里的那个才是目标',
+      '点红圈内的交点，输入方格编号',
+    ],
+    successLine: '命中。第二目标，旧采石场。',
+    wrongLine: '红圈里那个，别选外面那个交点。',
+    hintLine: '两个交点里，只有 F 列第 4 行的那个在红圈里。',
+    firePrompt: '线圆交会，红圈筛选，长按提交',
+  },
+  hospital: {
+    id: 'hospital',
+    title: '射击任务 · 石桥镇外围',
+    targetName: '石桥镇外围建筑群',
+    orderCode: 'A-7 / 114',
+    ammo: 'HE',
+    observations: [
+      { id: 'A', post: 'A', kind: 'bearing', value: 65, label: '方位 065°' },
+      { id: 'B', post: 'B', kind: 'bearing', value: 303, label: '方位 303°' },
+    ],
+    targetCell: 'E4',
+    redZone: zone('E4', 92, '疑似观察哨'),
+    training: false,
+    interceptFirstSubmit: true,
+    coach: [],
+    successLine: '确认命中。',
+    wrongLine: '这个格不对。重新核对方位线。',
+    hintLine: 'A 哨 065° 与 B 哨 303°，交点在 E 列第 4 行。',
+    firePrompt: '标绘目标，输入方格编号，选 HE，长按提交',
+    postFireLine: '卡洛斯的手在发射按钮上停了一会儿。最终，他按了下去。',
+  },
+}
+
+export const MISSION_LIST = [MISSIONS.training1, MISSIONS.training2, MISSIONS.hospital]
+
+export const OBSERVATION_POSTS = {
+  A: POST_A,
+  B: POST_B,
+}

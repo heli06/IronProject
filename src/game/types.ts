@@ -1,0 +1,67 @@
+export type TextSpeed = 'slow' | 'normal' | 'fast'
+
+export type Checkpoint =
+  | 'letter'
+  | 'letter_done'
+  | 'opening'
+  | 'freeroam'
+  | 'hospital_ready'
+  | 'newspaper'
+  | 'completed'
+
+export interface Settings {
+  textSpeed: TextSpeed
+  musicVolume: number
+  sfxVolume: number
+  muted: boolean
+  reduceMotion: boolean
+}
+
+export interface StoryFlags {
+  goodwill: number
+  mariaSaved: boolean
+  hasPistol: boolean
+  luciaReported: boolean
+}
+
+export interface Progress {
+  checkpoint: Checkpoint
+  flags: StoryFlags
+  completed: boolean
+}
+
+export interface SaveData {
+  schema: number
+  game: 'beneath-the-turret'
+  settings: Settings
+  progress: Progress | null
+  savedAt: number
+}
+
+export type SceneId = 'title' | 'letter' | 'cinematic' | 'prologue' | 'ending'
+
+export type SpeakerId =
+  | 'narrator'
+  | 'player'
+  | 'unknown'
+  | 'alvaro'
+  | 'carlos'
+  | 'lucia'
+  | 'emilio'
+  | 'thomas'
+  | 'general'
+
+export type LineVariant = 'normal' | 'radio' | 'narration' | 'shout'
+
+export interface ScriptLine {
+  speaker: SpeakerId
+  text: string
+  variant?: LineVariant
+  /** 第一段过场里，念到这一句时才亮起炮塔内部 */
+  revealStage?: boolean
+}
+
+export interface Script {
+  id: string
+  lines: ScriptLine[]
+}

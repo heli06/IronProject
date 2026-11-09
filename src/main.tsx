@@ -1,0 +1,17 @@
+import { StrictMode } from 'react'
+import { createRoot } from 'react-dom/client'
+import { App } from './App'
+import { SaveProvider } from './game/SaveContext'
+import './styles/global.css'
+import './styles/paper.css'
+import './styles/title.css'
+import './styles/game.css'
+import './styles/firecontrol.css'
+
+createRoot(document.getElementById('root')!).render(
+  <StrictMode>
+    <SaveProvider>
+      <App />
+    </SaveProvider>
+  </StrictMode>,
+)

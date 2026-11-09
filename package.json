@@ -1,0 +1,37 @@
+{
+  "name": "炮塔之下",
+  "slug": "beneath-the-turret",
+  "version": "0.1.0",
+  "data_ver": "1",
+  "description": "柴油朋克叙事游戏《炮塔之下》序章",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "vite",
+    "dev:demo": "vite",
+    "build": "tsc --noEmit && vite build",
+    "build:demo": "tsc --noEmit && vite build",
+    "validate": "vitest run tests/content.test.ts",
+    "test": "vitest run",
+    "preview": "vite preview"
+  },
+  "devDependencies": {
+    "@66rpg/lumimaker": "^0.1.61",
+    "@types/node": "^26.6.6",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "sharp": "^0.35.5",
+    "typescript": "^5.9.3",
+    "vite": "^8.3.7",
+    "vitest": "^5.1.0"
+  },
+  "dependencies": {
+    "@66rpg/lumimaker-sdk": "^0.1.61",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  }
+}

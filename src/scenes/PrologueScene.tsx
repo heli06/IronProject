@@ -1,0 +1,486 @@
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { audio } from '../game/audio'
+import { useGameSave } from '../game/SaveContext'
+import type { Checkpoint, ScriptLine, SpeakerId } from '../game/types'
+import {
+  ASSIGNMENT_LETTER,
+  COORDINATE_REPLY,
+  DAILY_PAPER_ITEM,
+  HOSPITAL_ORDER,
+  THOMAS_REPORT,
+  TRAINING_ORDER,
+  TRAINING_REPORT,
+  type PaperDoc,
+} from '../content/files'
+import { DAILY_PAPER, NIGHT_PAPER } from '../content/newspapers'
+import { MISSIONS } from '../content/missions'
+import {
+  AFTER_MISSION_1,
+  AFTER_MISSION_2,
+  CHAT_SCRIPTS,
+  HOSPITAL_BRIEFING,
+  HOSPITAL_INTERCEPT,
+  NIGHT_INTRO,
+  OPENING,
+  TUTORIAL_BRIEFING,
+} from '../content/scripts'
+import type { Script } from '../game/types'
+import { DialogueBox } from '../components/DialogueBox'
+import { CharacterStrip } from '../components/CharacterStrip'
+import { FileRack } from '../components/FileRack'
+import { PaperReadOverlay } from '../components/PaperView'
+import { NewspaperView } from '../components/PaperView'
+import { FireControl } from '../components/FireControl'
+import { Modal } from '../components/Modal'
+import { FileIcon, MenuIcon, PeopleIcon, SpeakerOffIcon, SpeakerOnIcon } from '../components/Icons'
+import bgTurret from '../../assets/images/bg-turret.webp'
+import bgCorridor from '../../assets/images/bg-corridor.webp'
+
+type Stage =
+  | 'opening'
+  | 'tutorialBriefing'
+  | 'mission1'
+  | 'afterMission1'
+  | 'mission2'
+  | 'afterMission2'
+  | 'freeRoam'
+  | 'hospitalBriefing'
+  | 'hospitalMission'
+  | 'nightIntro'
+  | 'nightPaper'
+
+type ChatSpeaker = keyof typeof CHAT_SCRIPTS
+
+const STAGE_SCRIPTS: Partial<Record<Stage, Script>> = {
+  opening: OPENING,
+  tutorialBriefing: TUTORIAL_BRIEFING,
+  afterMission1: AFTER_MISSION_1,
+  afterMission2: AFTER_MISSION_2,
+  freeRoam: undefined,
+  hospitalBriefing: HOSPITAL_BRIEFING,
+  nightIntro: NIGHT_INTRO,
+}
+
+const FIRE_STAGES: Stage[] = ['mission1', 'mission2', 'hospitalMission']
+
+interface PrologueSceneProps {
+  onComplete: () => void
+  onExitToTitle: () => void
+  onOpenSettings: () => void
+}
+
+export function PrologueScene({ onComplete, onExitToTitle, onOpenSettings }: PrologueSceneProps) {
+  const { save, setProgress, updateSettings } = useGameSave()
+  const initialStage = useMemo<Stage>(() => {
+    const checkpoint = save.progress?.checkpoint
+    if (checkpoint === 'freeroam') return 'freeRoam'
+    if (checkpoint === 'hospital_ready') return 'hospitalMission'
+    if (checkpoint === 'newspaper' || checkpoint === 'completed') return 'nightPaper'
+    return 'opening'
+  }, [])
+  const [stage, setStage] = useState<Stage>(initialStage)
+  const [stageVisible, setStageVisible] = useState(initialStage !== 'opening')
+  const [fileRackOpen, setFileRackOpen] = useState(false)
+  const [openDoc, setOpenDoc] = useState<PaperDoc | null>(null)
+  const [dailyPaperOpen, setDailyPaperOpen] = useState(false)
+  const [dailyPaperRead, setDailyPaperRead] = useState(false)
+  const [peopleOpen, setPeopleOpen] = useState(false)
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [chatId, setChatId] = useState<ChatSpeaker | null>(null)
+  const [talkedTo, setTalkedTo] = useState<Set<SpeakerId>>(() => new Set())
+  const [interceptOpen, setInterceptOpen] = useState(false)
+  const [interceptDone, setInterceptDone] = useState(false)
+  const [currentSpeaker, setCurrentSpeaker] = useState<SpeakerId | null>(null)
+
+  const isFireStage = FIRE_STAGES.includes(stage)
+  const script = STAGE_SCRIPTS[stage]
+  const dialogueActive =
+    !fileRackOpen && !openDoc && !dailyPaperOpen && !menuOpen && !peopleOpen && !chatId && !interceptOpen
+
+  const saveCheckpoint = useCallback(
+    (checkpoint: Checkpoint) => {
+      const flags = save.progress?.flags ?? {
+        goodwill: 0,
+        mariaSaved: false,
+        hasPistol: false,
+        luciaReported: false,
+      }
+      void setProgress({ checkpoint, flags: { ...flags }, completed: checkpoint === 'completed' })
+    },
+    [save.progress?.flags, setProgress],
+  )
+
+  useEffect(() => {
+    audio.startAmbience('hum')
+    audio.stopAmbience('wind')
+  }, [])
+
+  useEffect(() => {
+    if (stage === 'nightIntro' || stage === 'nightPaper') {
+      audio.playBgm('sad', { level: 0.68 })
+      return
+    }
+    if (stage === 'hospitalBriefing' || stage === 'hospitalMission') {
+      audio.playBgm('city', { level: 0.44 })
+      return
+    }
+    audio.playBgm('depot', { level: 0.46 })
+  }, [stage])
+
+  const handleMainLine = useCallback(
+    (line: ScriptLine) => {
+      setCurrentSpeaker(line.speaker)
+      if (line.revealStage && !stageVisible) {
+        setStageVisible(true)
+        audio.playSfx('lamp', { volume: 0.45 })
+      }
+      if (line.variant === 'radio' || line.speaker === 'thomas') {
+        audio.playSfx('static', { volume: 0.1 })
+      }
+    },
+    [stageVisible],
+  )
+
+  const handleDialogueComplete = () => {
+    setCurrentSpeaker(null)
+    switch (stage) {
+      case 'opening':
+        setStage('tutorialBriefing')
+        break
+      case 'tutorialBriefing':
+        setStage('mission1')
+        break
+      case 'afterMission1':
+        setStage('mission2')
+        break
+      case 'afterMission2':
+        setStage('freeRoam')
+        saveCheckpoint('freeroam')
+        break
+      case 'hospitalBriefing':
+        saveCheckpoint('hospital_ready')
+        setStage('hospitalMission')
+        break
+      case 'nightIntro':
+        saveCheckpoint('newspaper')
+        setStage('nightPaper')
+        break
+      default:
+        break
+    }
+  }
+
+  const handleHospitalLine = (line: ScriptLine) => {
+    setCurrentSpeaker(line.speaker)
+    if (line.text.includes('指挥部，这里是铁巢')) {
+      audio.telephoneCall()
+    }
+    if (line.speaker === 'general') {
+      audio.playSfx('static', { volume: 0.32 })
+    }
+  }
+
+  const handleInterceptComplete = () => {
+    setInterceptOpen(false)
+    setInterceptDone(true)
+    setCurrentSpeaker(null)
+  }
+
+  const openChat = (id: SpeakerId) => {
+    if (stage !== 'freeRoam') return
+    if (!(id in CHAT_SCRIPTS)) return
+    setPeopleOpen(false)
+    setChatId(id as ChatSpeaker)
+  }
+
+  const handleChatComplete = () => {
+    if (chatId) {
+      setTalkedTo((current) => {
+        const next = new Set(current)
+        next.add(chatId)
+        return next
+      })
+    }
+    setCurrentSpeaker(null)
+    setChatId(null)
+  }
+
+  const availableDocs = useMemo(() => {
+    const docs: PaperDoc[] = [TRAINING_ORDER, TRAINING_REPORT, ASSIGNMENT_LETTER]
+    if (stage === 'freeRoam') {
+      docs.push(DAILY_PAPER_ITEM, THOMAS_REPORT)
+    }
+    if (stage === 'hospitalMission') {
+      docs.push(HOSPITAL_ORDER, COORDINATE_REPLY)
+    }
+    return docs
+  }, [stage])
+
+  const handleDocSelect = (doc: PaperDoc) => {
+    setFileRackOpen(false)
+    if (doc.newspaperId === 'daily') {
+      setDailyPaperOpen(true)
+      return
+    }
+    setOpenDoc(doc)
+  }
+
+  const handleDailyPaperClose = () => {
+    setDailyPaperOpen(false)
+    setDailyPaperRead(true)
+  }
+
+  const handleWaitForOrders = () => {
+    if (!dailyPaperRead) return
+    setStage('hospitalBriefing')
+    audio.playSfx('telegraph', { volume: 0.65 })
+  }
+
+  const handleNightPaperClose = async () => {
+    const flags = save.progress?.flags ?? {
+      goodwill: 0,
+      mariaSaved: false,
+      hasPistol: false,
+      luciaReported: false,
+    }
+    await setProgress({ checkpoint: 'completed', flags: { ...flags }, completed: true })
+    onComplete()
+  }
+
+  const mute = () => updateSettings({ muted: !save.settings.muted })
+  const talkedCount = Math.min(2, talkedTo.size)
+
+  return (
+    <section className="prologue-scene scene-root">
+      <div className="prologue-backdrop with-art" aria-hidden="true">
+        <div className="prologue-bg-art">
+          <img
+            className={stage === 'freeRoam' ? 'is-art-idle' : 'is-art-active'}
+            src={bgTurret}
+            alt=""
+          />
+          <img
+            className={stage === 'freeRoam' ? 'is-art-active' : 'is-art-idle'}
+            src={bgCorridor}
+            alt=""
+          />
+        </div>
+      </div>
+      <div className="prologue-corridor" aria-hidden="true" />
+      {!isFireStage ? (
+        <>
+          <div className="scene-shade soft" />
+          <div className="lamp-glow" />
+          <div className="vignette" />
+        </>
+      ) : null}
+      <div className={`prologue-black ${stageVisible ? 'is-off' : ''}`} aria-hidden="true" />
+
+      {stageVisible && !isFireStage ? (
+        <header className="top-bar prologue-top">
+          <div className="chapter-label">
+            <strong>序章</strong>
+            <span>校射</span>
+            <span className="prologue-location">铁巢 · 石桥镇外</span>
+          </div>
+          <div className="top-actions prologue-top-actions">
+            <button
+              type="button"
+              className="btn btn-small prologue-file-btn"
+              onClick={() => setFileRackOpen(true)}
+            >
+              <FileIcon width={13} height={13} />
+              <span>文件</span>
+            </button>
+            {stage === 'freeRoam' ? (
+              <button
+                type="button"
+                className="btn btn-small mobile-only"
+                onClick={() => setPeopleOpen(true)}
+              >
+                <PeopleIcon width={13} height={13} />
+                <span>人员</span>
+              </button>
+            ) : null}
+            <button
+              type="button"
+              className="icon-btn"
+              onClick={mute}
+              aria-label={save.settings.muted ? '声音：关' : '声音：开'}
+              title={save.settings.muted ? '声音：关' : '声音：开'}
+            >
+              {save.settings.muted ? <SpeakerOffIcon /> : <SpeakerOnIcon />}
+            </button>
+            <button
+              type="button"
+              className="icon-btn"
+              onClick={() => setMenuOpen(true)}
+              aria-label="菜单"
+              title="菜单"
+            >
+              <MenuIcon />
+            </button>
+          </div>
+        </header>
+      ) : null}
+
+      {stage === 'freeRoam' ? (
+        <>
+          <aside className="objective-card">
+            <div className="objective-kicker">FREE TIME / 自由活动</div>
+            <div className="objective-title">等下一封电传</div>
+            <ul className="objective-list">
+              <li className={dailyPaperRead ? 'done' : ''}>读一读今天的报纸</li>
+              <li className={talkedCount >= 2 ? 'done' : ''}>
+                和炮组聊聊（可选 {talkedCount}/2）
+              </li>
+            </ul>
+          </aside>
+          <div className="free-roam-actions">
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={handleWaitForOrders}
+              disabled={!dailyPaperRead}
+              title={dailyPaperRead ? '等待新的射击命令' : '先读今天的报纸'}
+            >
+              等待新命令
+            </button>
+            <span className="free-roam-note">
+              {dailyPaperRead ? '电传机随时会响' : '先看今天的报纸'}
+            </span>
+          </div>
+        </>
+      ) : null}
+
+      {!isFireStage && stageVisible ? (
+        <CharacterStrip
+          layout="vertical"
+          activeSpeaker={currentSpeaker}
+          talkedTo={talkedTo}
+          onSelect={stage === 'freeRoam' ? openChat : undefined}
+          disabled={stage !== 'freeRoam'}
+        />
+      ) : null}
+
+      {stage === 'mission1' ? (
+        <FireControl mission={MISSIONS.training1} onFire={() => setStage('afterMission1')} />
+      ) : null}
+      {stage === 'mission2' ? (
+        <FireControl mission={MISSIONS.training2} onFire={() => setStage('afterMission2')} />
+      ) : null}
+      {stage === 'hospitalMission' ? (
+        <FireControl
+          mission={MISSIONS.hospital}
+          interceptDone={interceptDone}
+          onIntercept={() => setInterceptOpen(true)}
+          onFire={() => setStage('nightIntro')}
+        />
+      ) : null}
+
+      {script ? (
+        <DialogueBox
+          key={stage}
+          script={script}
+          active={dialogueActive}
+          onLine={handleMainLine}
+          onComplete={handleDialogueComplete}
+        />
+      ) : null}
+
+      {interceptOpen ? (
+        <DialogueBox
+          key="hospital-intercept"
+          script={HOSPITAL_INTERCEPT}
+          variant="overlay"
+          active
+          onLine={handleHospitalLine}
+          onComplete={handleInterceptComplete}
+        />
+      ) : null}
+
+      {chatId ? (
+        <DialogueBox
+          key={`chat-${chatId}`}
+          script={CHAT_SCRIPTS[chatId]}
+          variant="chat"
+          active
+          onLine={(line) => setCurrentSpeaker(line.speaker)}
+          onComplete={handleChatComplete}
+        />
+      ) : null}
+
+      <FileRack
+        docs={availableDocs}
+        open={fileRackOpen}
+        onClose={() => setFileRackOpen(false)}
+        onSelect={handleDocSelect}
+      />
+
+      {openDoc ? (
+        <PaperReadOverlay doc={openDoc} onClose={() => setOpenDoc(null)} />
+      ) : null}
+
+      {dailyPaperOpen ? (
+        <NewspaperView paper={DAILY_PAPER} onClose={handleDailyPaperClose} />
+      ) : null}
+
+      {stage === 'nightPaper' ? (
+        <NewspaperView paper={NIGHT_PAPER} onClose={() => void handleNightPaperClose()} />
+      ) : null}
+
+      <Modal
+        open={peopleOpen}
+        title="在场人员"
+        subtitle="点一名角色交谈"
+        onClose={() => setPeopleOpen(false)}
+      >
+        <CharacterStrip
+          layout="horizontal"
+          activeSpeaker={currentSpeaker}
+          talkedTo={talkedTo}
+          onSelect={openChat}
+        />
+        <p className="modal-copy muted">
+          闲聊不会改变任务结果，但你会听到一些之后可能用得上的事。
+        </p>
+      </Modal>
+
+      <Modal
+        open={menuOpen}
+        title="暂停"
+        subtitle="序章 · 校射"
+        onClose={() => setMenuOpen(false)}
+      >
+        <div className="pause-list">
+          <button type="button" className="btn" onClick={() => setMenuOpen(false)}>
+            继续
+          </button>
+          <button
+            type="button"
+            className="btn"
+            onClick={() => {
+              setMenuOpen(false)
+              onOpenSettings()
+            }}
+          >
+            设置
+          </button>
+          <button
+            type="button"
+            className="btn btn-danger"
+            onClick={() => {
+              setMenuOpen(false)
+              onExitToTitle()
+            }}
+          >
+            返回标题
+          </button>
+        </div>
+        <p className="modal-copy muted">
+          当前检查点会保留。返回标题后可以从最近的检查点继续。
+        </p>
+      </Modal>
+    </section>
+  )
+}

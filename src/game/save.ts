@@ -1,0 +1,326 @@
+import type {
+  Checkpoint,
+  Progress,
+  SaveData,
+  Settings,
+  StoryFlags,
+  TextSpeed,
+} from './types'
+import { sdk } from './platform'
+
+export const SAVE_SCHEMA = 1
+export const SAVE_GAME = 'beneath-the-turret'
+export const SAVE_NAMESPACE = 'beneath-the-turret'
+
+export const DEFAULT_SETTINGS: Settings = {
+  textSpeed: 'normal',
+  musicVolume: 0.55,
+  sfxVolume: 0.7,
+  muted: false,
+  reduceMotion: false,
+}
+
+export const DEFAULT_FLAGS: StoryFlags = {
+  goodwill: 0,
+  mariaSaved: false,
+  hasPistol: false,
+  luciaReported: false,
+}
+
+const CHECKPOINTS: Checkpoint[] = [
+  'letter',
+  'letter_done',
+  'opening',
+  'freeroam',
+  'hospital_ready',
+  'newspaper',
+  'completed',
+]
+
+const TEXT_SPEEDS: TextSpeed[] = ['slow', 'normal', 'fast']
+
+export class SaveFormatError extends Error {
+  constructor(message: string) {
+    super(message)
+    this.name = 'SaveFormatError'
+  }
+}
+
+export interface SaveInfo {
+  exists: boolean
+  byteSize: number
+  savedAt: number
+}
+
+export interface SaveStore {
+  load(): Promise<SaveData | null>
+  save(data: SaveData): Promise<void>
+  info(): Promise<SaveInfo>
+}
+
+export function createProgress(checkpoint: Checkpoint = 'letter'): Progress {
+  return {
+    checkpoint,
+    flags: { ...DEFAULT_FLAGS },
+    completed: checkpoint === 'completed',
+  }
+}
+
+export function createDefaultSave(): SaveData {
+  return {
+    schema: SAVE_SCHEMA,
+    game: SAVE_GAME,
+    settings: { ...DEFAULT_SETTINGS },
+    progress: null,
+    savedAt: Date.now(),
+  }
+}
+
+export function createSaveWithProgress(checkpoint: Checkpoint): SaveData {
+  return {
+    schema: SAVE_SCHEMA,
+    game: SAVE_GAME,
+    settings: { ...DEFAULT_SETTINGS },
+    progress: createProgress(checkpoint),
+    savedAt: Date.now(),
+  }
+}
+
+const isObject = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null
+
+const isCheckpoint = (value: unknown): value is Checkpoint =>
+  typeof value === 'string' && CHECKPOINTS.includes(value as Checkpoint)
+
+function normalizeSettings(input: unknown): Settings {
+  if (!isObject(input)) return { ...DEFAULT_SETTINGS }
+  const speed = TEXT_SPEEDS.includes(input.textSpeed as TextSpeed)
+    ? (input.textSpeed as TextSpeed)
+    : DEFAULT_SETTINGS.textSpeed
+  const volume = (value: unknown, fallback: number) => {
+    if (typeof value !== 'number' || !Number.isFinite(value)) return fallback
+    return Math.min(1, Math.max(0, value))
+  }
+  return {
+    textSpeed: speed,
+    musicVolume: volume(input.musicVolume, DEFAULT_SETTINGS.musicVolume),
+    sfxVolume: volume(input.sfxVolume, DEFAULT_SETTINGS.sfxVolume),
+    muted: input.muted === true,
+    reduceMotion: input.reduceMotion === true,
+  }
+}
+
+function normalizeFlags(input: unknown): StoryFlags {
+  if (!isObject(input)) return { ...DEFAULT_FLAGS }
+  return {
+    goodwill:
+      typeof input.goodwill === 'number' && Number.isFinite(input.goodwill)
+        ? Math.max(0, Math.floor(input.goodwill))
+        : 0,
+    mariaSaved: input.mariaSaved === true,
+    hasPistol: input.hasPistol === true,
+    luciaReported: input.luciaReported === true,
+  }
+}
+
+export function normalizeSave(input: unknown): SaveData {
+  if (!isObject(input)) throw new SaveFormatError('存档格式无法识别')
+
+  const schema = typeof input.schema === 'number' ? input.schema : 0
+  if (schema > SAVE_SCHEMA) {
+    throw new SaveFormatError('这个存档来自更新版本的游戏，请先更新游戏')
+  }
+  if (schema < 1) throw new SaveFormatError('存档版本过旧，无法读取')
+
+  if (input.game !== SAVE_GAME) throw new SaveFormatError('这不是《炮塔之下》的存档')
+
+  let progress: Progress | null = null
+  if (input.progress && isObject(input.progress)) {
+    const checkpoint = isCheckpoint(input.progress.checkpoint)
+      ? input.progress.checkpoint
+      : 'opening'
+    progress = {
+      checkpoint,
+      flags: normalizeFlags(input.progress.flags),
+      completed: input.progress.completed === true || checkpoint === 'completed',
+    }
+  }
+
+  return {
+    schema: SAVE_SCHEMA,
+    game: SAVE_GAME,
+    settings: normalizeSettings(input.settings),
+    progress,
+    savedAt:
+      typeof input.savedAt === 'number' && Number.isFinite(input.savedAt)
+        ? input.savedAt
+        : Date.now(),
+  }
+}
+
+export function serializeSave(save: SaveData): string {
+  return JSON.stringify({ ...save, schema: SAVE_SCHEMA, savedAt: Date.now() })
+}
+
+export function parseSaveBytes(bytes: ArrayBuffer): SaveData {
+  const text = new TextDecoder().decode(new Uint8Array(bytes))
+  let parsed: unknown
+  try {
+    parsed = JSON.parse(text)
+  } catch {
+    throw new SaveFormatError('存档内容不是有效的 JSON')
+  }
+  return normalizeSave(parsed)
+}
+
+export const checkpointLabels: Record<Checkpoint, string> = {
+  letter: '征召信',
+  letter_done: '前往铁巢',
+  opening: '序章开始',
+  freeroam: '自由活动',
+  hospital_ready: '医院任务',
+  newspaper: '当晚报纸',
+  completed: '序章完成',
+}
+
+export function checkpointLabel(checkpoint: Checkpoint): string {
+  return checkpointLabels[checkpoint] ?? '序章'
+}
+
+export function formatSavedAt(timestamp: number): string {
+  if (!timestamp) return ''
+  try {
+    return new Intl.DateTimeFormat('zh-CN', {
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+    }).format(new Date(timestamp))
+  } catch {
+    return ''
+  }
+}
+
+export type SaveErrorCode = 'NOT_LOGGED_IN' | 'FAILED' | 'UNKNOWN'
+
+interface SdkErrorLike {
+  code?: string
+  message?: string
+}
+
+export function toSaveError(error: unknown): { code: SaveErrorCode; message: string } {
+  const value = error as SdkErrorLike | null
+  const code = value?.code === 'NOT_LOGGED_IN' ? 'NOT_LOGGED_IN' : value?.code ? 'FAILED' : 'UNKNOWN'
+  return {
+    code,
+    message: value?.message || '存档操作失败',
+  }
+}
+
+export class LumimakerSaveStore implements SaveStore {
+  async load(): Promise<SaveData | null> {
+    const bytes = await sdk.readSave()
+    if (!bytes) return null
+    return parseSaveBytes(bytes)
+  }
+
+  async save(data: SaveData): Promise<void> {
+    await sdk.writeSave(serializeSave(data))
+  }
+
+  async info(): Promise<SaveInfo> {
+    const info = await sdk.getSaveInfo()
+    return {
+      exists: info.exists,
+      byteSize: info.byteSize,
+      savedAt: info.savedAt,
+    }
+  }
+}
+
+export interface ExportPayload {
+  format: 'beneath-the-turret-save'
+  schema: number
+  exportedAt: string
+  data: SaveData
+}
+
+export function buildExportPayload(save: SaveData): ExportPayload {
+  return {
+    format: 'beneath-the-turret-save',
+    schema: SAVE_SCHEMA,
+    exportedAt: new Date().toISOString(),
+    data: normalizeSave(save),
+  }
+}
+
+export function serializeExport(save: SaveData): string {
+  return JSON.stringify(buildExportPayload(save), null, 2)
+}
+
+export function parseImport(text: string): SaveData {
+  let parsed: unknown
+  try {
+    parsed = JSON.parse(text)
+  } catch {
+    throw new SaveFormatError('导入内容不是有效的 JSON')
+  }
+
+  if (isObject(parsed) && parsed.format === 'beneath-the-turret-save') {
+    return normalizeSave(parsed.data)
+  }
+  return normalizeSave(parsed)
+}
+
+const bytesToBase64 = (bytes: Uint8Array): string => {
+  let binary = ''
+  const chunk = 0x8000
+  for (let i = 0; i < bytes.length; i += chunk) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + chunk))
+  }
+  return btoa(binary)
+}
+
+const base64ToBytes = (code: string): Uint8Array => {
+  const binary = atob(code)
+  const bytes = new Uint8Array(binary.length)
+  for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i)
+  return bytes
+}
+
+export function encodeSaveCode(save: SaveData): string {
+  const json = serializeExport(save)
+  const bytes = new TextEncoder().encode(json)
+  return bytesToBase64(bytes)
+}
+
+export function decodeSaveCode(code: string): SaveData {
+  const cleaned = code.replace(/\s+/g, '')
+  if (!cleaned) throw new SaveFormatError('存档码为空')
+  try {
+    const bytes = base64ToBytes(cleaned)
+    const text = new TextDecoder().decode(bytes)
+    return parseImport(text)
+  } catch (error) {
+    if (error instanceof SaveFormatError) throw error
+    throw new SaveFormatError('存档码无法解码')
+  }
+}
+
+export function downloadSaveFile(save: SaveData): void {
+  const text = serializeExport(save)
+  const blob = new Blob([text], { type: 'application/json;charset=utf-8' })
+  const url = URL.createObjectURL(blob)
+  const anchor = document.createElement('a')
+  anchor.href = url
+  anchor.download = `炮塔之下-存档-${new Date().toISOString().slice(0, 10)}.json`
+  document.body.appendChild(anchor)
+  anchor.click()
+  anchor.remove()
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000)
+}
+
+export async function readSaveFile(file: File): Promise<SaveData> {
+  const text = await file.text()
+  return parseImport(text)
+}

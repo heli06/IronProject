@@ -1,0 +1,157 @@
+import { describe, expect, it } from 'vitest'
+import { CHARACTERS } from '../src/content/characters'
+import {
+  CHAT_SCRIPTS,
+  AFTER_MISSION_1,
+  AFTER_MISSION_2,
+  HOSPITAL_BRIEFING,
+  HOSPITAL_INTERCEPT,
+  NIGHT_INTRO,
+  OPENING,
+  TUTORIAL_BRIEFING,
+} from '../src/content/scripts'
+import { MISSION_LIST, MISSIONS } from '../src/content/missions'
+import { NEWSPAPERS } from '../src/content/newspapers'
+import { FILE_DOCS } from '../src/content/files'
+import { cellCenter, cellFromPoint, pointInCircle } from '../src/game/geometry'
+import {
+  correctIntersectionIndex,
+  missionIntersections,
+} from '../src/game/missionGeometry'
+import {
+  createSaveWithProgress,
+  decodeSaveCode,
+  encodeSaveCode,
+  normalizeSave,
+  parseImport,
+  parseSaveBytes,
+  serializeExport,
+  SAVE_GAME,
+  SAVE_SCHEMA,
+} from '../src/game/save'
+
+const SCRIPTS = [
+  OPENING,
+  TUTORIAL_BRIEFING,
+  AFTER_MISSION_1,
+  AFTER_MISSION_2,
+  HOSPITAL_BRIEFING,
+  HOSPITAL_INTERCEPT,
+  NIGHT_INTRO,
+  ...Object.values(CHAT_SCRIPTS),
+]
+
+describe('missions', () => {
+  it('每个任务的目标方格都由观测数据真实交会得到', () => {
+    for (const mission of MISSION_LIST) {
+      const points = missionIntersections(mission)
+      const correct = correctIntersectionIndex(mission, points)
+      expect(points.length, `${mission.id} 应有交点`).toBeGreaterThan(0)
+      expect(correct, `${mission.id} 应有正确交点`).toBeGreaterThanOrEqual(0)
+      const point = points[correct]
+      expect(cellFromPoint(point)?.code).toBe(mission.targetCell)
+    }
+  })
+
+  it('目标方格与红圈在地图范围内', () => {
+    for (const mission of MISSION_LIST) {
+      const target = cellCenter(mission.targetCell)
+      expect(target).not.toBeNull()
+      expect(target!.x).toBeGreaterThan(0)
+      expect(target!.y).toBeGreaterThan(0)
+      expect(target!.x).toBeLessThan(960)
+      expect(target!.y).toBeLessThan(720)
+      expect(pointInCircle(target!, mission.redZone, mission.redZone.r)).toBe(true)
+    }
+  })
+
+  it('线圆交会训练会给出两个交点，红圈筛出 F4', () => {
+    const points = missionIntersections(MISSIONS.training2)
+    expect(points).toHaveLength(2)
+    const correct = correctIntersectionIndex(MISSIONS.training2, points)
+    expect(cellFromPoint(points[correct])?.code).toBe('F4')
+    expect(points.some((point) => cellFromPoint(point)?.code === 'H3')).toBe(true)
+  })
+
+  it('医院任务的交点是 E4', () => {
+    const points = missionIntersections(MISSIONS.hospital)
+    expect(points).toHaveLength(1)
+    expect(cellFromPoint(points[0])?.code).toBe('E4')
+  })
+})
+
+describe('scripts', () => {
+  it('所有台词都有存在的说话人与非空文本', () => {
+    for (const script of SCRIPTS) {
+      expect(script.id.length).toBeGreaterThan(0)
+      expect(script.lines.length).toBeGreaterThan(0)
+      for (const line of script.lines) {
+        expect(CHARACTERS[line.speaker], `${script.id} 的说话人 ${line.speaker}`).toBeTruthy()
+        expect(line.text.trim().length).toBeGreaterThan(0)
+      }
+    }
+  })
+
+  it('开场在合适的位置亮起炮塔内部', () => {
+    expect(OPENING.lines.some((line) => line.revealStage)).toBe(true)
+  })
+})
+
+describe('newspapers and files', () => {
+  it('两份报纸都有标题、导语和版面块', () => {
+    for (const paper of Object.values(NEWSPAPERS)) {
+      expect(paper.headline.length).toBeGreaterThan(0)
+      expect(paper.deck.length).toBeGreaterThan(0)
+      expect(paper.blocks.length).toBeGreaterThan(3)
+      expect(paper.blocks.every((block) => block.kind === 'photo' || (block.paragraphs?.length ?? 0) > 0)).toBe(
+        true,
+      )
+    }
+  })
+
+  it('归档文件都有抬头与正文', () => {
+    for (const doc of Object.values(FILE_DOCS)) {
+      expect(doc.header.length).toBeGreaterThan(0)
+      expect(doc.title.length).toBeGreaterThan(0)
+      expect(doc.body.length).toBeGreaterThan(0)
+    }
+  })
+})
+
+describe('save', () => {
+  it('可以规范化默认存档与进度', () => {
+    const save = createSaveWithProgress('freeroam')
+    const normalized = normalizeSave(save)
+    expect(normalized.game).toBe(SAVE_GAME)
+    expect(normalized.schema).toBe(SAVE_SCHEMA)
+    expect(normalized.progress?.checkpoint).toBe('freeroam')
+    expect(normalized.settings.textSpeed).toBe('normal')
+  })
+
+  it('导出、导入与存档码可以往返', () => {
+    const save = createSaveWithProgress('hospital_ready')
+    save.settings.musicVolume = 0.31
+    const exported = serializeExport(save)
+    const imported = parseImport(exported)
+    expect(imported.progress?.checkpoint).toBe('hospital_ready')
+    expect(imported.settings.musicVolume).toBeCloseTo(0.31)
+
+    const code = encodeSaveCode(save)
+    const fromCode = decodeSaveCode(code)
+    expect(fromCode.progress?.checkpoint).toBe('hospital_ready')
+  })
+
+  it('可以从字节解析存档', () => {
+    const save = createSaveWithProgress('newspaper')
+    const bytes = new TextEncoder().encode(JSON.stringify(save)).buffer
+    const parsed = parseSaveBytes(bytes)
+    expect(parsed.progress?.checkpoint).toBe('newspaper')
+  })
+
+  it('拒绝别的游戏与更新版本的存档', () => {
+    expect(() => normalizeSave({ ...createSaveWithProgress('letter'), game: 'other' })).toThrow()
+    expect(() =>
+      normalizeSave({ ...createSaveWithProgress('letter'), schema: SAVE_SCHEMA + 1 }),
+    ).toThrow()
+  })
+})
