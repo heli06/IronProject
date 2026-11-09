@@ -118,6 +118,16 @@ describe('missions', () => {
     expect(cellFromPoint(points[0])?.code).toBe('E4')
   })
 
+  it('弹药存放点提示使用穿甲弹，照明弹任务允许 HE 但会触发错误弹种坏结局', () => {
+    expect(MISSIONS.stAnton2.requiredAmmo).toBe('AP')
+    expect(MISSIONS.stAnton2.ammoOptions).toEqual(['HE', 'AP'])
+    expect(observationTelegram(MISSIONS.stAnton2).body.join('\n')).toContain(
+      '该弹药存放点有厚实掩体。建议使用穿甲弹。',
+    )
+    expect(MISSIONS.stAntonFlare.ammoOptions).toEqual(['HE', 'STAR'])
+    expect(MISSIONS.stAntonFlare.wrongAmmoBadEnding).toBe(true)
+  })
+
   it('方位读数只使用整数度', () => {
     for (const mission of MISSION_LIST) {
       for (const observation of mission.observations) {

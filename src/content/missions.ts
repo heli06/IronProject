@@ -55,6 +55,12 @@ export interface Mission {
   targetDisplay: string
   orderCode: string
   ammo: AmmoCode
+  ammoOptions?: AmmoCode[]
+  defaultAmmo?: AmmoCode
+  requiredAmmo?: AmmoCode
+  wrongAmmoLine?: string
+  wrongAmmoBadEnding?: boolean
+  observerNote?: string
   observations: [ObservationSpec, ObservationSpec]
   targetCell: string
   acceptedCells?: string[]
@@ -163,7 +169,11 @@ export const MISSIONS: Record<MissionId, Mission> = {
     targetName: '城西弹药点',
     targetDisplay: '第二目标',
     orderCode: 'A-7 / 202',
-    ammo: 'HE',
+    ammo: 'AP',
+    ammoOptions: ['HE', 'AP'],
+    requiredAmmo: 'AP',
+    wrongAmmoLine: '命中。未有效杀伤。请确认弹种是否为穿甲弹。',
+    observerNote: '注意：该弹药存放点有厚实掩体。建议使用穿甲弹。',
     observations: [
       { id: 'A', post: 'A', kind: 'bearing', value: 20, label: '方位 020°' },
       { id: 'B', post: 'B', kind: 'bearing', value: 287, label: '方位 287°' },
@@ -175,7 +185,7 @@ export const MISSIONS: Record<MissionId, Mission> = {
     successLine: '确认命中。',
     wrongLine: '格号不对。重新核对两条方位线。',
     hintLine: 'A 哨与 B 哨的交点在 B 列第 4 行。',
-    firePrompt: '标绘目标，输入方格编号，长按提交',
+    firePrompt: '标绘目标，选择 HE 或 AP，输入方格编号，长按提交',
   },
   stAnton3: {
     id: 'stAnton3',
@@ -205,6 +215,9 @@ export const MISSIONS: Record<MissionId, Mission> = {
     targetDisplay: '照明弹目标',
     orderCode: 'A-7 / 220',
     ammo: 'STAR',
+    ammoOptions: ['HE', 'STAR'],
+    requiredAmmo: 'STAR',
+    wrongAmmoBadEnding: true,
     observations: [
       { id: 'A', post: 'A', kind: 'bearing', value: 44, label: '方位 044°' },
       { id: 'B', post: 'B', kind: 'bearing', value: 307, label: '方位 307°' },
@@ -217,7 +230,7 @@ export const MISSIONS: Record<MissionId, Mission> = {
     successLine: '礼花已升空。',
     wrongLine: '格号不对。重新核对广场位置。',
     hintLine: '广场方位交会点在 D 列第 3 行。',
-    firePrompt: '标定广场，输入方格编号，选择 STAR，长按发射',
+    firePrompt: '标定广场，选择 HE 或 STAR，输入方格编号，长按发射',
   },
   chapter2Ship1: {
     id: 'chapter2Ship1',

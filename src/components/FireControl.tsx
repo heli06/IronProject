@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import type { Mission } from '../content/missions'
+import type { AmmoCode, Mission } from '../content/missions'
 import { AMMO_BY_CODE, AMMO_TYPES } from '../content/missions'
 import { observationTelegram } from '../content/files'
 import type { TacticalMapData } from '../content/map'
@@ -130,13 +130,18 @@ export function FireControl({
   const [paused, setPaused] = useState(false)
   const [prefire, setPrefire] = useState(false)
   const [firing, setFiring] = useState(false)
+  const initialAmmo =
+    mission.defaultAmmo ??
+    ((mission.ammoOptions?.length ?? 0) > 1 ? null : mission.ammo)
+  const [selectedAmmo, setSelectedAmmo] = useState<AmmoCode | null>(initialAmmo)
+  const [shotAmmo, setShotAmmo] = useState<AmmoCode | null>(null)
   const [countdown, setCountdown] = useState<number | null>(null)
-  const [confirmed, setConfirmed] = useState<'hit' | 'miss' | null>(null)
+  const [confirmed, setConfirmed] = useState<'hit' | 'miss' | 'ineffective' | null>(null)
   const [radioOpen, setRadioOpen] = useState(false)
   const [firedCell, setFiredCell] = useState<string | null>(null)
   const [shotMiss, setShotMiss] = useState(false)
   const [missStreak, setMissStreak] = useState(0)
-  const [badEnding, setBadEnding] = useState(false)
+  const [badEndingKind, setBadEndingKind] = useState<'misses' | 'ammo' | null>(null)
   const [flash, setFlash] = useState(false)
   const [impactCell, setImpactCell] = useState<string | null>(null)
   const sidePanelRef = useRef<HTMLElement>(null)
@@ -144,7 +149,7 @@ export function FireControl({
   const telegramDoc = useMemo(() => observationTelegram(mission), [mission])
   const plottedCount = Object.keys(plots).length
   const busy =
-    paused || prefire || firing || countdown !== null || radioOpen || badEnding
+    paused || prefire || firing || countdown !== null || radioOpen || badEndingKind !== null
   const drawingEnabled = telegramRead && !busy
   const currentStep = !telegramRead
     ? 0
@@ -166,7 +171,21 @@ export function FireControl({
     if (countdown === null) return
     if (countdown <= 0) {
       setCountdown(null)
-      setConfirmed(shotMiss ? 'miss' : 'hit')
+      if (shotMiss) {
+        setConfirmed('miss')
+        setRadioOpen(true)
+        return
+      }
+      if (shotAmmo && mission.requiredAmmo && shotAmmo !== mission.requiredAmmo) {
+        if (mission.wrongAmmoBadEnding) {
+          setBadEndingKind('ammo')
+          return
+        }
+        setConfirmed('ineffective')
+        setRadioOpen(true)
+        return
+      }
+      setConfirmed('hit')
       setRadioOpen(true)
       return
     }
@@ -179,6 +198,7 @@ export function FireControl({
     setConfirmed(null)
     setFiredCell(null)
     setShotMiss(false)
+    setShotAmmo(null)
     setImpactCell(null)
     setFiring(false)
     setPrefire(false)
@@ -189,11 +209,16 @@ export function FireControl({
   const finishMission = () => {
     audio.playSfx('button', { volume: 0.5 })
     setRadioOpen(false)
+    if (confirmed === 'ineffective') {
+      resetShot()
+      setCoachLine(mission.wrongAmmoLine ?? '未有效杀伤。请检查弹种。')
+      return
+    }
     if (confirmed === 'miss') {
       const next = missStreak + 1
       setMissStreak(next)
       if (next >= 3) {
-        setBadEnding(true)
+        setBadEndingKind('misses')
         return
       }
       resetShot()
@@ -204,10 +229,18 @@ export function FireControl({
   }
 
   const rewindBeforeFire = () => {
-    setMissStreak(2)
-    setBadEnding(false)
+    if (badEndingKind === 'misses') setMissStreak(2)
+    setBadEndingKind(null)
     resetShot()
-    setCoachLine('回到开火之前。重新瞄准。')
+    setSelectedAmmo(
+      mission.defaultAmmo ??
+        ((mission.ammoOptions?.length ?? 0) > 1 ? null : mission.ammo),
+    )
+    setCoachLine(
+      badEndingKind === 'ammo'
+        ? '回到开火之前。先选择正确弹种。'
+        : '回到开火之前。重新瞄准。',
+    )
   }
 
   const openTelegram = () => {
@@ -223,6 +256,15 @@ export function FireControl({
       setTool('bearing')
       setCoachLine('电文读完了。选方位线或距离圆，从 A / B 哨位按住拖出。')
     }
+  }
+
+  const selectAmmo = (code: AmmoCode) => {
+    if (busy) return
+    const available = (mission.ammoOptions ?? [mission.ammo]).includes(code)
+    if (!available) return
+    setSelectedAmmo(code)
+    setCoachLine(`弹种已选：${AMMO_BY_CODE[code].code} / ${AMMO_BY_CODE[code].name}。`)
+    audio.playSfx('button', { volume: 0.3 })
   }
 
   const selectTool = (next: PlotTool) => {
@@ -332,9 +374,14 @@ export function FireControl({
     audio.playSfx('button', { volume: 0.18 })
   }
 
-  const startFire = (cell: string = mission.targetCell, miss = false) => {
+  const startFire = (
+    cell: string = mission.targetCell,
+    miss = false,
+    ammo: AmmoCode | null = selectedAmmo,
+  ) => {
     setFiredCell(cell)
     setShotMiss(miss)
+    setShotAmmo(ammo)
     if (mission.postFireLine) {
       setPrefire(true)
       window.setTimeout(() => {
@@ -372,6 +419,10 @@ export function FireControl({
       setCoachLine('方格编号由字母和数字组成，例如 E4。')
       return
     }
+    if (!selectedAmmo) {
+      setCoachLine('先选择弹种，再提交。')
+      return
+    }
     const isMiss = !(mission.acceptedCells ?? [mission.targetCell]).includes(typed)
     if (isMiss && !allowMiss) {
       const nextErrors = errors + 1
@@ -388,11 +439,12 @@ export function FireControl({
       onIntercept?.()
       return
     }
-    startFire(typed, isMiss)
+    startFire(typed, isMiss, selectedAmmo)
   }
 
-  const canSubmit = plottedCount === 2 && typed.length === 2 && !busy
-  const ammo = AMMO_BY_CODE[mission.ammo]
+  const canSubmit =
+    plottedCount === 2 && typed.length === 2 && selectedAmmo !== null && !busy
+  const ammo = selectedAmmo ? AMMO_BY_CODE[selectedAmmo] : null
 
   return (
     <section className={`fire-control scene-root ${firing ? 'is-firing' : ''} ${busy ? 'is-busy' : ''}`}>
@@ -407,8 +459,8 @@ export function FireControl({
           <strong>{mission.orderCode}</strong>
         </div>
         <div className="fire-header-ammo">
-          <span>配发弹种</span>
-          <strong>{ammo.code} / {ammo.name}</strong>
+          <span>当前弹种</span>
+          <strong>{ammo ? `${ammo.code} / ${ammo.name}` : '未选择'}</strong>
         </div>
       </header>
 
@@ -571,13 +623,15 @@ export function FireControl({
             <div className="fire-side-label">弹种</div>
             <div className="ammo-grid">
               {AMMO_TYPES.map((item) => {
-                const available = item.code === mission.ammo
+                const available = (mission.ammoOptions ?? [mission.ammo]).includes(item.code)
+                const selected = selectedAmmo === item.code
                 return (
                   <button
                     key={item.code}
                     type="button"
-                    className={`ammo-button ${available ? 'is-selected' : 'is-empty'}`}
+                    className={`ammo-button ${selected ? 'is-selected' : available ? '' : 'is-empty'}`}
                     disabled={!available || busy}
+                    onClick={() => selectAmmo(item.code)}
                   >
                     <strong>{item.code}</strong>
                     <span>{available ? item.name : '未配发'}</span>
@@ -636,25 +690,44 @@ export function FireControl({
           <div className="fire-radio-card">
             <div className="fire-radio-kicker">INCOMING / 前沿观察哨</div>
             <strong>A 哨 · 托马斯</strong>
-            <p>{confirmed === 'miss' ? '确认未命中。' : (mission.confirmationLine ?? '确认命中。')}</p>
+            <p>
+              {confirmed === 'miss'
+                ? '确认未命中。'
+                : confirmed === 'ineffective'
+                  ? (mission.wrongAmmoLine ?? '命中。未有效杀伤。')
+                  : (mission.confirmationLine ?? '确认命中。')}
+            </p>
             <span>埃米利奥接收</span>
             <button type="button" className="btn btn-primary fire-radio-continue" onClick={finishMission}>
               {confirmed === 'miss'
                 ? missStreak + 1 >= 3
                   ? '继续'
                   : '重新瞄准'
-                : '继续'}
+                : confirmed === 'ineffective'
+                  ? '重新瞄准'
+                  : '继续'}
             </button>
           </div>
         </div>
       ) : null}
 
-      {badEnding ? (
-        <div className="fire-bad-ending">
+      {badEndingKind ? (
+        <div className={`fire-bad-ending ${badEndingKind === 'ammo' ? 'is-ammo' : ''}`}>
           <div className="fire-bad-ending-card">
-            <div className="fire-bad-ending-kicker">BAD END / 三次未命中</div>
+            <div className="fire-bad-ending-kicker">
+              {badEndingKind === 'ammo' ? 'BAD END / 错误弹种' : 'BAD END / 三次未命中'}
+            </div>
             <strong>阿尔瓦罗</strong>
-            <p>三次未命中。铁巢没有第三次机会。把标绘图交出来。</p>
+            {badEndingKind === 'ammo' ? (
+              <>
+                <p>你装的是 HE。那是照明弹任务。</p>
+                <p className="fire-bad-ending-detail">
+                  高爆弹落在广场的庆祝人群里。礼花没有升空。
+                </p>
+              </>
+            ) : (
+              <p>三次未命中。铁巢没有第三次机会。把标绘图交出来。</p>
+            )}
             <div className="fire-bad-ending-actions">
               <button type="button" className="btn btn-primary" onClick={rewindBeforeFire}>
                 回到开火之前

@@ -51,6 +51,7 @@ export function observationTelegram(mission: Mission): PaperDoc {
       '铁巢炮组：',
       ...[...byPost.entries()].map(([post, values]) => `${post} 哨：${values.join('，')}。`),
       '读数已按风向与天线偏差修正。',
+      ...(mission.observerNote ? [mission.observerNote] : []),
       ...(mission.thomasChatter
         ? [
             '另：风大，天线晃。这破观察哨我蹲三天了，蚊子比信号多。',

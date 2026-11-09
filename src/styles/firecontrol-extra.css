@@ -614,6 +614,26 @@
   line-height: 1.7;
 }
 
+.fire-bad-ending.is-ammo .fire-bad-ending-card {
+  border-color: rgba(190, 87, 58, 0.72);
+  background:
+    radial-gradient(circle at 50% 0%, rgba(148, 47, 30, 0.2), transparent 60%),
+    linear-gradient(180deg, rgba(30, 15, 11, 0.98), rgba(8, 6, 5, 0.99));
+}
+
+.fire-bad-ending.is-ammo .fire-bad-ending-kicker {
+  color: #e39a7d;
+}
+
+.fire-bad-ending-detail {
+  margin-top: -12px !important;
+  color: #d8b09e !important;
+  font-family: var(--font-ui) !important;
+  font-size: 14px !important;
+  line-height: 1.8 !important;
+  letter-spacing: 0.03em;
+}
+
 .fire-bad-ending-actions {
   display: flex;
   flex-wrap: wrap;
