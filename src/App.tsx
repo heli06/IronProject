@@ -11,12 +11,19 @@ import { PrologueScene } from './scenes/PrologueScene'
 import { EndingScene } from './scenes/EndingScene'
 import { SettingsPanel } from './components/SettingsPanel'
 import { AboutPanel } from './components/AboutPanel'
+import { FireControl } from './components/FireControl'
+import { MISSIONS } from './content/missions'
+
+const DEBUG_ENABLED =
+  import.meta.env.DEV &&
+  new URLSearchParams(window.location.search).get('debug') === '1'
 
 export function App() {
   const { status, save, startNewGame, setProgress } = useGameSave()
   const [scene, setScene] = useState<SceneId>('title')
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [aboutOpen, setAboutOpen] = useState(false)
+  const [debugFireOpen, setDebugFireOpen] = useState(false)
 
   useEffect(() => {
     const unlock = () => audio.unlock()
@@ -115,6 +122,24 @@ export function App() {
     return <BootScreen />
   }
 
+  if (DEBUG_ENABLED && debugFireOpen) {
+    return (
+      <div className="app-shell">
+        <FireControl
+          mission={MISSIONS.training1}
+          onFire={() => setDebugFireOpen(false)}
+        />
+        <button
+          type="button"
+          className="debug-exit"
+          onClick={() => setDebugFireOpen(false)}
+        >
+          DEBUG · 退出火控
+        </button>
+      </div>
+    )
+  }
+
   return (
     <div
       className={`app-shell ${save.settings.reduceMotion ? 'reduce-motion' : ''}`}
@@ -145,6 +170,15 @@ export function App() {
         onCleared={handleSaveCleared}
       />
       <AboutPanel open={aboutOpen} onClose={() => setAboutOpen(false)} />
+      {DEBUG_ENABLED && scene === 'title' ? (
+        <button
+          type="button"
+          className="debug-entry"
+          onClick={() => setDebugFireOpen(true)}
+        >
+          DEBUG · 第一关火控
+        </button>
+      ) : null}
       <div className="grain" aria-hidden="true" />
     </div>
   )

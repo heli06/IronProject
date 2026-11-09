@@ -1,0 +1,26 @@
+.debug-entry,
+.debug-exit {
+  position: fixed;
+  left: 12px;
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  z-index: 1000;
+  padding: 8px 10px;
+  border: 1px dashed rgba(199, 154, 90, 0.58);
+  background: rgba(12, 10, 8, 0.92);
+  color: var(--brass-bright);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+}
+
+.debug-entry:hover,
+.debug-exit:hover {
+  border-color: var(--brass-bright);
+  background: rgba(34, 27, 19, 0.96);
+}
+
+.debug-exit {
+  right: 12px;
+  left: auto;
+}
