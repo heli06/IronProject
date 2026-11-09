@@ -1,0 +1,49 @@
+/* 手机端：阻止长按选中文字、拖拽图片、图片识别与原生高亮 */
+#root,
+#root * {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* 存档码等输入区域仍然允许选中、复制与粘贴 */
+#root input,
+#root textarea,
+#root select,
+#root [contenteditable="true"] {
+  -webkit-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: default;
+}
+
+/* 所有装饰图都不参与点击、拖拽和长按识别 */
+#root img {
+  pointer-events: none;
+  -webkit-user-drag: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+#root button,
+#root a,
+#root [role="button"] {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+}
+
+#root button *,
+#root a *,
+#root [role="button"] * {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* 手指点击不画蓝色焦点框；键盘 Tab 仍保留 focus-visible */
+#root button:focus:not(:focus-visible),
+#root a:focus:not(:focus-visible),
+#root [role="button"]:focus:not(:focus-visible),
+#root .dialogue-wrap:focus {
+  outline: none;
+}

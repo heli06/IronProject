@@ -58,7 +58,7 @@ export function TitleScene({ onStartNew, onContinue, onSettings, onAbout }: Titl
   return (
     <section className="title-scene scene-root with-art">
       <div className="title-backdrop" aria-hidden="true">
-        <img className="title-bg-art" src={bgTurret} alt="" />
+        <img className="title-bg-art" src={bgTurret} alt="" draggable={false} />
         <div className="title-wall" />
         <div className="title-ribs" />
         <div className="title-pipe title-pipe-left" />

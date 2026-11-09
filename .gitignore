@@ -1,7 +1,7 @@
 node_modules/
 dist/
 .vite/
-assets/images/raw/
+raw/
 generated-images/
 
 # 本机辅助脚本，内含本机 Node 路径，不入库

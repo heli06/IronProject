@@ -147,7 +147,7 @@ export function CinematicScene({ onDone }: { onDone: () => void }) {
     >
       <div className="cinematic-frame">
         <IronNestSilhouette />
-        <img className="cinematic-art" src={bgIronNest} alt="" />
+        <img className="cinematic-art" src={bgIronNest} alt="" draggable={false} />
       </div>
       <div className="cinematic-fog cinematic-fog-a" aria-hidden="true" />
       <div className="cinematic-fog cinematic-fog-b" aria-hidden="true" />

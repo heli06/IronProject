@@ -4,33 +4,43 @@ import type { SpeakerId } from '../game/types'
 
 interface StandeeStageProps {
   cast: SpeakerId[]
+  present: SpeakerId[]
   active: SpeakerId | null
   variant?: 'stage' | 'overlay' | 'chat'
 }
 
 const MAX_STANDESS = 4
 
-export function StandeeStage({ cast, active, variant = 'stage' }: StandeeStageProps) {
-  const visible = cast.filter((id) => Boolean(CHARACTERS[id]?.portrait))
-  if (!visible.length) return null
+const SLOT_X: Record<number, number[]> = {
+  1: [50],
+  2: [33, 67],
+  3: [22, 50, 78],
+  4: [18, 39, 61, 82],
+}
 
-  let shown = visible
-  if (shown.length > MAX_STANDESS) {
-    const activeFirst = active && shown.includes(active) ? [active] : []
-    const rest = shown.filter((id) => id !== active).slice(-(MAX_STANDESS - activeFirst.length))
-    shown = [...activeFirst, ...rest]
-  }
+export function StandeeStage({ cast, present, active, variant = 'stage' }: StandeeStageProps) {
+  const slots = cast
+    .filter((id) => Boolean(CHARACTERS[id]?.portrait))
+    .slice(0, MAX_STANDESS)
+  if (!slots.length) return null
 
   return (
     <div className={`standee-stage standee-${variant} ${active ? 'has-active' : ''}`} aria-hidden="true">
-      {shown.map((id) => {
+      {slots.map((id, index) => {
         const character = CHARACTERS[id]
         const speaking = active === id
+        const isPresent = present.includes(id)
+        const positions = SLOT_X[slots.length] ?? SLOT_X[MAX_STANDESS]
         return (
           <div
             key={id}
-            className={`standee ${speaking ? 'is-speaking' : 'is-listening'}`}
-            style={{ '--speaker': character.color } as CSSProperties}
+            className={`standee ${speaking ? 'is-speaking' : 'is-listening'} ${isPresent ? '' : 'is-absent'}`}
+            style={
+              {
+                '--speaker': character.color,
+                '--slot-x': `${positions[index] ?? 50}%`,
+              } as CSSProperties
+            }
           >
             <img src={character.portrait} alt="" draggable={false} />
             <span className="standee-name">{character.shortName}</span>

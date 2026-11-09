@@ -67,24 +67,23 @@ export const ROADS = [
 ]
 
 export const TOWN_BLOCKS: TownBlock[] = [
-  { x: 500, y: 372, w: 52, h: 36, r: 4 },
-  { x: 566, y: 366, w: 62, h: 40, r: 5, filled: true },
-  { x: 642, y: 378, w: 54, h: 44, r: 4 },
-  { x: 512, y: 398, w: 72, h: 54, r: 5, filled: true },
-  { x: 596, y: 448, w: 66, h: 48, r: 4 },
-  { x: 674, y: 442, w: 58, h: 46, r: 5 },
-  { x: 546, y: 510, w: 72, h: 32, r: 4 },
-  { x: 628, y: 512, w: 50, h: 30, r: 4 },
-  { x: 456, y: 456, w: 36, h: 48, r: 3 },
-  { x: 700, y: 500, w: 34, h: 38, r: 3 },
+  { x: 500, y: 300, w: 52, h: 32, r: 4 },
+  { x: 566, y: 326, w: 62, h: 38, r: 5, filled: true },
+  { x: 642, y: 334, w: 54, h: 36, r: 4 },
+  { x: 500, y: 340, w: 66, h: 26, r: 4 },
+  { x: 674, y: 330, w: 58, h: 32, r: 5 },
+  { x: 456, y: 530, w: 36, h: 28, r: 3 },
+  { x: 546, y: 522, w: 72, h: 30, r: 4 },
+  { x: 628, y: 524, w: 50, h: 28, r: 4 },
+  { x: 700, y: 580, w: 34, h: 28, r: 3 },
 ]
 
-export const BARN_BLOCK: TownBlock = { x: 392, y: 270, w: 58, h: 38, r: 3, filled: true }
+export const BARN_BLOCK: TownBlock = { x: 392, y: 238, w: 58, h: 32, r: 3, filled: true }
 export const QUARRY_BLOCK: TownBlock = { x: 636, y: 392, w: 52, h: 42, r: 2 }
 
 export const MAP_LABELS: MapLabel[] = [
-  { x: 610, y: 560, text: '石桥镇', kind: 'town', anchor: 'middle' },
-  { x: 420, y: 258, text: '废弃谷仓', kind: 'target', anchor: 'middle' },
+  { x: 610, y: 590, text: '石桥镇', kind: 'town', anchor: 'middle' },
+  { x: 420, y: 224, text: '废弃谷仓', kind: 'target', anchor: 'middle' },
   { x: 662, y: 378, text: '旧采石场', kind: 'target', anchor: 'middle' },
   { x: 200, y: 275, text: '浅水河', kind: 'terrain', anchor: 'middle' },
   { x: 332, y: 572, text: '铁巢补给道', kind: 'road', anchor: 'middle' },

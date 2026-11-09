@@ -19,7 +19,6 @@ import {
   MAP_WIDTH,
   bearingFromTo,
   cellCenter,
-  cellFromPoint,
   distancePx,
   formatBearing,
   kmToPx,
@@ -34,6 +33,7 @@ import {
   PLOT_POSTS,
   missionPlots,
   type Plot,
+  type PlotEntry,
   type PlotMap,
   type PlotPost,
   type PlotTool,
@@ -45,15 +45,9 @@ interface TacticalMapProps {
   plots: PlotMap
   tool: PlotTool | null
   drawingEnabled: boolean
-  intersections: Point[]
-  selectedIntersection: number | null
-  selectedCell: string | null
-  hoverCode: string | null
   hint: boolean
   impactCell?: string | null
   onPlot: (post: PlotPost, plot: Plot) => void
-  onSelectIntersection: (index: number) => void
-  onHoverCell: (code: string | null) => void
   onCoach: (text: string) => void
 }
 
@@ -80,15 +74,9 @@ export function TacticalMap({
   plots,
   tool,
   drawingEnabled,
-  intersections,
-  selectedIntersection,
-  selectedCell,
-  hoverCode,
   hint,
   impactCell,
   onPlot,
-  onSelectIntersection,
-  onHoverCell,
   onCoach,
 }: TacticalMapProps) {
   const uid = useId().replace(/[^a-zA-Z0-9_-]/g, '')
@@ -99,10 +87,7 @@ export function TacticalMap({
   const [drag, setDragState] = useState<DragState | null>(null)
 
   const impactPoint = impactCell ? cellCenter(impactCell) : null
-  const highlightedCell = selectedCell ? cellCenter(selectedCell) : null
   const hintPoint = mission.targetCell ? cellCenter(mission.targetCell) : null
-  const plottedCount = PLOT_POSTS.filter((post) => plots[post]).length
-  const showIntersections = plottedCount === 2 && intersections.length > 0
   const hintPlots = hint ? missionPlots(mission) : null
 
   const setDrag = (next: DragState | null) => {
@@ -199,13 +184,14 @@ export function TacticalMap({
     setDrag(null)
   }
 
-  const renderPlot = (post: PlotPost, plot: Plot, ghost = false) => {
-    const origin = postPoint(post)
-    if (plot.kind === 'bearing') {
-      const end = rayToMapEdge(origin, plot.value)
-      const labelPoint = polar(origin, plot.value, 74)
+  const renderPlot = (entry: PlotEntry, ghost = false) => {
+    const origin = postPoint(entry.post)
+    const key = `plot-${entry.post}-${entry.kind}${ghost ? '-ghost' : ''}`
+    if (entry.kind === 'bearing') {
+      const end = rayToMapEdge(origin, entry.value)
+      const labelPoint = polar(origin, entry.value, 74)
       return (
-        <g key={`plot-${post}${ghost ? '-ghost' : ''}`} className={ghost ? 'plot-bearing is-ghost' : 'plot-bearing'}>
+        <g key={key} className={ghost ? 'plot-bearing is-ghost' : 'plot-bearing'}>
           <line
             x1={origin.x}
             y1={origin.y}
@@ -218,15 +204,15 @@ export function TacticalMap({
           />
           <circle cx={end.x} cy={end.y} r="3" fill={ghost ? '#a67b45' : '#8f3c2d'} opacity={ghost ? 0.35 : 0.7} />
           <text x={labelPoint.x} y={labelPoint.y} textAnchor="middle" className={ghost ? 'plot-label is-ghost' : 'plot-label'}>
-            {formatBearing(plot.value)}°
+            {formatBearing(entry.value)}°
           </text>
         </g>
       )
     }
-    const radius = kmToPx(plot.value)
+    const radius = kmToPx(entry.value)
     const labelPoint = polar(origin, 318, radius)
     return (
-      <g key={`plot-${post}${ghost ? '-ghost' : ''}`} className={ghost ? 'plot-circle is-ghost' : 'plot-circle'}>
+      <g key={key} className={ghost ? 'plot-circle is-ghost' : 'plot-circle'}>
         <circle
           cx={origin.x}
           cy={origin.y}
@@ -238,7 +224,7 @@ export function TacticalMap({
           strokeDasharray={ghost ? '3 7' : '7 5'}
         />
         <text x={labelPoint.x} y={labelPoint.y} textAnchor="middle" className={ghost ? 'plot-label circle is-ghost' : 'plot-label circle'}>
-          {plot.value.toFixed(1)} km
+          {entry.value.toFixed(1)} km
         </text>
       </g>
     )
@@ -252,7 +238,7 @@ export function TacticalMap({
         viewBox={`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`}
         preserveAspectRatio="xMidYMid meet"
         role="application"
-        aria-label={`战术地图：${mission.targetName}`}
+        aria-label={`战术地图：任务 ${mission.orderCode}`}
         style={{ touchAction: drawingEnabled && tool ? 'none' : 'pan-y' }}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
@@ -408,72 +394,9 @@ export function TacticalMap({
           ))}
         </g>
 
-        <g className="map-hit-cells">
-          {Array.from({ length: GRID_ROWS }, (_, row) =>
-            Array.from({ length: GRID_COLS }, (_, col) => {
-              const code = `${String.fromCharCode(65 + col)}${row + 1}`
-              return (
-                <rect
-                  key={code}
-                  x={col * CELL_SIZE}
-                  y={row * CELL_SIZE}
-                  width={CELL_SIZE}
-                  height={CELL_SIZE}
-                  fill="transparent"
-                  className={`map-cell ${hoverCode === code ? 'is-hovered' : ''}`}
-                  onPointerEnter={() => onHoverCell(code)}
-                  onPointerLeave={() => onHoverCell(null)}
-                  onClick={() => onHoverCell(code)}
-                  aria-label={`方格 ${code}`}
-                />
-              )
-            }),
-          )}
-        </g>
-
-        {highlightedCell ? (
-          <rect
-            x={highlightedCell.x - CELL_SIZE / 2}
-            y={highlightedCell.y - CELL_SIZE / 2}
-            width={CELL_SIZE}
-            height={CELL_SIZE}
-            fill="rgba(203, 157, 87, 0.2)"
-            stroke="#c79a5a"
-            strokeOpacity="0.9"
-            strokeWidth="2"
-            className="map-selected-cell"
-            pointerEvents="none"
-          />
-        ) : null}
-
-        <g className="map-zones" pointerEvents="none">
-          <circle
-            cx={mission.redZone.x}
-            cy={mission.redZone.y}
-            r={mission.redZone.r}
-            fill="rgba(156, 59, 46, 0.08)"
-            stroke="#9c3b2e"
-            strokeOpacity="0.82"
-            strokeWidth="1.6"
-            strokeDasharray="7 5"
-            className={hint ? 'map-zone is-hint' : 'map-zone'}
-          />
-          <text
-            x={mission.redZone.x}
-            y={mission.redZone.y - mission.redZone.r - 8}
-            textAnchor="middle"
-            className="map-label hostile"
-          >
-            {mission.redZone.label}
-          </text>
-        </g>
-
         {hintPlots ? (
           <g className="map-hint-plots" pointerEvents="none">
-            {PLOT_POSTS.map((post) => {
-              const plot = hintPlots[post]
-              return plot ? renderPlot(post, plot, true) : null
-            })}
+            {Object.values(hintPlots).map((entry) => renderPlot(entry, true))}
             {hintPoint ? (
               <rect
                 x={hintPoint.x - CELL_SIZE / 2 + 4}
@@ -491,10 +414,9 @@ export function TacticalMap({
         ) : null}
 
         <g className="map-plots" clipPath={`url(#${clipId})`} pointerEvents="none">
-          {PLOT_POSTS.map((post) => {
-            if (drag?.post === post) return null
-            const plot = plots[post]
-            return plot ? renderPlot(post, plot) : null
+          {Object.values(plots).map((entry) => {
+            if (drag?.post === entry.post && drag.kind === entry.kind) return null
+            return renderPlot(entry)
           })}
           {drag ? (
             <g className={`plot-draft ${drag.kind === 'bearing' ? 'is-bearing' : 'is-circle'}`}>
@@ -563,7 +485,7 @@ export function TacticalMap({
         <g className="map-posts" pointerEvents="none">
           {MAP_POSTS.map((post) => {
             const active = drag?.post === post.id
-            const hasPlot = Boolean(plots[post.id as PlotPost])
+            const hasPlot = Object.values(plots).some((entry) => entry.post === post.id)
             return (
               <g
                 key={post.id}
@@ -581,33 +503,6 @@ export function TacticalMap({
             )
           })}
         </g>
-
-        {showIntersections
-          ? intersections.map((point, index) => {
-              const selected = selectedIntersection === index
-              const cell = cellFromPoint(point)
-              const hinted = hint && cell?.code === mission.targetCell
-              return (
-                <g
-                  key={`intersection-${index}`}
-                  className={`map-marker ${selected ? 'is-selected' : ''} ${hinted ? 'is-hint' : ''}`}
-                  transform={`translate(${point.x} ${point.y})`}
-                  onPointerDown={(event) => event.stopPropagation()}
-                  onClick={(event) => {
-                    event.stopPropagation()
-                    audio.playSfx('button', { volume: 0.3 })
-                    onSelectIntersection(index)
-                  }}
-                >
-                  <circle r="28" className="marker-hit" />
-                  <circle r="14" className="marker-ring" />
-                  <path d="M-20 0H20M0 -20V20" className="marker-cross" />
-                  <circle r="3.5" className="marker-dot" />
-                  {selected ? <rect x="-10" y="-10" width="20" height="20" className="marker-square" /> : null}
-                </g>
-              )
-            })
-          : null}
 
         {impactPoint ? (
           <g className="impact-marker" transform={`translate(${impactPoint.x} ${impactPoint.y})`}>
@@ -649,11 +544,9 @@ export function TacticalMap({
         <span>
           {drag
             ? `${drag.kind === 'bearing' ? '方位线' : '距离圆'} ${drag.kind === 'bearing' ? `${formatBearing(drag.value)}°` : `${drag.value.toFixed(1)} km`}`
-            : hoverCode
-              ? `方格 ${hoverCode}`
-              : drawingEnabled
-                ? '从 A / B 哨位按住拖出'
-                : '先读观察哨电文'}
+            : drawingEnabled
+              ? '从 A / B 哨位按住拖出'
+              : '先读观察哨电文'}
         </span>
         <span className="map-hover-scale">比例 1 : 25 000</span>
       </div>

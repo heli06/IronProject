@@ -3,11 +3,10 @@ import type { Mission } from '../content/missions'
 import { AMMO_BY_CODE, AMMO_TYPES } from '../content/missions'
 import { observationTelegram } from '../content/files'
 import { audio } from '../game/audio'
-import { cellFromPoint } from '../game/geometry'
 import {
   computePlotIntersections,
-  correctPlotIntersectionIndex,
   missionPlots,
+  plotKey,
   type Plot,
   type PlotMap,
   type PlotPost,
@@ -111,9 +110,6 @@ export function FireControl({ mission, onFire, onIntercept, interceptDone = fals
   const [tool, setTool] = useState<PlotTool | null>(null)
   const [telegramOpen, setTelegramOpen] = useState(false)
   const [telegramRead, setTelegramRead] = useState(false)
-  const [selectedIntersection, setSelectedIntersection] = useState<number | null>(null)
-  const [selectedCell, setSelectedCell] = useState<string | null>(null)
-  const [hoverCode, setHoverCode] = useState<string | null>(null)
   const [typed, setTyped] = useState('')
   const [errors, setErrors] = useState(0)
   const [showHint, setShowHint] = useState(false)
@@ -121,15 +117,15 @@ export function FireControl({ mission, onFire, onIntercept, interceptDone = fals
   const [paused, setPaused] = useState(false)
   const [prefire, setPrefire] = useState(false)
   const [firing, setFiring] = useState(false)
-  const [result, setResult] = useState(false)
+  const [countdown, setCountdown] = useState<number | null>(null)
+  const [confirmed, setConfirmed] = useState<'hit' | 'miss' | null>(null)
+  const [radioOpen, setRadioOpen] = useState(false)
   const [flash, setFlash] = useState(false)
   const [impactCell, setImpactCell] = useState<string | null>(null)
-  const sidePanelRef = useRef<HTMLElement>(null)
 
-  const intersections = useMemo(() => computePlotIntersections(plots), [plots])
   const telegramDoc = useMemo(() => observationTelegram(mission), [mission])
   const plottedCount = Object.keys(plots).length
-  const busy = paused || prefire || firing || result
+  const busy = paused || prefire || firing || countdown !== null || radioOpen
   const drawingEnabled = telegramRead && !busy
   const currentStep = !telegramRead
     ? 0
@@ -137,7 +133,7 @@ export function FireControl({ mission, onFire, onIntercept, interceptDone = fals
       ? 1
       : plottedCount === 1
         ? 2
-        : !selectedCell
+        : typed.length < 2
           ? 3
           : 4
 
@@ -146,6 +142,24 @@ export function FireControl({ mission, onFire, onIntercept, interceptDone = fals
     setPaused(false)
     setCoachLine('确认无误。开火。')
   }, [interceptDone])
+
+  useEffect(() => {
+    if (countdown === null) return
+    if (countdown <= 0) {
+      setCountdown(null)
+      setConfirmed('hit')
+      setRadioOpen(true)
+      return
+    }
+    const timer = window.setTimeout(() => setCountdown(countdown - 1), 1000)
+    return () => window.clearTimeout(timer)
+  }, [countdown])
+
+  const finishMission = () => {
+    audio.playSfx('button', { volume: 0.5 })
+    setRadioOpen(false)
+    onFire()
+  }
 
   const openTelegram = () => {
     if (busy) return
@@ -179,11 +193,11 @@ export function FireControl({ mission, onFire, onIntercept, interceptDone = fals
 
   const handlePlot = (post: PlotPost, plot: Plot) => {
     if (busy) return
-    const next: PlotMap = { ...plots, [post]: plot }
+    const next: PlotMap = {
+      ...plots,
+      [plotKey(post, plot.kind)]: { post, ...plot },
+    }
     setPlots(next)
-    setSelectedIntersection(null)
-    setSelectedCell(null)
-    setHoverCode(null)
     setTyped('')
     setErrors(0)
     setShowHint(false)
@@ -198,15 +212,12 @@ export function FireControl({ mission, onFire, onIntercept, interceptDone = fals
       setCoachLine('两条观测没有交点。检查方位/距离，或清除后重画。')
       return
     }
-    setCoachLine('交点出现了。点地图上的交点，读出方格编号。')
+    setCoachLine('两条观测都落图了。自己读出交点在哪一格，输入右侧。')
   }
 
   const clearPlots = () => {
     if (busy) return
     setPlots({})
-    setSelectedIntersection(null)
-    setSelectedCell(null)
-    setHoverCode(null)
     setTyped('')
     setErrors(0)
     setShowHint(false)
@@ -215,34 +226,10 @@ export function FireControl({ mission, onFire, onIntercept, interceptDone = fals
     audio.playSfx('button', { volume: 0.2 })
   }
 
-  const selectIntersection = (index: number) => {
-    if (busy) return
-    const point = intersections[index]
-    if (!point) return
-    const cell = cellFromPoint(point)
-    if (!cell) return
-    setSelectedIntersection(index)
-    setSelectedCell(cell.code)
-    setHoverCode(cell.code)
-    setTyped('')
-    setCoachLine(`交点落在 ${cell.code} 方格。读出来，敲进右侧。`)
-    if (window.matchMedia('(max-width: 950px)').matches) {
-      window.setTimeout(() => {
-        sidePanelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-      }, 120)
-    }
-  }
-
   const skipPlotting = () => {
     if (busy) return
-    const correct = missionPlots(mission)
-    const points = computePlotIntersections(correct)
-    const correctIndex = correctPlotIntersectionIndex(mission, points)
-    setPlots(correct)
+    setPlots(missionPlots(mission))
     setTelegramRead(true)
-    setSelectedIntersection(correctIndex >= 0 ? correctIndex : 0)
-    setSelectedCell(mission.targetCell)
-    setHoverCode(mission.targetCell)
     setTyped(mission.targetCell)
     setErrors(0)
     setShowHint(false)
@@ -294,7 +281,7 @@ export function FireControl({ mission, onFire, onIntercept, interceptDone = fals
         window.setTimeout(() => setFlash(false), 220)
         window.setTimeout(() => {
           setFiring(false)
-          setResult(true)
+          setCountdown(5)
         }, 1900)
       }, 2400)
       return
@@ -306,24 +293,18 @@ export function FireControl({ mission, onFire, onIntercept, interceptDone = fals
     window.setTimeout(() => setFlash(false), 220)
     window.setTimeout(() => {
       setFiring(false)
-      setResult(true)
+      setCountdown(5)
     }, 1900)
   }
 
   const submit = () => {
     if (busy) return
-    if (!selectedCell) {
-      setCoachLine('先点地图上的交点，选出一个方格。')
+    if (plottedCount < 2) {
+      setCoachLine('先把两条观测都画到图上，再输入方格。')
       return
     }
     if (typed.length !== 2) {
       setCoachLine('方格编号由字母和数字组成，例如 E4。')
-      return
-    }
-    if (typed !== selectedCell) {
-      setCoachLine(`你输入的是 ${typed}，地图上选中的是 ${selectedCell}。核对一下。`)
-      setTyped('')
-      audio.synthError()
       return
     }
     if (typed !== mission.targetCell) {
@@ -344,7 +325,7 @@ export function FireControl({ mission, onFire, onIntercept, interceptDone = fals
     startFire()
   }
 
-  const canSubmit = Boolean(selectedCell) && typed.length === 2 && !busy
+  const canSubmit = plottedCount === 2 && typed.length === 2 && !busy
   const ammo = AMMO_BY_CODE[mission.ammo]
 
   return (
@@ -369,8 +350,8 @@ export function FireControl({ mission, onFire, onIntercept, interceptDone = fals
         <aside className="fire-report-panel">
           <div className="fire-report-block">
             <div className="fire-side-label">任务目标</div>
-            <strong>{mission.targetName}</strong>
-            <span>{mission.orderCode} · 铁巢炮组</span>
+            <strong>{mission.targetDisplay}</strong>
+            <span>{mission.orderCode} · 坐标由观察哨确定</span>
           </div>
 
           <button
@@ -439,15 +420,9 @@ export function FireControl({ mission, onFire, onIntercept, interceptDone = fals
             plots={plots}
             tool={tool}
             drawingEnabled={drawingEnabled}
-            intersections={intersections}
-            selectedIntersection={selectedIntersection}
-            selectedCell={selectedCell}
-            hoverCode={hoverCode}
             hint={showHint}
             impactCell={impactCell}
             onPlot={handlePlot}
-            onSelectIntersection={selectIntersection}
-            onHoverCell={setHoverCode}
             onCoach={setCoachLine}
           />
           <div className={`fire-coach ${showHint ? 'is-hint' : ''}`}>
@@ -456,7 +431,7 @@ export function FireControl({ mission, onFire, onIntercept, interceptDone = fals
           </div>
         </div>
 
-        <aside className="fire-side-panel" ref={sidePanelRef}>
+        <aside className="fire-side-panel">
           <div className="fire-side-section">
             <div className="fire-side-label">方格输入</div>
             <div className="coordinate-display">
@@ -551,7 +526,7 @@ export function FireControl({ mission, onFire, onIntercept, interceptDone = fals
         />
       ) : null}
 
-      {paused && !prefire && !firing && !result ? (
+      {paused && !prefire && !firing ? (
         <div className="fire-paused-veil">
           <span>复核中……</span>
         </div>
@@ -565,23 +540,22 @@ export function FireControl({ mission, onFire, onIntercept, interceptDone = fals
 
       {flash ? <div className="fire-flash" aria-hidden="true" /> : null}
 
-      {result ? (
-        <div className="fire-result">
-          <div className="fire-result-card">
-            <div className="fire-result-kicker">FIRE CONTROL / RESULT</div>
-            <div className="fire-result-title">命中</div>
-            <p>{mission.successLine}</p>
-            <div className="fire-result-meta">
-              目标方格 <strong>{mission.targetCell}</strong>
-            </div>
-            <button
-              type="button"
-              className="btn btn-primary"
-              onClick={() => {
-                audio.playSfx('button', { volume: 0.5 })
-                onFire()
-              }}
-            >
+      {countdown !== null ? (
+        <div className="fire-countdown">
+          <div className="fire-countdown-kicker">DAMAGE ASSESSMENT</div>
+          <div className="fire-countdown-number">{countdown}</div>
+          <p>落点观测中……</p>
+        </div>
+      ) : null}
+
+      {radioOpen ? (
+        <div className="fire-radio">
+          <div className="fire-radio-card">
+            <div className="fire-radio-kicker">INCOMING / 前沿观察哨</div>
+            <strong>A 哨 · 托马斯</strong>
+            <p>{confirmed === 'miss' ? '确认未命中。' : '确认命中。'}</p>
+            <span>埃米利奥接收</span>
+            <button type="button" className="btn btn-primary fire-radio-continue" onClick={finishMission}>
               继续
             </button>
           </div>

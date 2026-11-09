@@ -54,7 +54,7 @@
 ## 素材
 
 - `assets/bgm/`、`assets/se/` 为本地音频，文件名即用途；不要改回网络地址。
-- `assets/images/raw/` 是 AI 原图，不参与构建；`assets/images/` 是处理后的 WebP/PNG。
+- `raw/` 存放原始资料、AI 原图与 `第1章`，已被 `.gitignore` 忽略；`assets/images/` 是处理后的 WebP/PNG。
 - 音频来源见 `CREDITS.md` 与“关于”页。
 - 新增 AI 图时统一低饱和、暖暗光、颗粒与暗角，不生成文字或真实军徽。
 

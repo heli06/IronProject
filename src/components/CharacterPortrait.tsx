@@ -15,7 +15,7 @@ export function CharacterPortrait({ id, size = 'medium', className = '' }: Chara
   return (
     <div className={`portrait-card portrait-${size} ${className}`} style={style}>
       {character.portrait ? (
-        <img src={character.portrait} alt="" loading="lazy" />
+        <img src={character.portrait} alt="" loading="lazy" draggable={false} />
       ) : (
         <div className="portrait-fallback" aria-hidden="true">
           <svg viewBox="0 0 80 100" preserveAspectRatio="xMidYMid slice">

@@ -7,9 +7,8 @@ import {
   COORDINATE_REPLY,
   DAILY_PAPER_ITEM,
   HOSPITAL_ORDER,
-  THOMAS_REPORT,
   TRAINING_ORDER,
-  TRAINING_REPORT,
+  observationTelegram,
   type PaperDoc,
 } from '../content/files'
 import { DAILY_PAPER, NIGHT_PAPER } from '../content/newspapers'
@@ -206,12 +205,22 @@ export function PrologueScene({ onComplete, onExitToTitle, onOpenSettings }: Pro
   }
 
   const availableDocs = useMemo(() => {
-    const docs: PaperDoc[] = [TRAINING_ORDER, TRAINING_REPORT, ASSIGNMENT_LETTER]
+    const docs: PaperDoc[] = [TRAINING_ORDER, ASSIGNMENT_LETTER]
+    if (stage === 'freeRoam' || stage === 'hospitalMission') {
+      docs.push(
+        observationTelegram(MISSIONS.training1),
+        observationTelegram(MISSIONS.training2),
+      )
+    }
     if (stage === 'freeRoam') {
-      docs.push(DAILY_PAPER_ITEM, THOMAS_REPORT)
+      docs.push(DAILY_PAPER_ITEM)
     }
     if (stage === 'hospitalMission') {
-      docs.push(HOSPITAL_ORDER, COORDINATE_REPLY)
+      docs.push(
+        HOSPITAL_ORDER,
+        observationTelegram(MISSIONS.hospital),
+        COORDINATE_REPLY,
+      )
     }
     return docs
   }, [stage])
@@ -258,11 +267,13 @@ export function PrologueScene({ onComplete, onExitToTitle, onOpenSettings }: Pro
             className={stage === 'freeRoam' ? 'is-art-idle' : 'is-art-active'}
             src={bgTurret}
             alt=""
+            draggable={false}
           />
           <img
             className={stage === 'freeRoam' ? 'is-art-active' : 'is-art-idle'}
             src={bgCorridor}
             alt=""
+            draggable={false}
           />
         </div>
       </div>

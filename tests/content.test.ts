@@ -12,7 +12,7 @@ import {
 } from '../src/content/scripts'
 import { MISSION_LIST, MISSIONS } from '../src/content/missions'
 import { NEWSPAPERS } from '../src/content/newspapers'
-import { FILE_DOCS } from '../src/content/files'
+import { FILE_DOCS, observationTelegram } from '../src/content/files'
 import { cellCenter, cellFromPoint, pointInCircle } from '../src/game/geometry'
 import {
   correctIntersectionIndex,
@@ -70,12 +70,12 @@ describe('missions', () => {
     }
   })
 
-  it('线圆交会训练会给出两个交点，红圈筛出 F4', () => {
-    const points = missionIntersections(MISSIONS.training2)
-    expect(points).toHaveLength(2)
-    const correct = correctIntersectionIndex(MISSIONS.training2, points)
-    expect(cellFromPoint(points[correct])?.code).toBe('F4')
-    expect(points.some((point) => cellFromPoint(point)?.code === 'H3')).toBe(true)
+  it('所有任务都只有一个候选交点', () => {
+    for (const mission of MISSION_LIST) {
+      const points = missionIntersections(mission)
+      expect(points, `${mission.id} 不应出现两个候选位置`).toHaveLength(1)
+      expect(cellFromPoint(points[0])?.code).toBe(mission.targetCell)
+    }
   })
 
   it('医院任务的交点是 E4', () => {
@@ -97,12 +97,30 @@ describe('missions', () => {
 
   it('画错方位线时不会误判为目标方格', () => {
     const wrong = {
-      A: { kind: 'bearing' as const, value: 0 },
-      B: { kind: 'bearing' as const, value: 0 },
+      'A-bearing': { post: 'A' as const, kind: 'bearing' as const, value: 0 },
+      'B-bearing': { post: 'B' as const, kind: 'bearing' as const, value: 0 },
     }
     const points = computePlotIntersections(wrong)
     expect(points).toHaveLength(0)
     expect(correctPlotIntersectionIndex(MISSIONS.hospital, points)).toBe(-1)
+  })
+
+  it('第一关的方位和距离都来自 A 哨，只产生一个交点', () => {
+    const plots = missionPlots(MISSIONS.training1)
+    expect(Object.keys(plots)).toEqual(['A-bearing', 'A-distance'])
+    expect(computePlotIntersections(plots)).toHaveLength(1)
+    expect(cellFromPoint(computePlotIntersections(plots)[0])?.code).toBe('D3')
+  })
+
+  it('观察哨电文与事后文件内容一致，托马斯并入了 A 哨报告', () => {
+    const report = observationTelegram(MISSIONS.training1)
+    const copy = observationTelegram(MISSIONS.training1)
+    expect(copy).toEqual(report)
+    expect(report.signature).toContain('托马斯')
+    expect(report.body.join('\n')).toContain('A 哨：方位 044°，距离 3.7 km。')
+    expect(report.body.join('\n')).toContain('香茅油')
+    expect(report.body.join('\n')).not.toContain('废弃谷仓')
+    expect(observationTelegram(MISSIONS.training2).body.join('\n')).not.toContain('香茅油')
   })
 })
 

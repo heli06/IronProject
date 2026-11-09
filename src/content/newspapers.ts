@@ -44,7 +44,7 @@ export const DAILY_PAPER: NewspaperData = {
     },
     {
       kind: 'photo',
-      caption: '国王陛下在石桥镇向人群挥手。',
+      caption: '国王陛下官方肖像。',
     },
     {
       kind: 'body',

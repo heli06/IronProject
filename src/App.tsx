@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useState, type MouseEvent } from 'react'
 import { useGameSave } from './game/SaveContext'
 import { audio } from './game/audio'
 import { DEFAULT_FLAGS } from './game/save'
@@ -105,12 +105,21 @@ export function App() {
     setScene('title')
   }, [])
 
+  const handleContextMenu = useCallback((event: MouseEvent<HTMLDivElement>) => {
+    const target = event.target as HTMLElement | null
+    if (target?.closest('input, textarea, [contenteditable="true"]')) return
+    event.preventDefault()
+  }, [])
+
   if (status === 'loading') {
     return <BootScreen />
   }
 
   return (
-    <div className={`app-shell ${save.settings.reduceMotion ? 'reduce-motion' : ''}`}>
+    <div
+      className={`app-shell ${save.settings.reduceMotion ? 'reduce-motion' : ''}`}
+      onContextMenu={handleContextMenu}
+    >
       {scene === 'title' ? (
         <TitleScene
           onStartNew={handleStartNew}

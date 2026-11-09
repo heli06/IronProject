@@ -75,7 +75,9 @@ function PaperBlock({ block, photo }: { block: NewspaperData['blocks'][number]; 
         <div
           className={`newspaper-photo ${photo ? '' : `placeholder ${isMachine ? 'placeholder-machine' : 'placeholder-crowd'}`}`}
         >
-          {photo ? <img src={photo} alt={block.caption || ''} loading="lazy" /> : null}
+          {photo ? (
+            <img src={photo} alt={block.caption || ''} loading="lazy" draggable={false} />
+          ) : null}
         </div>
         {block.caption ? <figcaption className="newspaper-caption">{block.caption}</figcaption> : null}
       </figure>

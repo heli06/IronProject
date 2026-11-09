@@ -87,8 +87,7 @@ export const AFTER_MISSION_1: Script = {
   lines: [
     l('carlos', '中了。可以啊，阿德里安。'),
     l('alvaro', '第二发。开始标绘目标坐标。'),
-    l('carlos', '取坐标'),
-    l('alvaro', '看清楚了再敲。'),
+    l('alvaro', '看清楚了再输入。'),
   ],
 }
 
@@ -153,7 +152,7 @@ export const CHAT_EMILIO: Script = {
     l('emilio', '就是观察哨的那个托马斯。他老是在军用频道闲聊。'),
     n('他把一张刚打印出来的电文递给你。纸还是热的。'),
     l('emilio', '你看最后一句。'),
-    l('thomas', '风大，天线晃。这破观察哨我蹲三天了，蚊子比信号多。你们炮塔里有没有人带古龙水？', {
+    l('thomas', '风大，天线晃。这破观察哨我蹲三天了，蚊子比信号多。你们炮塔里有没有人带香茅油？', {
       variant: 'radio',
     }),
     l('player', '……'),

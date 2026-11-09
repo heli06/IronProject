@@ -14,7 +14,7 @@ interface DialogueBoxProps {
   hint?: string
 }
 
-const NO_STANDEE: SpeakerId[] = ['narrator', 'unknown', 'general', 'thomas']
+const NO_STANDEE: SpeakerId[] = ['narrator', 'unknown', 'general', 'thomas', 'player']
 
 const SPEED_MS = {
   slow: 58,
@@ -39,11 +39,10 @@ export function DialogueBox({
   const line = script.lines[index]
   const chars = useMemo(() => (line ? Array.from(line.text) : []), [line])
   const character = line ? CHARACTERS[line.speaker] : CHARACTERS.narrator
-  const cast = useMemo<SpeakerId[]>(() => {
-    if (!line) return []
+  const sceneCast = useMemo<SpeakerId[]>(() => {
     const seen: SpeakerId[] = []
-    for (let i = 0; i <= index; i += 1) {
-      const speaker = script.lines[i]?.speaker
+    for (const scriptLine of script.lines) {
+      const speaker = scriptLine.speaker
       if (
         !speaker ||
         NO_STANDEE.includes(speaker) ||
@@ -55,6 +54,27 @@ export function DialogueBox({
       seen.push(speaker)
     }
     return seen
+  }, [script.lines])
+  const presentCast = useMemo<SpeakerId[]>(() => {
+    if (!line) return []
+    const lastAt = new Map<SpeakerId, number>()
+    let npcLines = 0
+    for (let i = 0; i <= index; i += 1) {
+      const speaker = script.lines[i]?.speaker
+      if (
+        !speaker ||
+        NO_STANDEE.includes(speaker) ||
+        !CHARACTERS[speaker]?.portrait
+      ) {
+        continue
+      }
+      npcLines += 1
+      lastAt.set(speaker, npcLines)
+    }
+    const cutoff = npcLines - 4
+    return [...lastAt.keys()].filter(
+      (speaker) => speaker === line.speaker || (lastAt.get(speaker) ?? 0) > cutoff,
+    )
   }, [index, line, script.lines])
 
   useEffect(() => {
@@ -131,11 +151,17 @@ export function DialogueBox({
   const displayed = chars.slice(0, shown).join('')
   const isNarration = line.speaker === 'narrator' || line.variant === 'narration'
   const isRadio = line.variant === 'radio' || line.speaker === 'general' || line.speaker === 'thomas'
-  const standeeActive = isNarration || isRadio ? null : line.speaker
+  const standeeActive =
+    isNarration || isRadio || line.speaker === 'player' ? null : line.speaker
 
   return (
     <>
-      <StandeeStage cast={cast} active={standeeActive} variant={variant} />
+      <StandeeStage
+        cast={sceneCast}
+        present={presentCast}
+        active={standeeActive}
+        variant={variant}
+      />
       <div
         className={`dialogue-wrap ${variant} ${isNarration ? 'is-narration' : ''}`}
         onPointerDown={(event) => {

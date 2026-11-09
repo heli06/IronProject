@@ -9,6 +9,7 @@ import './styles/game.css'
 import './styles/firecontrol.css'
 import './styles/firecontrol-extra.css'
 import './styles/typography-extra.css'
+import './styles/touch-guard.css'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

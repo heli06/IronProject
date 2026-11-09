@@ -2,6 +2,7 @@ import type { Mission } from '../content/missions'
 import {
   cellCodeFromPoint,
   computeIntersections,
+  distancePx,
   isPointInsideMap,
   type GeoObservation,
   type Point,
@@ -11,39 +12,52 @@ import { postPoint } from './missionGeometry'
 export type PlotPost = 'A' | 'B'
 export type PlotTool = 'bearing' | 'distance'
 
-export interface Plot {
+export interface PlotEntry {
+  post: PlotPost
   kind: PlotTool
   value: number
 }
 
-export type PlotMap = Partial<Record<PlotPost, Plot>>
+export type Plot = Omit<PlotEntry, 'post'>
+
+export type PlotMap = Record<string, PlotEntry>
 
 export const PLOT_POSTS: PlotPost[] = ['A', 'B']
 
-export function plotToObservation(post: PlotPost, plot: Plot): GeoObservation {
-  const origin = postPoint(post)
-  return plot.kind === 'bearing'
-    ? { kind: 'bearing', post: origin, degrees: plot.value }
-    : { kind: 'distance', post: origin, km: plot.value }
+export const plotKey = (post: PlotPost, kind: PlotTool) => `${post}-${kind}`
+
+export function plotToObservation(entry: PlotEntry): GeoObservation {
+  const origin = postPoint(entry.post)
+  return entry.kind === 'bearing'
+    ? { kind: 'bearing', post: origin, degrees: entry.value }
+    : { kind: 'distance', post: origin, km: entry.value }
 }
 
 export function computePlotIntersections(plots: PlotMap): Point[] {
-  const entries = PLOT_POSTS.filter((post) => plots[post]).map((post) => ({
-    post,
-    plot: plots[post] as Plot,
-  }))
-  if (entries.length < 2) return []
-  return computeIntersections(
-    plotToObservation(entries[0].post, entries[0].plot),
-    plotToObservation(entries[1].post, entries[1].plot),
-  ).filter(isPointInsideMap)
+  const entries = Object.values(plots)
+  const points: Point[] = []
+  for (let i = 0; i < entries.length; i += 1) {
+    for (let j = i + 1; j < entries.length; j += 1) {
+      const hits = computeIntersections(
+        plotToObservation(entries[i]),
+        plotToObservation(entries[j]),
+      ).filter(isPointInsideMap)
+      for (const point of hits) {
+        if (!points.some((existing) => distancePx(existing, point) < 1)) {
+          points.push(point)
+        }
+      }
+    }
+  }
+  return points
 }
 
 export function missionPlots(mission: Mission): PlotMap {
   const plots: PlotMap = {}
   for (const observation of mission.observations) {
     if (observation.post !== 'A' && observation.post !== 'B') continue
-    plots[observation.post] = {
+    plots[plotKey(observation.post, observation.kind)] = {
+      post: observation.post,
       kind: observation.kind,
       value: observation.value,
     }

@@ -43,12 +43,14 @@ export interface Mission {
   id: MissionId
   title: string
   targetName: string
+  targetDisplay: string
   orderCode: string
   ammo: AmmoCode
   observations: [ObservationSpec, ObservationSpec]
   targetCell: string
   redZone: RedZone
   training: boolean
+  thomasChatter?: boolean
   interceptFirstSubmit?: boolean
   coach: string[]
   successLine: string
@@ -75,36 +77,39 @@ export const MISSIONS: Record<MissionId, Mission> = {
     id: 'training1',
     title: '实弹炮击演习 · 第一目标',
     targetName: '废弃谷仓',
+    targetDisplay: '第一目标',
     orderCode: 'T-01',
     ammo: 'HE',
     observations: [
-      { id: 'A', post: 'A', kind: 'bearing', value: 44, label: '方位 044°' },
-      { id: 'B', post: 'B', kind: 'bearing', value: 307, label: '方位 307°' },
+      { id: 'A-bearing', post: 'A', kind: 'bearing', value: 44, label: '方位 044°' },
+      { id: 'A-distance', post: 'A', kind: 'distance', value: 3.7, label: '距离 3.7 km' },
     ],
     targetCell: 'D3',
     redZone: zone('D3', 82, '演习目标区'),
     training: true,
+    thomasChatter: true,
     coach: [
       '先打开观察哨电文',
       '选方位线，从 A 哨按住拖出',
-      '再选方位线，从 B 哨按住拖出',
-      '点地图上的交点',
+      '换距离圆，仍从 A 哨按住拖出',
+      '自己读出交点在哪一格',
       '输入方格编号，选 HE，长按提交',
     ],
-    successLine: '命中。第一目标，废弃谷仓。',
+    successLine: '确认命中。第一目标。',
     wrongLine: '等等，这个格不对。再看一眼报告。',
-    hintLine: '两条方位线只有一个交点。看 D 列和第 3 行。',
+    hintLine: 'A 哨方位与距离只有一个交点。看 D 列和第 3 行。',
     firePrompt: '输入方格编号，选 HE，长按提交',
   },
   training2: {
     id: 'training2',
     title: '实弹炮击演习 · 第二目标',
     targetName: '旧采石场',
+    targetDisplay: '第二目标',
     orderCode: 'T-02',
     ammo: 'HE',
     observations: [
       { id: 'A', post: 'A', kind: 'bearing', value: 70, label: '方位 070°' },
-      { id: 'B', post: 'B', kind: 'distance', value: 2.3, label: '距离 2.3 km' },
+      { id: 'B', post: 'B', kind: 'bearing', value: 317, label: '方位 317°' },
     ],
     targetCell: 'F4',
     redZone: zone('F4', 82, '演习目标区'),
@@ -112,19 +117,20 @@ export const MISSIONS: Record<MissionId, Mission> = {
     coach: [
       '先打开观察哨电文',
       '选方位线，从 A 哨按住拖出',
-      '换距离圆，从 B 哨按住拖出',
-      '两个交点里，点红圈内的那个',
+      '再选方位线，从 B 哨按住拖出',
+      '自己读出交点在哪一格',
       '输入方格编号，选 HE，长按提交',
     ],
-    successLine: '命中。第二目标，旧采石场。',
-    wrongLine: '红圈里那个，别选外面那个交点。',
-    hintLine: '两个交点里，只有 F 列第 4 行的那个在红圈里。',
-    firePrompt: '线圆交会，红圈筛选，长按提交',
+    successLine: '确认命中。第二目标。',
+    wrongLine: '这个格不对。重新看两条方位线。',
+    hintLine: 'A 哨 070° 与 B 哨 317°，交点在 F 列第 4 行。',
+    firePrompt: '两条方位线交会，长按提交',
   },
   hospital: {
     id: 'hospital',
-    title: '射击任务 · 石桥镇外围',
+    title: '射击任务 · 前沿目标',
     targetName: '石桥镇外围建筑群',
+    targetDisplay: '指定坐标',
     orderCode: 'A-7 / 114',
     ammo: 'HE',
     observations: [
