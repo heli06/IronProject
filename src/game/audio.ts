@@ -138,12 +138,19 @@ class AudioEngine {
     for (const key of [...this.ambience.keys()]) this.stopAmbience(key, fade)
   }
 
-  playSfx(key: SfxKey, options: { volume?: number; rate?: number } = {}): void {
+  playSfx(key: SfxKey, options: { volume?: number; rate?: number; duration?: number } = {}): void {
     if (this.settings.muted || this.settings.sfxVolume <= 0) return
     const element = new Audio(SFX_TRACKS[key])
     element.volume = clamp(this.settings.sfxVolume * (options.volume ?? 1), 0, 1)
     element.playbackRate = options.rate ?? 1
     void element.play().catch(() => undefined)
+    if (options.duration && options.duration > 0) {
+      const totalMs = options.duration * 1000
+      const fadeMs = Math.min(220, totalMs * 0.25)
+      window.setTimeout(() => {
+        this.fadeElement(element, 0, fadeMs, () => element.pause())
+      }, Math.max(0, totalMs - fadeMs))
+    }
   }
 
   synthClick(): void {

@@ -7,6 +7,8 @@ import './styles/paper.css'
 import './styles/title.css'
 import './styles/game.css'
 import './styles/firecontrol.css'
+import './styles/firecontrol-extra.css'
+import './styles/typography-extra.css'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

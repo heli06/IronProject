@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useGameSave } from '../game/SaveContext'
 import { formatSavedAt } from '../game/save'
 import { Modal } from './Modal'
@@ -6,9 +6,10 @@ import { Modal } from './Modal'
 interface SettingsPanelProps {
   open: boolean
   onClose: () => void
+  onCleared?: () => void
 }
 
-export function SettingsPanel({ open, onClose }: SettingsPanelProps) {
+export function SettingsPanel({ open, onClose, onCleared }: SettingsPanelProps) {
   const {
     save,
     canSave,
@@ -22,14 +23,26 @@ export function SettingsPanel({ open, onClose }: SettingsPanelProps) {
     importText,
     importCode,
     clearProgress,
+    clearSave,
   } = useGameSave()
   const settings = save.settings
   const [message, setMessage] = useState('')
   const [codeOpen, setCodeOpen] = useState(false)
   const [code, setCode] = useState('')
   const [clearOpen, setClearOpen] = useState(false)
+  const [clearAllOpen, setClearAllOpen] = useState(false)
   const [busy, setBusy] = useState(false)
   const fileRef = useRef<HTMLInputElement>(null)
+  const clearRef = useRef<HTMLDivElement>(null)
+  const clearAllRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (clearOpen) clearRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+  }, [clearOpen])
+
+  useEffect(() => {
+    if (clearAllOpen) clearAllRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+  }, [clearAllOpen])
 
   const notify = (text: string) => {
     setMessage(text)
@@ -38,6 +51,7 @@ export function SettingsPanel({ open, onClose }: SettingsPanelProps) {
   const handleClose = () => {
     setCodeOpen(false)
     setClearOpen(false)
+    setClearAllOpen(false)
     setMessage('')
     onClose()
   }
@@ -110,6 +124,21 @@ export function SettingsPanel({ open, onClose }: SettingsPanelProps) {
       notify('当前进度已清除，设置保留。')
     } catch {
       notify('清除失败，请稍后再试。')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const handleClearAll = async () => {
+    setBusy(true)
+    try {
+      await clearSave()
+      setClearAllOpen(false)
+      setClearOpen(false)
+      notify('存档已清空，设置已恢复默认。')
+      onCleared?.()
+    } catch {
+      notify('清空失败，请稍后再试。')
     } finally {
       setBusy(false)
     }
@@ -255,6 +284,9 @@ export function SettingsPanel({ open, onClose }: SettingsPanelProps) {
           <button type="button" className="btn btn-small btn-danger" onClick={() => setClearOpen(true)}>
             清除当前进度
           </button>
+          <button type="button" className="btn btn-small btn-danger" onClick={() => setClearAllOpen(true)}>
+            清空存档
+          </button>
         </div>
         <input
           ref={fileRef}
@@ -285,13 +317,27 @@ export function SettingsPanel({ open, onClose }: SettingsPanelProps) {
         ) : null}
 
         {clearOpen ? (
-          <div className="save-error">
+          <div className="save-error" ref={clearRef}>
             确定清除当前进度吗？设置会保留，已导出的存档不受影响。
             <div className="save-actions">
               <button type="button" className="btn btn-small btn-danger" onClick={handleClear} disabled={busy}>
                 确定清除
               </button>
               <button type="button" className="btn btn-small" onClick={() => setClearOpen(false)}>
+                取消
+              </button>
+            </div>
+          </div>
+        ) : null}
+
+        {clearAllOpen ? (
+          <div className="save-error" ref={clearAllRef}>
+            确定清空存档吗？进度、设置与序章完成记录都会恢复默认，此操作不可撤销。
+            <div className="save-actions">
+              <button type="button" className="btn btn-small btn-danger" onClick={handleClearAll} disabled={busy}>
+                确定清空存档
+              </button>
+              <button type="button" className="btn btn-small" onClick={() => setClearAllOpen(false)}>
                 取消
               </button>
             </div>

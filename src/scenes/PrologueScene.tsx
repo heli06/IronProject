@@ -353,7 +353,7 @@ export function PrologueScene({ onComplete, onExitToTitle, onOpenSettings }: Pro
         </>
       ) : null}
 
-      {!isFireStage && stageVisible ? (
+      {!isFireStage && stageVisible && !script && !interceptOpen && !chatId ? (
         <CharacterStrip
           layout="vertical"
           activeSpeaker={currentSpeaker}

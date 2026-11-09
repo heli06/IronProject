@@ -1,3 +1,5 @@
+import type { Mission } from './missions'
+
 export type FileKind = 'telegram' | 'report' | 'newspaper' | 'note'
 
 export interface PaperDoc {
@@ -29,6 +31,24 @@ export const ASSIGNMENT_LETTER: PaperDoc = {
   signature: '阿尔登王国陆军军官学校 教务处\n陆军部人事处 会签',
   stamp: '陆军部人事处',
   footer: '王历 四十七年 九月 十二日',
+}
+
+export function observationTelegram(mission: Mission): PaperDoc {
+  return {
+    id: `observation-${mission.id}`,
+    kind: 'telegram',
+    header: '铁巢炮组 · 前沿观察哨',
+    title: '观察哨电文',
+    meta: `任务编号：${mission.orderCode}　接收：埃米利奥`,
+    body: [
+      '铁巢炮组：',
+      ...mission.observations.map((observation) => `${observation.post} 哨：${observation.label}。`),
+      '读数已按风向与天线偏差修正。',
+      '以上。',
+    ],
+    signature: '托马斯',
+    footer: '王历 四十七年 九月 十二日',
+  }
 }
 
 export const TRAINING_ORDER: PaperDoc = {
@@ -74,7 +94,7 @@ export const THOMAS_REPORT: PaperDoc = {
     '第一发落点偏西约 120 米，第二发落点偏东约 60 米。',
     '修正建议：方位增加 1°，距离减少 0.1 km。',
     '另：风大，天线晃。这破观察哨我蹲三天了，蚊子比信号多。',
-    '你们炮塔里有没有人带花露水？',
+    '你们炮塔里有没有人带古龙水？',
   ],
   signature: '托马斯',
   footer: '王历 四十七年 九月 十二日 10:22',

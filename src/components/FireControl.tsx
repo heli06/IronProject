@@ -1,8 +1,19 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import type { Mission, ObservationSpec } from '../content/missions'
+import type { Mission } from '../content/missions'
+import { AMMO_BY_CODE, AMMO_TYPES } from '../content/missions'
+import { observationTelegram } from '../content/files'
 import { audio } from '../game/audio'
 import { cellFromPoint } from '../game/geometry'
-import { missionIntersections } from '../game/missionGeometry'
+import {
+  computePlotIntersections,
+  correctPlotIntersectionIndex,
+  missionPlots,
+  type Plot,
+  type PlotMap,
+  type PlotPost,
+  type PlotTool,
+} from '../game/plotting'
+import { PaperReadOverlay } from './PaperView'
 import { TacticalMap } from './TacticalMap'
 
 interface FireControlProps {
@@ -94,18 +105,19 @@ function HoldButton({ disabled, label, onComplete }: HoldButtonProps) {
 
 const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H']
 const NUMBERS = ['1', '2', '3', '4', '5', '6']
-const AMMO = ['HE', 'AP', 'TEAR', 'STAR'] as const
 
 export function FireControl({ mission, onFire, onIntercept, interceptDone = false }: FireControlProps) {
-  const [plotted, setPlotted] = useState<Set<string>>(() => new Set())
-  const [selectedObs, setSelectedObs] = useState<string | null>(null)
+  const [plots, setPlots] = useState<PlotMap>({})
+  const [tool, setTool] = useState<PlotTool | null>(null)
+  const [telegramOpen, setTelegramOpen] = useState(false)
+  const [telegramRead, setTelegramRead] = useState(false)
   const [selectedIntersection, setSelectedIntersection] = useState<number | null>(null)
   const [selectedCell, setSelectedCell] = useState<string | null>(null)
   const [hoverCode, setHoverCode] = useState<string | null>(null)
   const [typed, setTyped] = useState('')
   const [errors, setErrors] = useState(0)
   const [showHint, setShowHint] = useState(false)
-  const [coachLine, setCoachLine] = useState('')
+  const [coachLine, setCoachLine] = useState('先打开观察哨电文。')
   const [paused, setPaused] = useState(false)
   const [prefire, setPrefire] = useState(false)
   const [firing, setFiring] = useState(false)
@@ -114,14 +126,20 @@ export function FireControl({ mission, onFire, onIntercept, interceptDone = fals
   const [impactCell, setImpactCell] = useState<string | null>(null)
   const sidePanelRef = useRef<HTMLElement>(null)
 
-  const intersections = useMemo(() => missionIntersections(mission), [mission])
-  const plottedCount = mission.observations.filter((item) => plotted.has(item.id)).length
-  const currentStep = useMemo(() => {
-    if (selectedCell) return 3
-    if (plottedCount === 2) return 2
-    if (plottedCount > 0 || selectedObs) return 1
-    return 0
-  }, [plottedCount, selectedCell, selectedObs])
+  const intersections = useMemo(() => computePlotIntersections(plots), [plots])
+  const telegramDoc = useMemo(() => observationTelegram(mission), [mission])
+  const plottedCount = Object.keys(plots).length
+  const busy = paused || prefire || firing || result
+  const drawingEnabled = telegramRead && !busy
+  const currentStep = !telegramRead
+    ? 0
+    : plottedCount === 0
+      ? 1
+      : plottedCount === 1
+        ? 2
+        : !selectedCell
+          ? 3
+          : 4
 
   useEffect(() => {
     if (!interceptDone) return
@@ -129,44 +147,72 @@ export function FireControl({ mission, onFire, onIntercept, interceptDone = fals
     setCoachLine('确认无误。开火。')
   }, [interceptDone])
 
-  const busy = paused || prefire || firing || result
-
-  const selectObservation = (obs: ObservationSpec) => {
+  const openTelegram = () => {
     if (busy) return
-    if (plotted.has(obs.id)) {
-      setCoachLine('这一条已经标绘过了。要重画，先清除标绘。')
+    setTelegramOpen(true)
+    audio.playSfx('papers', { volume: 0.5, duration: 0.9 })
+  }
+
+  const closeTelegram = () => {
+    setTelegramOpen(false)
+    if (!telegramRead) {
+      setTelegramRead(true)
+      setTool('bearing')
+      setCoachLine('电文读完了。选方位线或距离圆，从 A / B 哨位按住拖出。')
+    }
+  }
+
+  const selectTool = (next: PlotTool) => {
+    if (!telegramRead) {
+      setCoachLine('先打开观察哨电文。')
       return
     }
-    setSelectedObs(obs.id)
-    setCoachLine(`点地图上的 ${obs.post} 哨位，把${obs.kind === 'bearing' ? '方位线' : '距离圆'}画出来。`)
+    if (busy) return
+    setTool(next)
+    setCoachLine(
+      next === 'bearing'
+        ? '方位线已选。从 A / B 哨位按住，拖出报告上的角度。'
+        : '距离圆已选。从 A / B 哨位按住，拖出报告上的距离。',
+    )
     audio.playSfx('button', { volume: 0.25 })
   }
 
-  const selectPost = (postId: ObservationSpec['post']) => {
+  const handlePlot = (post: PlotPost, plot: Plot) => {
     if (busy) return
-    const obs = mission.observations.find((item) => item.id === selectedObs)
-    if (!obs) {
-      setCoachLine('先在左边的观测报告里选一行。')
-      return
-    }
-    if (obs.post !== postId) {
-      setCoachLine(`这份报告来自 ${obs.post} 哨，不是 ${postId} 哨。`)
-      audio.synthError()
-      return
-    }
-    const next = new Set(plotted)
-    next.add(obs.id)
-    setPlotted(next)
-    setSelectedObs(null)
+    const next: PlotMap = { ...plots, [post]: plot }
+    setPlots(next)
     setSelectedIntersection(null)
     setSelectedCell(null)
     setHoverCode(null)
     setTyped('')
-    if (next.size === 2) {
-      setCoachLine('两条观测已经画好。点地图上的交点。')
-    } else {
-      setCoachLine('再选另一行报告，点对应哨位。')
+    setErrors(0)
+    setShowHint(false)
+    setImpactCell(null)
+
+    const nextIntersections = computePlotIntersections(next)
+    if (Object.keys(next).length < 2) {
+      setCoachLine(`${post} 哨的${plot.kind === 'bearing' ? '方位线' : '距离圆'}已落图。再画另一条观测。`)
+      return
     }
+    if (nextIntersections.length === 0) {
+      setCoachLine('两条观测没有交点。检查方位/距离，或清除后重画。')
+      return
+    }
+    setCoachLine('交点出现了。点地图上的交点，读出方格编号。')
+  }
+
+  const clearPlots = () => {
+    if (busy) return
+    setPlots({})
+    setSelectedIntersection(null)
+    setSelectedCell(null)
+    setHoverCode(null)
+    setTyped('')
+    setErrors(0)
+    setShowHint(false)
+    setImpactCell(null)
+    setCoachLine('标绘已清除。重新从 A / B 哨位开始。')
+    audio.playSfx('button', { volume: 0.2 })
   }
 
   const selectIntersection = (index: number) => {
@@ -187,28 +233,28 @@ export function FireControl({ mission, onFire, onIntercept, interceptDone = fals
     }
   }
 
-  const clearPlots = () => {
+  const skipPlotting = () => {
     if (busy) return
-    setPlotted(new Set())
-    setSelectedObs(null)
-    setSelectedIntersection(null)
-    setSelectedCell(null)
-    setHoverCode(null)
-    setTyped('')
+    const correct = missionPlots(mission)
+    const points = computePlotIntersections(correct)
+    const correctIndex = correctPlotIntersectionIndex(mission, points)
+    setPlots(correct)
+    setTelegramRead(true)
+    setSelectedIntersection(correctIndex >= 0 ? correctIndex : 0)
+    setSelectedCell(mission.targetCell)
+    setHoverCode(mission.targetCell)
+    setTyped(mission.targetCell)
     setErrors(0)
     setShowHint(false)
-    setCoachLine('')
     setImpactCell(null)
+    setCoachLine('标绘已自动装订。检查方格，长按提交复核。')
+    audio.playSfx('button', { volume: 0.3 })
   }
 
   const pressLetter = (letter: string) => {
     if (busy) return
     if (typed.length >= 2) return
-    if (typed.length === 0) {
-      setTyped(letter)
-    } else {
-      setTyped(letter)
-    }
+    setTyped(letter)
     audio.synthClick()
   }
 
@@ -299,6 +345,7 @@ export function FireControl({ mission, onFire, onIntercept, interceptDone = fals
   }
 
   const canSubmit = Boolean(selectedCell) && typed.length === 2 && !busy
+  const ammo = AMMO_BY_CODE[mission.ammo]
 
   return (
     <section className={`fire-control scene-root ${firing ? 'is-firing' : ''} ${busy ? 'is-busy' : ''}`}>
@@ -312,19 +359,58 @@ export function FireControl({ mission, onFire, onIntercept, interceptDone = fals
           <span>{mission.title}</span>
           <strong>{mission.orderCode}</strong>
         </div>
+        <div className="fire-header-ammo">
+          <span>配发弹种</span>
+          <strong>{ammo.code} / {ammo.name}</strong>
+        </div>
       </header>
 
       <main className="fire-layout">
-        <div className="fire-map-panel">
-          <div className="fire-map-top">
-            <div>
-              <span className="fire-label">目标</span>
-              <strong>{mission.targetName}</strong>
+        <aside className="fire-report-panel">
+          <div className="fire-report-block">
+            <div className="fire-side-label">任务目标</div>
+            <strong>{mission.targetName}</strong>
+            <span>{mission.orderCode} · 铁巢炮组</span>
+          </div>
+
+          <button
+            type="button"
+            className={`telegram-button ${telegramRead ? 'is-read' : 'is-unread'}`}
+            onClick={openTelegram}
+            disabled={busy}
+          >
+            <span className="telegram-button-kicker">OBSERVATION / 前沿观察哨</span>
+            <strong>观察哨电文</strong>
+            <span className="telegram-button-state">
+              {telegramRead ? '已读 · 点击重读' : '未读 · 点击查看'}
+            </span>
+          </button>
+
+          <div className="fire-tools">
+            <div className="fire-side-label">标绘工具</div>
+            <div className="tool-grid">
+              <button
+                type="button"
+                className={`tool-button ${tool === 'bearing' ? 'is-active' : ''}`}
+                onClick={() => selectTool('bearing')}
+                disabled={!telegramRead || busy}
+              >
+                方位线
+                <span>从哨位拖出角度</span>
+              </button>
+              <button
+                type="button"
+                className={`tool-button ${tool === 'distance' ? 'is-active' : ''}`}
+                onClick={() => selectTool('distance')}
+                disabled={!telegramRead || busy}
+              >
+                距离圆
+                <span>从哨位拖出半径</span>
+              </button>
             </div>
-            <div className="fire-map-top-right">
-              <span className="fire-label">弹种</span>
-              <strong>HE / 高爆</strong>
-            </div>
+            <button type="button" className="text-btn" onClick={clearPlots} disabled={busy || plottedCount === 0}>
+              清除标绘
+            </button>
           </div>
 
           {mission.training ? (
@@ -341,51 +427,29 @@ export function FireControl({ mission, onFire, onIntercept, interceptDone = fals
             </div>
           ) : null}
 
-          <div className="observation-card">
-            <div className="observation-head">
-              <span>观测报告</span>
-              <span className="mono">{mission.orderCode}</span>
-            </div>
-            {mission.observations.map((obs) => {
-              const isPlotted = plotted.has(obs.id)
-              return (
-                <button
-                  key={obs.id}
-                  type="button"
-                  className={`observation-row ${selectedObs === obs.id ? 'is-selected' : ''} ${isPlotted ? 'is-plotted' : ''}`}
-                  onClick={() => selectObservation(obs)}
-                >
-                  <span className="obs-post">{obs.post}</span>
-                  <span className="obs-copy">
-                    <span className="obs-kind">{obs.kind === 'bearing' ? '方位' : '距离'}</span>
-                    <span className="obs-value">{obs.label}</span>
-                  </span>
-                  <span className="obs-state">{isPlotted ? '已标绘' : selectedObs === obs.id ? '待点哨位' : '标绘'}</span>
-                </button>
-              )
-            })}
-            <div className="observation-foot">
-              <span>点报告行 → 点对应哨位</span>
-              <button type="button" className="text-btn" onClick={clearPlots} disabled={busy || plottedCount === 0}>
-                清除标绘
-              </button>
-            </div>
-          </div>
+          <button type="button" className="skip-plot" onClick={skipPlotting} disabled={busy}>
+            跳过标绘
+            <span>自动画线并填入方格</span>
+          </button>
+        </aside>
 
+        <div className="fire-map-panel">
           <TacticalMap
             mission={mission}
-            plotted={plotted}
-            selectedObservation={selectedObs}
+            plots={plots}
+            tool={tool}
+            drawingEnabled={drawingEnabled}
+            intersections={intersections}
             selectedIntersection={selectedIntersection}
             selectedCell={selectedCell}
             hoverCode={hoverCode}
             hint={showHint}
             impactCell={impactCell}
-            onSelectPost={selectPost}
+            onPlot={handlePlot}
             onSelectIntersection={selectIntersection}
             onHoverCell={setHoverCode}
+            onCoach={setCoachLine}
           />
-
           <div className={`fire-coach ${showHint ? 'is-hint' : ''}`}>
             <span className="fire-coach-label">卡洛斯</span>
             <span>{coachLine || mission.firePrompt}</span>
@@ -448,17 +512,17 @@ export function FireControl({ mission, onFire, onIntercept, interceptDone = fals
           <div className="fire-side-section">
             <div className="fire-side-label">弹种</div>
             <div className="ammo-grid">
-              {AMMO.map((ammo) => {
-                const available = ammo === 'HE'
+              {AMMO_TYPES.map((item) => {
+                const available = item.code === mission.ammo
                 return (
                   <button
-                    key={ammo}
+                    key={item.code}
                     type="button"
                     className={`ammo-button ${available ? 'is-selected' : 'is-empty'}`}
                     disabled={!available || busy}
                   >
-                    <strong>{ammo}</strong>
-                    <span>{available ? '高爆' : '已耗尽'}</span>
+                    <strong>{item.code}</strong>
+                    <span>{available ? item.name : '未配发'}</span>
                   </button>
                 )
               })}
@@ -472,11 +536,20 @@ export function FireControl({ mission, onFire, onIntercept, interceptDone = fals
                 ? '已确认。再长按一次，发射。'
                 : canSubmit
                   ? '按住约 1 秒提交复核'
-                  : '先完成标绘与方格输入'}
+                  : '先读电文、标绘并输入方格'}
             </div>
           </div>
         </aside>
       </main>
+
+      {telegramOpen ? (
+        <PaperReadOverlay
+          doc={telegramDoc}
+          onClose={closeTelegram}
+          closeLabel="收起电文"
+          hint="记下方位与距离，回到地图自己标绘"
+        />
+      ) : null}
 
       {paused && !prefire && !firing && !result ? (
         <div className="fire-paused-veil">

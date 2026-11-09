@@ -2,8 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties }
 import { CHARACTERS } from '../content/characters'
 import { useGameSave } from '../game/SaveContext'
 import { audio } from '../game/audio'
-import type { Script, ScriptLine } from '../game/types'
-import { CharacterPortrait } from './CharacterPortrait'
+import type { Script, ScriptLine, SpeakerId } from '../game/types'
+import { StandeeStage } from './StandeeStage'
 
 interface DialogueBoxProps {
   script: Script
@@ -11,9 +11,10 @@ interface DialogueBoxProps {
   onLine?: (line: ScriptLine, index: number) => void
   variant?: 'stage' | 'overlay' | 'chat'
   active?: boolean
-  showPortrait?: boolean
   hint?: string
 }
+
+const NO_STANDEE: SpeakerId[] = ['narrator', 'unknown', 'general', 'thomas']
 
 const SPEED_MS = {
   slow: 58,
@@ -27,7 +28,6 @@ export function DialogueBox({
   onLine,
   variant = 'stage',
   active = true,
-  showPortrait = true,
   hint,
 }: DialogueBoxProps) {
   const { save } = useGameSave()
@@ -39,6 +39,23 @@ export function DialogueBox({
   const line = script.lines[index]
   const chars = useMemo(() => (line ? Array.from(line.text) : []), [line])
   const character = line ? CHARACTERS[line.speaker] : CHARACTERS.narrator
+  const cast = useMemo<SpeakerId[]>(() => {
+    if (!line) return []
+    const seen: SpeakerId[] = []
+    for (let i = 0; i <= index; i += 1) {
+      const speaker = script.lines[i]?.speaker
+      if (
+        !speaker ||
+        NO_STANDEE.includes(speaker) ||
+        !CHARACTERS[speaker]?.portrait ||
+        seen.includes(speaker)
+      ) {
+        continue
+      }
+      seen.push(speaker)
+    }
+    return seen
+  }, [index, line, script.lines])
 
   useEffect(() => {
     setIndex(0)
@@ -114,45 +131,47 @@ export function DialogueBox({
   const displayed = chars.slice(0, shown).join('')
   const isNarration = line.speaker === 'narrator' || line.variant === 'narration'
   const isRadio = line.variant === 'radio' || line.speaker === 'general' || line.speaker === 'thomas'
+  const standeeActive = isNarration || isRadio ? null : line.speaker
 
   return (
-    <div
-      className={`dialogue-wrap ${variant} ${isNarration ? 'is-narration' : ''}`}
-      onPointerDown={(event) => {
-        if (event.button !== 0) return
-        advance()
-      }}
-      role="button"
-      tabIndex={0}
-      aria-label="点击继续对话"
-      data-speaker={line.speaker}
-    >
+    <>
+      <StandeeStage cast={cast} active={standeeActive} variant={variant} />
       <div
-        className={`dialogue-box ${isNarration ? 'narration' : ''} ${isRadio ? 'radio' : ''}`}
-        style={{ '--speaker': character.color } as CSSProperties}
+        className={`dialogue-wrap ${variant} ${isNarration ? 'is-narration' : ''}`}
+        onPointerDown={(event) => {
+          if (event.button !== 0) return
+          event.preventDefault()
+          window.getSelection()?.removeAllRanges()
+          advance()
+        }}
+        role="button"
+        tabIndex={0}
+        aria-label="点击继续对话"
+        data-speaker={line.speaker}
       >
-        {showPortrait && !isNarration && !isRadio ? (
-          <CharacterPortrait id={line.speaker} size="medium" className="dialogue-portrait" />
-        ) : null}
-
-        <div className="dialogue-main">
-          {!isNarration ? (
-            <div className="dialogue-speaker-row">
-              <span className="dialogue-speaker">{character.name || character.shortName}</span>
-              {character.role ? <span className="dialogue-role">{character.role}</span> : null}
-              {isRadio ? <span className="radio-tag">无线电</span> : null}
+        <div
+          className={`dialogue-box ${isNarration ? 'narration' : ''} ${isRadio ? 'radio' : ''}`}
+          style={{ '--speaker': character.color } as CSSProperties}
+        >
+          <div className="dialogue-main">
+            {!isNarration ? (
+              <div className="dialogue-speaker-row">
+                <span className="dialogue-speaker">{character.name || character.shortName}</span>
+                {character.role ? <span className="dialogue-role">{character.role}</span> : null}
+                {isRadio ? <span className="radio-tag">无线电</span> : null}
+              </div>
+            ) : null}
+            <p className={`dialogue-text ${isRadio ? 'radio-text' : ''}`}>
+              {displayed}
+              {typing ? <span className="type-caret" /> : null}
+            </p>
+            <div className="dialogue-foot">
+              <span className="dialogue-hint">{hint || (typing ? '点击显示整句' : '点击继续')}</span>
+              {!typing ? <span className="dialogue-next" aria-hidden="true" /> : null}
             </div>
-          ) : null}
-          <p className={`dialogue-text ${isRadio ? 'radio-text' : ''}`}>
-            {displayed}
-            {typing ? <span className="type-caret" /> : null}
-          </p>
-          <div className="dialogue-foot">
-            <span className="dialogue-hint">{hint || (typing ? '点击显示整句' : '点击继续')}</span>
-            {!typing ? <span className="dialogue-next" aria-hidden="true" /> : null}
           </div>
         </div>
       </div>
-    </div>
+    </>
   )
 }

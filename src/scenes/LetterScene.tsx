@@ -7,7 +7,7 @@ export function LetterScene({ onContinue }: { onContinue: () => void }) {
   const [leaving, setLeaving] = useState(false)
 
   useEffect(() => {
-    audio.playSfx('papers', { volume: 0.7 })
+    audio.playSfx('papers', { volume: 0.7, duration: 1.05 })
   }, [])
 
   const handleContinue = () => {

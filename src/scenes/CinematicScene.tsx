@@ -122,7 +122,7 @@ export function CinematicScene({ onDone }: { onDone: () => void }) {
   }
 
   useEffect(() => {
-    const timer = window.setTimeout(finish, 6200)
+    const timer = window.setTimeout(finish, 16000)
     const onKey = (event: KeyboardEvent) => {
       if (event.key === ' ' || event.key === 'Enter' || event.key === 'Escape') {
         event.preventDefault()
@@ -152,6 +152,13 @@ export function CinematicScene({ onDone }: { onDone: () => void }) {
       <div className="cinematic-fog cinematic-fog-a" aria-hidden="true" />
       <div className="cinematic-fog cinematic-fog-b" aria-hidden="true" />
       <div className="cinematic-bars" aria-hidden="true" />
+      <div className="cinematic-copy">
+        <p>曾经的旧王国，分裂成了两个国家。</p>
+        <p>北边的阿尔登，和南边的利伯塔。</p>
+        <p>经历了血腥拉锯后，他们终于停战了。</p>
+        <p>边境开放通商，居民自由往来，就这样和平了许多年。</p>
+        <p>和平的时间太长了，长到人们忘记了战争的模样……</p>
+      </div>
       <div className="cinematic-skip">点击跳过</div>
     </section>
   )

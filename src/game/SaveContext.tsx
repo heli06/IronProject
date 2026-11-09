@@ -102,6 +102,7 @@ export interface SaveContextValue {
   setProgress: (progress: Progress | null, options?: { persist?: boolean }) => Promise<void>
   startNewGame: () => Promise<void>
   clearProgress: () => Promise<void>
+  clearSave: () => Promise<void>
   retryLoad: () => Promise<void>
   importText: (text: string) => Promise<void>
   importCode: (code: string) => Promise<void>
@@ -240,6 +241,13 @@ export function SaveProvider({ children }: { children: ReactNode }) {
     await setProgress(null)
   }, [setProgress])
 
+  const clearSave = useCallback(async () => {
+    const next = createDefaultSave()
+    commit(next)
+    audio.applySettings(next.settings)
+    await persist(next)
+  }, [commit, persist])
+
   const retryLoad = useCallback(async () => {
     setStatus('loading')
     setError(null)
@@ -297,6 +305,7 @@ export function SaveProvider({ children }: { children: ReactNode }) {
       setProgress,
       startNewGame,
       clearProgress,
+      clearSave,
       retryLoad,
       importText,
       importCode,
@@ -315,6 +324,7 @@ export function SaveProvider({ children }: { children: ReactNode }) {
       setProgress,
       startNewGame,
       clearProgress,
+      clearSave,
       retryLoad,
       importText,
       importCode,

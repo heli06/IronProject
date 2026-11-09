@@ -1,0 +1,768 @@
+/* ===== 火控重做：三栏、手绘、电文、可读字号 ===== */
+.fire-layout {
+  grid-template-columns: 238px minmax(0, 1fr) 318px;
+  gap: 12px;
+  padding: 12px 14px 14px;
+}
+
+.fire-report-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 12px;
+  border: 1px solid var(--line);
+  background:
+    linear-gradient(180deg, rgba(52, 43, 32, 0.34), rgba(13, 11, 9, 0.82)),
+    var(--metal);
+  box-shadow: inset 0 1px 0 rgba(240, 201, 130, 0.04);
+}
+
+.fire-report-panel::-webkit-scrollbar,
+.fire-side-panel::-webkit-scrollbar {
+  width: 5px;
+}
+
+.fire-report-panel::-webkit-scrollbar-thumb,
+.fire-side-panel::-webkit-scrollbar-thumb {
+  background: rgba(199, 154, 90, 0.28);
+}
+
+.fire-report-block {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding-bottom: 9px;
+  border-bottom: 1px solid var(--line);
+}
+
+.fire-report-block strong {
+  color: var(--paper-bright);
+  font-family: var(--font-serif);
+  font-size: 17px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+}
+
+.fire-report-block > span {
+  color: var(--text-dim);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+}
+
+.fire-side-label {
+  color: var(--brass-dim);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.12em;
+}
+
+.fire-header-ammo {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 3px;
+  padding-left: 16px;
+  border-left: 1px solid var(--line);
+  color: var(--text-dim);
+  font-family: var(--font-ui);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-align: right;
+}
+
+.fire-header-ammo strong {
+  color: var(--brass-bright);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+}
+
+.fire-kicker {
+  font-size: 11px;
+}
+
+.fire-title {
+  font-size: 24px;
+}
+
+.fire-header-mission {
+  font-size: 11px;
+}
+
+.fire-header-mission strong {
+  font-size: 12px;
+}
+
+.telegram-button {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  width: 100%;
+  padding: 11px 12px;
+  border: 1px solid rgba(199, 154, 90, 0.32);
+  background:
+    linear-gradient(180deg, rgba(226, 214, 189, 0.14), rgba(16, 13, 10, 0.55)),
+    rgba(8, 7, 6, 0.4);
+  color: var(--paper);
+  text-align: left;
+  transition: border-color 0.18s, background 0.18s;
+}
+
+.telegram-button.is-unread {
+  border-color: rgba(227, 184, 119, 0.7);
+  box-shadow: 0 0 0 1px rgba(185, 138, 75, 0.1), 0 0 24px rgba(185, 138, 75, 0.08);
+  animation: telegram-pulse 2.4s ease-in-out infinite;
+}
+
+.telegram-button:hover:not(:disabled) {
+  border-color: var(--brass-bright);
+  background:
+    linear-gradient(180deg, rgba(226, 214, 189, 0.2), rgba(16, 13, 10, 0.5)),
+    rgba(8, 7, 6, 0.4);
+}
+
+.telegram-button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.telegram-button-kicker {
+  color: var(--brass-dim);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+}
+
+.telegram-button strong {
+  color: var(--paper-bright);
+  font-family: var(--font-serif);
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+}
+
+.telegram-button-state {
+  color: var(--text-dim);
+  font-family: var(--font-ui);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+}
+
+.telegram-button.is-unread .telegram-button-state {
+  color: var(--brass-bright);
+}
+
+@keyframes telegram-pulse {
+  0%, 100% { box-shadow: 0 0 0 1px rgba(185, 138, 75, 0.1), 0 0 20px rgba(185, 138, 75, 0.06); }
+  50% { box-shadow: 0 0 0 1px rgba(227, 184, 119, 0.4), 0 0 32px rgba(185, 138, 75, 0.14); }
+}
+
+.fire-tools {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.tool-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.tool-button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  background: rgba(8, 7, 6, 0.38);
+  color: var(--paper);
+  font-family: var(--font-ui);
+  font-size: 14px;
+  letter-spacing: 0.08em;
+  text-align: left;
+}
+
+.tool-button span {
+  color: var(--text-dim);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+}
+
+.tool-button:hover:not(:disabled),
+.tool-button.is-active {
+  border-color: var(--brass);
+  background: rgba(185, 138, 75, 0.14);
+}
+
+.tool-button.is-active {
+  box-shadow: inset 0 0 0 1px rgba(227, 184, 119, 0.24);
+}
+
+.tool-button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.fire-tools .text-btn {
+  align-self: flex-end;
+  color: var(--text-dim);
+  font-family: var(--font-ui);
+  font-size: 12px;
+  padding: 2px 0;
+}
+
+.fire-report-note {
+  padding: 8px 9px;
+  border-left: 2px solid rgba(185, 138, 75, 0.4);
+  background: rgba(8, 7, 6, 0.28);
+  color: var(--text-dim);
+  font-family: var(--font-ui);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.skip-plot {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  width: 100%;
+  margin-top: auto;
+  padding: 9px 10px;
+  border: 1px solid rgba(199, 154, 90, 0.38);
+  background: rgba(185, 138, 75, 0.08);
+  color: var(--paper);
+  font-family: var(--font-ui);
+  font-size: 14px;
+  letter-spacing: 0.08em;
+  text-align: left;
+}
+
+.skip-plot span {
+  color: var(--text-dim);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+}
+
+.skip-plot:hover:not(:disabled) {
+  border-color: var(--brass-bright);
+  background: rgba(185, 138, 75, 0.16);
+}
+
+.skip-plot:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.fire-map-panel {
+  padding: 8px;
+}
+
+.fire-map-top {
+  display: none;
+}
+
+.tactical-map {
+  min-height: 0;
+  height: 100%;
+}
+
+.tactical-map-svg {
+  height: 100%;
+  min-height: 0;
+}
+
+.map-coord {
+  font-size: 28px;
+  font-weight: 600;
+}
+
+.map-label {
+  font-size: 26px;
+  stroke-width: 4px;
+}
+
+.map-label.town {
+  font-size: 34px;
+}
+
+.map-label.target {
+  font-size: 24px;
+}
+
+.map-label.terrain {
+  font-size: 26px;
+}
+
+.map-label.road {
+  font-size: 22px;
+}
+
+.map-label.friendly,
+.map-label.hostile {
+  font-size: 26px;
+}
+
+.map-post .post-label {
+  font-size: 28px;
+  stroke-width: 4px;
+}
+
+.plot-label {
+  font-size: 26px;
+  stroke-width: 4px;
+}
+
+.plot-label.is-draft {
+  fill: #d2a25e;
+}
+
+.plot-label.is-ghost {
+  fill: #a67b45;
+  opacity: 0.45;
+}
+
+.plot-cursor {
+  fill: rgba(210, 162, 94, 0.8);
+  stroke: #f0d29a;
+  stroke-width: 1.5;
+}
+
+.map-hint-plots {
+  opacity: 0.78;
+}
+
+.map-hover-readout {
+  padding: 7px 10px;
+  font-size: 13px;
+}
+
+.fire-coach {
+  margin-top: 7px;
+  padding: 8px 10px;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.fire-coach-label {
+  font-size: 11px;
+}
+
+.coach-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin: 0;
+}
+
+.coach-step {
+  width: 100%;
+  padding: 6px 7px;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.coach-step > span {
+  flex-basis: 18px;
+  width: 18px;
+  height: 18px;
+  font-size: 10px;
+}
+
+.fire-side-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 108px;
+  grid-template-rows: auto auto;
+  align-content: start;
+  gap: 8px;
+  padding: 10px;
+}
+
+.fire-side-panel .keypad-grid button {
+  height: 38px;
+}
+
+.fire-side-panel .keypad-actions button {
+  height: 32px;
+}
+
+.fire-side-panel .coordinate-display span {
+  height: 44px;
+}
+
+.fire-side-panel .fire-side-section:nth-child(1) {
+  padding-bottom: 4px;
+}
+
+.fire-side-panel > .fire-side-section:nth-child(1) {
+  grid-column: 1;
+  grid-row: 1 / span 2;
+  border-bottom: 0;
+}
+
+.fire-side-panel > .fire-side-section:nth-child(2) {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.fire-side-panel > .fire-side-section:nth-child(3) {
+  grid-column: 2;
+  grid-row: 2;
+  margin-top: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+  border-bottom: 0;
+  position: static;
+  background: none;
+}
+
+.fire-side-panel .hold-button {
+  width: 96px;
+  height: 96px;
+}
+
+.fire-side-panel .hold-label {
+  font-size: 11px;
+}
+
+.fire-side-section {
+  padding-bottom: 9px;
+}
+
+.skip-plot {
+  position: sticky;
+  bottom: -12px;
+  z-index: 2;
+  background: #15120e;
+}
+
+.fire-side-section .fire-side-label {
+  margin-bottom: 5px;
+}
+
+.coordinate-hint {
+  margin-top: 5px;
+  color: var(--text-dim);
+  font-family: var(--font-ui);
+  font-size: 12px;
+}
+
+.coordinate-display span {
+  font-size: 34px;
+}
+
+.keypad {
+  gap: 7px;
+}
+
+.keypad-label {
+  font-size: 12px;
+}
+
+.keypad-grid button {
+  height: 40px;
+  font-size: 20px;
+}
+
+.keypad-actions button {
+  height: 35px;
+  font-size: 12px;
+}
+
+.ammo-button {
+  height: 54px;
+}
+
+.ammo-button strong {
+  font-size: 18px;
+}
+
+.ammo-button span {
+  font-size: 12px;
+}
+
+.fire-submit-section {
+  position: sticky;
+  bottom: -11px;
+  z-index: 2;
+  margin-top: auto;
+  padding-top: 8px;
+  padding-bottom: 9px;
+  background: linear-gradient(180deg, rgba(13, 11, 9, 0.2), rgba(13, 11, 9, 0.96) 22%);
+}
+
+.submit-hint {
+  font-size: 12px;
+}
+
+/* 移动端：报告 → 地图 → 火控 */
+@media (max-width: 950px) {
+  .fire-header {
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .fire-header-ammo {
+    margin-left: auto;
+    padding-left: 10px;
+  }
+
+  .fire-header-mission {
+    display: none;
+  }
+
+  .fire-layout {
+    display: flex;
+    flex-direction: column;
+    flex: 0 0 auto;
+    gap: 10px;
+    padding: 10px;
+    overflow: visible;
+  }
+
+  .fire-report-panel {
+    flex: 0 0 auto;
+    overflow: visible;
+    padding: 10px;
+  }
+
+  .fire-report-block {
+    flex-direction: row;
+    align-items: baseline;
+    gap: 8px;
+    padding-bottom: 4px;
+  }
+
+  .fire-report-block .fire-side-label {
+    flex: 0 0 auto;
+    font-size: 10px;
+    white-space: nowrap;
+  }
+
+  .fire-report-block strong {
+    font-size: 15px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .fire-report-block > span {
+    display: none;
+  }
+
+  .telegram-button {
+    padding: 10px;
+  }
+
+  .telegram-button strong {
+    font-size: 18px;
+  }
+
+  .tool-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .tool-button {
+    font-size: 13px;
+  }
+
+  .coach-steps {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .coach-step {
+    font-size: 11px;
+  }
+
+  .coach-step:nth-child(n + 5) {
+    grid-column: 1 / -1;
+  }
+
+  .skip-plot {
+    margin-top: 2px;
+  }
+
+  .fire-map-panel {
+    flex: 0 0 auto;
+    padding: 8px;
+  }
+
+  .tactical-map {
+    flex: 0 0 auto;
+    height: 46dvh;
+    min-height: 300px;
+  }
+
+  .tactical-map-svg {
+    height: 100%;
+  }
+
+  .map-coord {
+    font-size: 34px;
+  }
+
+  .map-label {
+    font-size: 32px;
+  }
+
+  .map-label.town {
+    font-size: 38px;
+  }
+
+  .map-label.target,
+  .map-label.terrain,
+  .map-label.friendly,
+  .map-label.hostile {
+    font-size: 30px;
+  }
+
+  .map-label.road {
+    font-size: 26px;
+  }
+
+  .map-post .post-label {
+    font-size: 34px;
+  }
+
+  .plot-label {
+    font-size: 32px;
+  }
+
+  .map-hover-readout {
+    padding: 6px 8px;
+    font-size: 12px;
+  }
+
+  .fire-coach {
+    font-size: 12px;
+  }
+
+  .fire-side-panel {
+    display: flex;
+    flex: 0 0 auto;
+    flex-direction: column;
+    overflow: visible;
+    padding: 10px;
+  }
+
+  .fire-side-panel > .fire-side-section:nth-child(1) {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .fire-side-panel .hold-button {
+    width: 112px;
+    height: 112px;
+  }
+
+  .fire-submit-section {
+    position: static;
+    margin-top: 0;
+    padding-bottom: 4px;
+    background: none;
+  }
+
+  .skip-plot {
+    position: static;
+  }
+
+  .coordinate-display span {
+    width: 46px;
+    height: 48px;
+    font-size: 30px;
+  }
+
+  .keypad-grid button {
+    height: 46px;
+    font-size: 20px;
+  }
+
+  .keypad-actions button {
+    height: 38px;
+  }
+
+  .ammo-button {
+    height: 50px;
+  }
+}
+
+@media (max-width: 950px) and (orientation: landscape) {
+  .fire-layout {
+    display: grid;
+    grid-template-columns: 210px minmax(0, 1fr) 280px;
+    height: calc(100dvh - 58px);
+    overflow: hidden;
+    padding: 8px;
+    gap: 8px;
+  }
+
+  .fire-report-panel,
+  .fire-side-panel {
+    overflow-y: auto;
+    padding: 8px;
+  }
+
+  .fire-report-panel .coach-steps {
+    display: none;
+  }
+
+  .fire-report-block {
+    display: none;
+  }
+
+  .fire-map-panel {
+    min-height: 0;
+    padding: 6px;
+  }
+
+  .tactical-map {
+    flex: 1;
+    height: auto;
+    min-height: 0;
+  }
+
+  .map-coord {
+    font-size: 26px;
+  }
+
+  .map-label {
+    font-size: 24px;
+  }
+
+  .map-post .post-label {
+    font-size: 26px;
+  }
+
+  .plot-label {
+    font-size: 23px;
+  }
+
+  .fire-coach {
+    margin-top: 4px;
+    padding: 4px 6px;
+    font-size: 11px;
+  }
+
+  .fire-header {
+    padding-top: calc(6px + var(--safe-top));
+    padding-bottom: 6px;
+  }
+
+  .fire-title {
+    font-size: 19px;
+  }
+
+  .fire-kicker {
+    font-size: 10px;
+  }
+
+  .fire-header-ammo {
+    font-size: 10px;
+  }
+}

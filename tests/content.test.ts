@@ -19,6 +19,11 @@ import {
   missionIntersections,
 } from '../src/game/missionGeometry'
 import {
+  computePlotIntersections,
+  correctPlotIntersectionIndex,
+  missionPlots,
+} from '../src/game/plotting'
+import {
   createSaveWithProgress,
   decodeSaveCode,
   encodeSaveCode,
@@ -77,6 +82,27 @@ describe('missions', () => {
     const points = missionIntersections(MISSIONS.hospital)
     expect(points).toHaveLength(1)
     expect(cellFromPoint(points[0])?.code).toBe('E4')
+  })
+
+  it('手绘数据与任务观测数据得到相同的正确方格', () => {
+    for (const mission of MISSION_LIST) {
+      const plots = missionPlots(mission)
+      const points = computePlotIntersections(plots)
+      const correct = correctPlotIntersectionIndex(mission, points)
+      expect(points.length, `${mission.id} 手绘应有交点`).toBeGreaterThan(0)
+      expect(correct, `${mission.id} 手绘应有正确交点`).toBeGreaterThanOrEqual(0)
+      expect(cellFromPoint(points[correct])?.code).toBe(mission.targetCell)
+    }
+  })
+
+  it('画错方位线时不会误判为目标方格', () => {
+    const wrong = {
+      A: { kind: 'bearing' as const, value: 0 },
+      B: { kind: 'bearing' as const, value: 0 },
+    }
+    const points = computePlotIntersections(wrong)
+    expect(points).toHaveLength(0)
+    expect(correctPlotIntersectionIndex(MISSIONS.hospital, points)).toBe(-1)
   })
 })
 

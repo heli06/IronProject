@@ -1,0 +1,79 @@
+/* 可读性收口：把界面里 8–10px 的说明文字抬到 11–12px */
+.title-mark,
+.audio-credit,
+.version,
+.letter-topline,
+.boot-text,
+.paper-header,
+.paper-meta,
+.paper-footer,
+.paper-hint,
+.newspaper-meta-row,
+.newspaper-caption,
+.newspaper-block-kicker,
+.newspaper-corner,
+.file-rack-kicker,
+.file-rack-footer,
+.file-item-meta,
+.about-kicker,
+.about-meta,
+.modal-subtitle,
+.chapter-card-kicker,
+.chapter-card-meta,
+.chapter-state {
+  font-size: 11px;
+}
+
+.title-kicker,
+.game-subtitle,
+.title-progress,
+.title-links button,
+.prologue-topbar .btn-small,
+.chapter-label,
+.btn-small,
+.objective-kicker,
+.objective-list,
+.objective-list li,
+.free-roam-note,
+.character-chip-role,
+.file-group-label,
+.settings-section-title,
+.setting-desc,
+.save-note,
+.save-error,
+.save-actions .btn-small,
+.segmented button {
+  font-size: 12px;
+}
+
+.prologue-location {
+  font-size: 11px;
+}
+
+.character-chip-name,
+.file-item-title,
+.about-copy,
+.newspaper-deck {
+  font-size: 13px;
+}
+
+.settings-section-title {
+  font-size: 14px;
+}
+
+@media (max-width: 900px) {
+  .title-kicker {
+    font-size: 11px;
+  }
+
+  .game-subtitle {
+    font-size: 10px;
+  }
+
+  .objective-list,
+  .free-roam-note,
+  .setting-desc,
+  .save-note {
+    font-size: 11px;
+  }
+}

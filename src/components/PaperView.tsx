@@ -48,7 +48,7 @@ export function PaperReadOverlay({
   children,
 }: PaperReadOverlayProps) {
   useEffect(() => {
-    audio.playSfx('papers', { volume: 0.55 })
+    audio.playSfx('papers', { volume: 0.55, duration: 0.9 })
   }, [])
 
   return (
@@ -101,7 +101,7 @@ interface NewspaperViewProps {
 
 export function NewspaperView({ paper, onClose, closeLabel = '放下报纸' }: NewspaperViewProps) {
   useEffect(() => {
-    audio.playSfx('papers', { volume: 0.7 })
+    audio.playSfx('papers', { volume: 0.7, duration: 1.1 })
   }, [])
 
   return (

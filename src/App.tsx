@@ -95,6 +95,12 @@ export function App() {
     setScene('title')
   }, [])
 
+  const handleSaveCleared = useCallback(() => {
+    setSettingsOpen(false)
+    setAboutOpen(false)
+    setScene('title')
+  }, [])
+
   const handleEndingReturn = useCallback(() => {
     setScene('title')
   }, [])
@@ -124,7 +130,11 @@ export function App() {
       ) : null}
       {scene === 'ending' ? <EndingScene onReturn={handleEndingReturn} /> : null}
 
-      <SettingsPanel open={settingsOpen} onClose={() => setSettingsOpen(false)} />
+      <SettingsPanel
+        open={settingsOpen}
+        onClose={() => setSettingsOpen(false)}
+        onCleared={handleSaveCleared}
+      />
       <AboutPanel open={aboutOpen} onClose={() => setAboutOpen(false)} />
       <div className="grain" aria-hidden="true" />
     </div>

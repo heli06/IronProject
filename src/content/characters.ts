@@ -1,4 +1,5 @@
 import type { SpeakerId } from '../game/types'
+import adrianPortrait from '../../assets/images/char-adrian.webp'
 import alvaroPortrait from '../../assets/images/char-alvaro.webp'
 import carlosPortrait from '../../assets/images/char-carlos.webp'
 import luciaPortrait from '../../assets/images/char-lucia.webp'
@@ -27,6 +28,7 @@ export const CHARACTERS: Record<SpeakerId, Character> = {
     shortName: '阿德里安',
     role: '标绘手',
     color: '#d6c7a5',
+    portrait: adrianPortrait,
   },
   unknown: {
     id: 'unknown',

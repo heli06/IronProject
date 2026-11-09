@@ -3,6 +3,27 @@ import { POST_A, POST_B } from './map'
 
 export type MissionId = 'training1' | 'training2' | 'hospital'
 
+export type AmmoCode = 'HE' | 'AP' | 'TEAR' | 'STAR'
+
+export interface AmmoSpec {
+  code: AmmoCode
+  name: string
+}
+
+export const AMMO_TYPES: AmmoSpec[] = [
+  { code: 'HE', name: '高爆弹' },
+  { code: 'AP', name: '穿甲弹' },
+  { code: 'TEAR', name: '催泪弹' },
+  { code: 'STAR', name: '照明弹' },
+]
+
+export const AMMO_BY_CODE: Record<AmmoCode, AmmoSpec> = {
+  HE: AMMO_TYPES[0],
+  AP: AMMO_TYPES[1],
+  TEAR: AMMO_TYPES[2],
+  STAR: AMMO_TYPES[3],
+}
+
 export interface ObservationSpec {
   id: string
   post: 'A' | 'B' | 'C'
@@ -23,7 +44,7 @@ export interface Mission {
   title: string
   targetName: string
   orderCode: string
-  ammo: 'HE'
+  ammo: AmmoCode
   observations: [ObservationSpec, ObservationSpec]
   targetCell: string
   redZone: RedZone
@@ -64,10 +85,11 @@ export const MISSIONS: Record<MissionId, Mission> = {
     redZone: zone('D3', 82, '演习目标区'),
     training: true,
     coach: [
-      '读左边的观测报告',
-      '点报告行，再点对应的 A / B 哨位',
-      '点地图上的交点，读出方格编号',
-      '敲入方格编号，选高爆弹，长按提交',
+      '先打开观察哨电文',
+      '选方位线，从 A 哨按住拖出',
+      '再选方位线，从 B 哨按住拖出',
+      '点地图上的交点',
+      '输入方格编号，选 HE，长按提交',
     ],
     successLine: '命中。第一目标，废弃谷仓。',
     wrongLine: '等等，这个格不对。再看一眼报告。',
@@ -88,10 +110,11 @@ export const MISSIONS: Record<MissionId, Mission> = {
     redZone: zone('F4', 82, '演习目标区'),
     training: true,
     coach: [
-      '这次是线圆交会：A 哨方位 + B 哨距离',
-      '先画方位线，再画距离圆',
-      '会有两个交点，红圈里的那个才是目标',
-      '点红圈内的交点，输入方格编号',
+      '先打开观察哨电文',
+      '选方位线，从 A 哨按住拖出',
+      '换距离圆，从 B 哨按住拖出',
+      '两个交点里，点红圈内的那个',
+      '输入方格编号，选 HE，长按提交',
     ],
     successLine: '命中。第二目标，旧采石场。',
     wrongLine: '红圈里那个，别选外面那个交点。',
