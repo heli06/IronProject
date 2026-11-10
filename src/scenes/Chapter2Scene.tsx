@@ -28,6 +28,7 @@ import { FileRack } from '../components/FileRack'
 import { FireControl } from '../components/FireControl'
 import { Modal } from '../components/Modal'
 import { NewspaperView } from '../components/PaperView'
+import { SceneSubtitleTransition } from '../components/SceneSubtitleTransition'
 import { FileIcon, PeopleIcon } from '../components/Icons'
 import bgTurret from '../../assets/images/bg-turret.webp'
 
@@ -68,24 +69,14 @@ const SCRIPTS = {
 interface Chapter2SceneProps {
   onComplete: () => void
   onExitToTitle: () => void
+  canSkip?: boolean
 }
 
-function Chapter2Transition({ onDone }: { onDone: () => void }) {
-  useEffect(() => {
-    const timer = window.setTimeout(onDone, 2200)
-    return () => window.clearTimeout(timer)
-  }, [onDone])
-
-  return (
-    <section className="chapter-transition" onClick={onDone}>
-      <div className="chapter-transition-kicker">LATER THAT DAY</div>
-      <div className="chapter-transition-title">当天更晚的时候</div>
-      <div className="chapter-transition-sub">铁巢炮组 · 圣安东</div>
-    </section>
-  )
-}
-
-export function Chapter2Scene({ onComplete, onExitToTitle }: Chapter2SceneProps) {
+export function Chapter2Scene({
+  onComplete,
+  onExitToTitle,
+  canSkip = false,
+}: Chapter2SceneProps) {
   const { save, setProgress } = useGameSave()
   const initialStage = useMemo<Stage>(() => {
     switch (save.progress?.checkpoint) {
@@ -200,6 +191,27 @@ export function Chapter2Scene({ onComplete, onExitToTitle }: Chapter2SceneProps)
     setStage('done')
   }
 
+  const handleSkip = () => {
+    if (stage === 'briefing') {
+      void saveChapter('chapter2_free')
+      setStage('freeRoam')
+      return
+    }
+    if (stage === 'afterShip1') {
+      void saveChapter('chapter2_ship2')
+      setStage('mission2')
+      return
+    }
+    if (stage === 'distress' || stage === 'lucia') {
+      void saveChapter('chapter2_lucia')
+      setStage('choice')
+      return
+    }
+    if (stage === 'truth' || stage === 'cover') {
+      setStage('paper')
+    }
+  }
+
   if (stage === 'title') {
     return (
       <section className="ending-card scene-root chapter2-card">
@@ -262,7 +274,7 @@ export function Chapter2Scene({ onComplete, onExitToTitle }: Chapter2SceneProps)
   }
 
   if (stage === 'transition') {
-    return <Chapter2Transition onDone={() => setStage('lucia')} />
+    return <SceneSubtitleTransition text="当天更晚的时候" onDone={() => setStage('lucia')} />
   }
 
   if (stage === 'paper') {
@@ -433,6 +445,11 @@ export function Chapter2Scene({ onComplete, onExitToTitle }: Chapter2SceneProps)
           <span className="prologue-location">王历四十七年 · 九月十五日</span>
         </div>
         <div className="top-actions prologue-top-actions">
+          {canSkip && script ? (
+            <button type="button" className="btn btn-small chapter-skip-btn" onClick={handleSkip}>
+              跳过对话 →
+            </button>
+          ) : null}
           <button type="button" className="btn btn-small" onClick={onExitToTitle}>
             返回标题
           </button>

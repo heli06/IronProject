@@ -14,6 +14,7 @@ import {
 import { CHAPTER3_PAPER } from '../content/newspapers'
 import { DialogueBox } from '../components/DialogueBox'
 import { NewspaperView } from '../components/PaperView'
+import { SceneSubtitleTransition } from '../components/SceneSubtitleTransition'
 import bgTurret from '../../assets/images/bg-turret.webp'
 
 type Stage =
@@ -44,6 +45,7 @@ const CHAPTER3_SCRIPTS = {
 interface Chapter3SceneProps {
   onComplete: () => void
   onExitToTitle: () => void
+  canSkip?: boolean
 }
 
 function Chapter3Transition({
@@ -98,7 +100,11 @@ function Chapter3Execution({ onDone }: { onDone: () => void }) {
   )
 }
 
-export function Chapter3Scene({ onComplete, onExitToTitle }: Chapter3SceneProps) {
+export function Chapter3Scene({
+  onComplete,
+  onExitToTitle,
+  canSkip = false,
+}: Chapter3SceneProps) {
   const { save, setProgress } = useGameSave()
   const initialStage = useMemo<Stage>(() => {
     switch (save.progress?.checkpoint) {
@@ -127,8 +133,8 @@ export function Chapter3Scene({ onComplete, onExitToTitle }: Chapter3SceneProps)
   const script = CHAPTER3_SCRIPTS[stage as keyof typeof CHAPTER3_SCRIPTS]
 
   useEffect(() => {
-    audio.startAmbience('hum')
-    audio.playBgm('sad', { level: 0.34 })
+    audio.stopAmbience('hum', 600)
+    audio.playBgm('sad', { level: 0.3 })
   }, [])
 
   const saveChapter = useCallback(
@@ -183,6 +189,21 @@ export function Chapter3Scene({ onComplete, onExitToTitle }: Chapter3SceneProps)
   const handlePaperClose = async () => {
     await saveChapter('chapter3_done')
     setStage('done')
+  }
+
+  const handleSkip = () => {
+    if (stage === 'wake' || stage === 'confrontation' || stage === 'aftermath') {
+      void saveChapter('chapter3_pistol')
+      setStage('pistolChoice')
+      return
+    }
+    if (stage === 'day') {
+      setStage('truthChoice')
+      return
+    }
+    if (stage === 'truth' || stage === 'silence') {
+      setStage('paper')
+    }
   }
 
   if (stage === 'title') {
@@ -264,14 +285,7 @@ export function Chapter3Scene({ onComplete, onExitToTitle }: Chapter3SceneProps)
   }
 
   if (stage === 'dayTransition') {
-    return (
-      <Chapter3Transition
-        kicker="THE NEXT DAY / 铁巢炮组"
-        title="第二天白天"
-        subtitle="收尸队来过，炮塔恢复了整洁。"
-        onDone={() => setStage('day')}
-      />
-    )
+    return <SceneSubtitleTransition text="第二天白天" onDone={() => setStage('day')} />
   }
 
   if (stage === 'truthChoice') {
@@ -319,6 +333,11 @@ export function Chapter3Scene({ onComplete, onExitToTitle }: Chapter3SceneProps)
           <span className="prologue-location">王历四十七年 · 九月十六日</span>
         </div>
         <div className="top-actions prologue-top-actions">
+          {canSkip && script ? (
+            <button type="button" className="btn btn-small chapter-skip-btn" onClick={handleSkip}>
+              跳过对话 →
+            </button>
+          ) : null}
           <button type="button" className="btn btn-small" onClick={onExitToTitle}>
             返回标题
           </button>

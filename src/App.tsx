@@ -28,6 +28,7 @@ export function App() {
   const [aboutOpen, setAboutOpen] = useState(false)
   const [debugFireOpen, setDebugFireOpen] = useState(false)
   const [debugPrologueStage, setDebugPrologueStage] = useState<'afterMission1' | null>(null)
+  const [chapterReplay, setChapterReplay] = useState(false)
 
   useEffect(() => {
     const unlock = () => audio.unlock()
@@ -65,6 +66,7 @@ export function App() {
   }, [scene])
 
   const handleStartNew = useCallback(async () => {
+    setChapterReplay(false)
     await startNewGame()
     setScene('letter')
   }, [startNewGame])
@@ -112,42 +114,57 @@ export function App() {
 
   const handlePrologueComplete = useCallback(() => {
     setDebugPrologueStage(null)
+    setChapterReplay(false)
     setScene('chapter1')
   }, [])
 
   const handleChapter1Complete = useCallback(async () => {
+    setChapterReplay(false)
     const flags = save.progress?.flags ?? DEFAULT_FLAGS
     await setProgress({ checkpoint: 'chapter2', flags: { ...flags }, completed: false })
     setScene('chapter2')
   }, [save.progress?.flags, setProgress])
 
   const handleChapter2Complete = useCallback(async () => {
+    setChapterReplay(false)
     const flags = save.progress?.flags ?? DEFAULT_FLAGS
     await setProgress({ checkpoint: 'chapter3', flags: { ...flags }, completed: false })
     setScene('chapter3')
   }, [save.progress?.flags, setProgress])
 
   const handleChapter3Complete = useCallback(() => {
+    setChapterReplay(false)
     setScene('title')
   }, [])
 
   const handleStartChapter1 = useCallback(async () => {
+    const checkpoint = save.progress?.checkpoint
+    setChapterReplay(
+      checkpoint === 'chapter1_done' ||
+        Boolean(checkpoint?.startsWith('chapter2')) ||
+        Boolean(checkpoint?.startsWith('chapter3')),
+    )
     const flags = save.progress?.flags ?? DEFAULT_FLAGS
     await setProgress({ checkpoint: 'chapter1', flags: { ...flags }, completed: false })
     setScene('chapter1')
-  }, [save.progress?.flags, setProgress])
+  }, [save.progress?.flags, save.progress?.checkpoint, setProgress])
 
   const handleStartChapter2 = useCallback(async () => {
+    const checkpoint = save.progress?.checkpoint
+    setChapterReplay(
+      checkpoint === 'chapter2_done' || Boolean(checkpoint?.startsWith('chapter3')),
+    )
     const flags = save.progress?.flags ?? DEFAULT_FLAGS
     await setProgress({ checkpoint: 'chapter2', flags: { ...flags }, completed: false })
     setScene('chapter2')
-  }, [save.progress?.flags, setProgress])
+  }, [save.progress?.flags, save.progress?.checkpoint, setProgress])
 
   const handleStartChapter3 = useCallback(async () => {
+    setChapterReplay(save.progress?.checkpoint === 'chapter3_done')
     const flags = save.progress?.flags ?? DEFAULT_FLAGS
     await setProgress({ checkpoint: 'chapter3', flags: { ...flags }, completed: false })
     setScene('chapter3')
-  }, [save.progress?.flags, setProgress])
+  }, [save.progress?.flags, save.progress?.checkpoint, setProgress])
 
   const handlePrologueExit = useCallback(() => {
     setScene('title')
@@ -225,18 +242,21 @@ export function App() {
         <Chapter1Scene
           onComplete={handleChapter1Complete}
           onExitToTitle={handlePrologueExit}
+          canSkip={chapterReplay}
         />
       ) : null}
       {scene === 'chapter2' ? (
         <Chapter2Scene
           onComplete={handleChapter2Complete}
           onExitToTitle={handlePrologueExit}
+          canSkip={chapterReplay}
         />
       ) : null}
       {scene === 'chapter3' ? (
         <Chapter3Scene
           onComplete={handleChapter3Complete}
           onExitToTitle={handlePrologueExit}
+          canSkip={chapterReplay}
         />
       ) : null}
       {scene === 'ending' ? <EndingScene onReturn={handleEndingReturn} /> : null}

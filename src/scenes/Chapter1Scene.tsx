@@ -37,6 +37,7 @@ type Stage =
 interface Chapter1SceneProps {
   onComplete: () => void
   onExitToTitle: () => void
+  canSkip?: boolean
 }
 
 const SCRIPTS = {
@@ -48,7 +49,11 @@ const SCRIPTS = {
   flareBrief: CHAPTER1_FLARE_BRIEF,
 }
 
-export function Chapter1Scene({ onComplete, onExitToTitle }: Chapter1SceneProps) {
+export function Chapter1Scene({
+  onComplete,
+  onExitToTitle,
+  canSkip = false,
+}: Chapter1SceneProps) {
   const { save, setProgress } = useGameSave()
   const initialStage = useMemo<Stage>(() => {
     switch (save.progress?.checkpoint) {
@@ -129,6 +134,18 @@ export function Chapter1Scene({ onComplete, onExitToTitle }: Chapter1SceneProps)
   const handlePaperClose = () => {
     void saveChapter('chapter1_done')
     setStage('done')
+  }
+
+  const handleSkip = () => {
+    if (stage === 'award' || stage === 'request' || stage === 'targets') {
+      void saveChapter('chapter1_targets')
+      setStage('mission1')
+      return
+    }
+    if (stage === 'deviation' || stage === 'aftermath' || stage === 'flareBrief') {
+      void saveChapter('chapter1_flare')
+      setStage('flare')
+    }
   }
 
   if (stage === 'title') {
@@ -239,6 +256,11 @@ export function Chapter1Scene({ onComplete, onExitToTitle }: Chapter1SceneProps)
           <span className="prologue-location">王历四十七年 · 九月十三日</span>
         </div>
         <div className="top-actions prologue-top-actions">
+          {canSkip && script ? (
+            <button type="button" className="btn btn-small chapter-skip-btn" onClick={handleSkip}>
+              跳过对话 →
+            </button>
+          ) : null}
           <button type="button" className="btn btn-small" onClick={onExitToTitle}>
             返回标题
           </button>
