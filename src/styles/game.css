@@ -295,7 +295,7 @@
   z-index: 70;
   display: flex;
   justify-content: center;
-  padding: 0 16px calc(18px + var(--safe-bottom));
+  padding: 0 16px calc(18px + var(--safe-bottom) + var(--platform-badge-safe));
   cursor: pointer;
   outline: none;
   -webkit-tap-highlight-color: transparent;
@@ -1159,7 +1159,7 @@
 .free-roam-actions {
   position: absolute;
   right: 22px;
-  bottom: calc(24px + var(--safe-bottom));
+  bottom: calc(24px + var(--safe-bottom) + var(--platform-badge-safe));
   z-index: 40;
   display: flex;
   flex-direction: column;
@@ -1525,7 +1525,7 @@
   }
 
   .dialogue-wrap {
-    padding: 0 10px calc(10px + var(--safe-bottom));
+    padding: 0 10px calc(10px + var(--safe-bottom) + var(--platform-badge-safe));
   }
 
   .dialogue-box {
@@ -1603,7 +1603,7 @@
 
   .free-roam-actions {
     right: 12px;
-    bottom: calc(14px + var(--safe-bottom));
+    bottom: calc(14px + var(--safe-bottom) + var(--platform-badge-safe));
   }
 
   .free-roam-actions .btn {
