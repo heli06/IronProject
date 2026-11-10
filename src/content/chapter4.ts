@@ -35,7 +35,7 @@ export const CHAPTER4_AFTER_ROUND1: Script = {
   id: 'chapter4-after-round1',
   lines: [
     line('emilio', '命中，有效杀伤。但仍有残余敌人正在推进。'),
-    line('emilio', '第二轮数据来了。无线电干扰，观察哨数据不完整。'),
+    line('emilio', '第二轮数据来了。你看一下。'),
     line('alvaro', '标绘手，先按现有数据标绘。'),
   ],
 }
@@ -56,8 +56,8 @@ export const CHAPTER4_PROTEST: Script = {
     line('alvaro', '给观察哨发报，请求更完整的指引。同时准备两个目标点的射击诸元。'),
     line('emilio', '是。'),
     narrator('（埃米利奥发报。过了一会儿，第三个观察哨的电文到达。）'),
-    line('emilio', '第三观察哨确认。真实目标是城东的装甲集群。'),
-    line('alvaro', '开火。'),
+    line('emilio', '第三观察哨的电文到了。'),
+    line('alvaro', '按电文重新标绘。排除掉错误的点再打。'),
   ],
 }
 

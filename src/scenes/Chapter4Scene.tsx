@@ -30,7 +30,8 @@ import {
   CHAPTER4_BOTH_PAPER,
   CHAPTER4_CAREFUL_PAPER,
 } from '../content/newspapers'
-import type { PlotMap } from '../game/plotting'
+import { computePlotIntersections, missionPlots, type PlotMap } from '../game/plotting'
+import type { Point } from '../game/geometry'
 import { CharacterStrip } from '../components/CharacterStrip'
 import { DialogueBox } from '../components/DialogueBox'
 import { FileRack } from '../components/FileRack'
@@ -138,6 +139,7 @@ export function Chapter4Scene({ onComplete, onExitToTitle, canSkip = false }: Ch
   const [peopleOpen, setPeopleOpen] = useState(false)
   const [fileRackOpen, setFileRackOpen] = useState(false)
   const [reconPlots, setReconPlots] = useState<PlotMap | null>(null)
+  const [reconPoints, setReconPoints] = useState<Point[] | null>(null)
   const flags = save.progress?.flags ?? DEFAULT_FLAGS
   const script = SCRIPTS[stage as keyof typeof SCRIPTS]
   const paper = flags.chapter4FiredBoth ? CHAPTER4_BOTH_PAPER : CHAPTER4_CAREFUL_PAPER
@@ -201,6 +203,7 @@ export function Chapter4Scene({ onComplete, onExitToTitle, canSkip = false }: Ch
 
   const handleReconReport = async (plots: PlotMap) => {
     setReconPlots(plots)
+    setReconPoints(computePlotIntersections(plots))
     await saveChapter('chapter4_report')
     setStage('round2Report')
   }
@@ -399,8 +402,10 @@ export function Chapter4Scene({ onComplete, onExitToTitle, canSkip = false }: Ch
         mission={MISSIONS.chapter4Confirmed}
         mapData={ST_ANTON_MAP}
         allowMiss
-        initialPlots={reconPlots ?? undefined}
-        reusePlots
+        candidatePoints={
+          reconPoints ??
+          computePlotIntersections(missionPlots(MISSIONS.chapter4West))
+        }
         onExitToTitle={onExitToTitle}
         onFire={async () => {
           await saveChapter('chapter4_tear_request')

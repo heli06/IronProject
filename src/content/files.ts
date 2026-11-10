@@ -21,6 +21,7 @@ export interface PaperDoc {
     | 'chapter3'
     | 'chapter4Both'
     | 'chapter4Careful'
+    | 'chapter5'
 }
 
 export const ASSIGNMENT_LETTER: PaperDoc = {
@@ -42,12 +43,41 @@ export const ASSIGNMENT_LETTER: PaperDoc = {
 }
 
 export function observationTelegram(mission: Mission): PaperDoc {
+  const observations = mission.verificationObservation
+    ? [mission.verificationObservation]
+    : mission.observations
   const byPost = new Map<string, string[]>()
-  for (const observation of mission.observations) {
+  for (const observation of observations) {
     const values = byPost.get(observation.post) ?? []
     values.push(observation.label)
     byPost.set(observation.post, values)
   }
+
+  const body = mission.directCoordinate
+    ? [
+        '铁巢炮组：',
+        `固定目标在 ${mission.directCoordinate}。`,
+        `建议弹种：${mission.recommendedAmmoText ?? mission.ammo}。`,
+        '以上。',
+      ]
+    : mission.verificationObservation
+      ? [
+          '铁巢炮组：',
+          `C 哨：${mission.verificationObservation.label}。`,
+          '以上。',
+        ]
+      : [
+          '铁巢炮组：',
+          ...[...byPost.entries()].map(([post, values]) => `${post} 哨：${values.join('，')}。`),
+          ...(mission.observerNote ? [mission.observerNote] : []),
+          ...(mission.thomasChatter
+            ? [
+                '另：风大，天线晃。这破观察哨我蹲三天了，蚊子比信号多。',
+                '你们炮塔里有没有人带香茅油？',
+              ]
+            : []),
+          '以上。',
+        ]
 
   return {
     id: `observation-${mission.id}`,
@@ -55,21 +85,7 @@ export function observationTelegram(mission: Mission): PaperDoc {
     header: `铁巢炮组 · ${mission.observerSignature ?? '前沿观察哨 A'}`,
     title: '观察哨电文',
     meta: `任务编号：${mission.orderCode}　接收：埃米利奥`,
-    body: [
-      '铁巢炮组：',
-      ...(mission.directCoordinate
-        ? [`观察哨直接报读坐标：${mission.directCoordinate}。`]
-        : [...byPost.entries()].map(([post, values]) => `${post} 哨：${values.join('，')}。`)),
-      ...(mission.directCoordinate ? [] : ['读数已按风向与天线偏差修正。']),
-      ...(mission.observerNote ? [mission.observerNote] : []),
-      ...(mission.thomasChatter
-        ? [
-            '另：风大，天线晃。这破观察哨我蹲三天了，蚊子比信号多。',
-            '你们炮塔里有没有人带香茅油？',
-          ]
-        : []),
-      '以上。',
-    ],
+    body,
     signature: mission.observerSignature ?? '托马斯 · A 哨',
     footer: mission.telegramDate ?? '王历 四十七年 九月 十二日',
   }
@@ -165,6 +181,16 @@ export const CHAPTER4_CAREFUL_PAPER_ITEM: PaperDoc = {
   meta: '圣安东版 · 第 120 期',
   body: [],
   newspaperId: 'chapter4Careful',
+}
+
+export const CHAPTER5_PAPER_ITEM: PaperDoc = {
+  id: 'ch5-paper',
+  kind: 'newspaper',
+  header: '阿尔登日报',
+  title: '我军攻克利伯塔外围炮兵阵地',
+  meta: '前线版 · 第 121 期',
+  body: [],
+  newspaperId: 'chapter5',
 }
 
 export const LEAFLET_DOC: PaperDoc = {

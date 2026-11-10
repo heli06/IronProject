@@ -44,6 +44,8 @@ interface TacticalMapProps {
   impactCell?: string | null
   mapData?: TacticalMapData
   showIntersections?: boolean
+  candidatePoints?: Point[]
+  allowedPosts?: PlotPost[]
   onPlot: (post: PlotPost, plot: Plot) => void
   onCoach: (text: string) => void
 }
@@ -75,6 +77,8 @@ export function TacticalMap({
   impactCell,
   mapData = DEFAULT_MAP_DATA,
   showIntersections = false,
+  candidatePoints = [],
+  allowedPosts = ['A', 'B'],
   onPlot,
   onCoach,
 }: TacticalMapProps) {
@@ -129,7 +133,7 @@ export function TacticalMap({
     let best: PlotPost | null = null
     let bestDistance = 46
     for (const post of MAP_POSTS) {
-      if (post.disabled || (post.id !== 'A' && post.id !== 'B')) continue
+      if (!allowedPosts.includes(post.id)) continue
       const distance = distancePx(point, { x: post.x, y: post.y })
       if (distance < bestDistance) {
         bestDistance = distance
@@ -379,6 +383,72 @@ export function TacticalMap({
             </g>
           ) : null}
 
+          {mapData.contours?.map((path, index) => (
+            <path
+              key={`terrain-contour-${index}`}
+              d={path}
+              className="map-terrain-contour"
+              fill="none"
+            />
+          ))}
+          {mapData.ridge ? (
+            <path d={mapData.ridge} className="map-terrain-ridge" fill="none" />
+          ) : null}
+          {mapData.trench ? (
+            <path d={mapData.trench} className="map-terrain-trench" fill="none" />
+          ) : null}
+          {mapData.woods?.map((wood, index) => (
+            <rect
+              key={`wood-${index}`}
+              x={wood.x}
+              y={wood.y}
+              width={wood.w}
+              height={wood.h}
+              rx={wood.r ?? 24}
+              className="map-terrain-woods"
+              fill="rgba(65, 82, 48, 0.16)"
+              stroke="rgba(74, 91, 52, 0.38)"
+            />
+          ))}
+          {mapData.fortress ? (
+            <g className="map-terrain-fortress">
+              <rect
+                x={mapData.fortress.x}
+                y={mapData.fortress.y}
+                width={mapData.fortress.w}
+                height={mapData.fortress.h}
+                rx={mapData.fortress.r ?? 4}
+                fill="rgba(103, 72, 40, 0.16)"
+                stroke="rgba(119, 79, 39, 0.62)"
+                strokeWidth="2"
+                strokeDasharray="6 3"
+              />
+              <path
+                d={`M${mapData.fortress.x + 18} ${mapData.fortress.y + mapData.fortress.h - 22}l22-34 20 22 18-30 24 42`}
+                fill="none"
+              />
+            </g>
+          ) : null}
+          {mapData.tunnels?.map((tunnel, index) => (
+            <g key={`tunnel-${index}`} className="map-terrain-tunnel">
+              <circle
+                cx={tunnel.x}
+                cy={tunnel.y}
+                r={tunnel.r ?? 24}
+                fill="rgba(49, 60, 61, 0.08)"
+                stroke="rgba(91, 111, 113, 0.55)"
+                strokeWidth="1.5"
+                strokeDasharray="4 4"
+              />
+              <circle
+                cx={tunnel.x}
+                cy={tunnel.y}
+                r={Math.max(4, (tunnel.r ?? 24) * 0.35)}
+                fill="rgba(45, 54, 55, 0.42)"
+              />
+            </g>
+          ))}
+
           {[0, 120, 240, 360, 480, 600].map((y) => (
             <line key={`contour-${y}`} x1="0" y1={y + 34} x2={MAP_WIDTH} y2={y + 34} stroke="#6b5a3f" strokeOpacity="0.06" strokeWidth="1" />
           ))}
@@ -530,6 +600,17 @@ export function TacticalMap({
           </g>
         ) : null}
 
+        {candidatePoints.length > 0 ? (
+          <g className="map-candidate-points" pointerEvents="none">
+            {candidatePoints.map((point) => (
+              <g key={`${point.x.toFixed(1)}-${point.y.toFixed(1)}`} transform={`translate(${point.x} ${point.y})`}>
+                <circle r="7" className="map-candidate-ring" fill="none" />
+                <circle r="3" className="map-candidate-dot" fill="#e3b877" />
+              </g>
+            ))}
+          </g>
+        ) : null}
+
         <g className="map-posts" pointerEvents="none">
           {MAP_POSTS.map((post) => {
             const active = drag?.post === post.id
@@ -537,7 +618,7 @@ export function TacticalMap({
             return (
               <g
                 key={post.id}
-                className={`map-post ${active ? 'is-active' : ''} ${hasPlot ? 'is-plotted' : ''} ${post.disabled ? 'is-disabled' : ''}`}
+                className={`map-post ${active ? 'is-active' : ''} ${hasPlot ? 'is-plotted' : ''} ${!allowedPosts.includes(post.id) ? 'is-disabled' : ''}`}
                 transform={`translate(${post.x} ${post.y})`}
               >
                 <circle r="26" className="post-hit" />
@@ -609,7 +690,9 @@ export function TacticalMap({
           {displayPlot
             ? `${displayPlot.kind === 'bearing' ? '方位' : '距离'} ${displayPlot.kind === 'bearing' ? `${formatBearing(displayPlot.value)}°` : `${displayPlot.value.toFixed(1)} km`}`
             : drawingEnabled
-              ? '从 A / B 哨位按住拖出'
+              ? allowedPosts.length === 1
+                ? `从 ${allowedPosts[0]} 哨位按住拖出`
+                : '从 A / B 哨位按住拖出'
               : '先读观察哨电文'}
         </span>
         <span className="map-hover-scale">

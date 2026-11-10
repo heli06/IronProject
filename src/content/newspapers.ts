@@ -21,6 +21,7 @@ export interface NewspaperData {
     | 'chapter3'
     | 'chapter4Both'
     | 'chapter4Careful'
+    | 'chapter5'
   masthead: string
   edition: string
   date: string
@@ -417,6 +418,56 @@ export const CHAPTER4_CAREFUL_PAPER: NewspaperData = {
   ],
 }
 
+export const CHAPTER5_PAPER: NewspaperData = {
+  id: 'chapter5',
+  masthead: '阿尔登日报',
+  edition: '前线版 · 第 121 期',
+  date: '王历四十七年 十月 五日',
+  headline: '我军攻克利伯塔外围炮兵阵地',
+  deck: '铁巢炮组摧毁山体堡垒与地道群',
+  stamp: '前线版',
+  blocks: [
+    {
+      kind: 'lead',
+      paragraphs: [
+        '利伯塔外围，十月五日——我军昨日在铁巢炮组支援下，摧毁利伯塔军队位于外围山地的炮兵阵地。军方发言人表示，此次行动“有效消除了敌军对我军推进路线的火力威胁”。',
+      ],
+    },
+    {
+      kind: 'body',
+      title: '蒙特罗将军就战局发表声明',
+      paragraphs: [
+        '奥克塔维奥·蒙特罗将军昨日就当前战局发表声明，称各部队“正按计划执行任务”，并强调“恢复旧疆域的目标不会因任何困难而改变”。声明未提及具体作战进展，也未提及国王陛下对战局的看法。',
+      ],
+    },
+    {
+      kind: 'body',
+      title: '卡冈帝国军队继续向西推进',
+      paragraphs: [
+        '卡冈帝国军队昨日继续向西推进，与利伯塔军队在首府外围发生交火。卡冈方面表示，其部队“正在按计划完成任务”。利伯塔方面未作回应。',
+      ],
+    },
+    {
+      kind: 'brief',
+      paragraphs: [
+        '本报战地记者报道：前线官兵在战斗间隙积极开展文娱活动，某部士兵利用废旧弹壳制作棋子，在战壕中举行象棋比赛。士气高涨。',
+      ],
+    },
+    {
+      kind: 'brief',
+      paragraphs: [
+        '前线邮局通知：即日起，寄往北陆方向的包裹须开箱检查。火药、弹片、未爆弹药等物品一律禁止邮寄。邮局工作人员表示，此前曾有人试图将“纪念品”寄回家中。',
+      ],
+    },
+    {
+      kind: 'brief',
+      paragraphs: [
+        '本报征稿：欢迎前线官兵来信讲述战斗故事，稿件一经采用即付稿酬。来信请注明所属部队及军衔。',
+      ],
+    },
+  ],
+}
+
 export const NEWSPAPERS = {
   daily: DAILY_PAPER,
   night: NIGHT_PAPER,
@@ -426,4 +477,5 @@ export const NEWSPAPERS = {
   chapter3: CHAPTER3_PAPER,
   chapter4Both: CHAPTER4_BOTH_PAPER,
   chapter4Careful: CHAPTER4_CAREFUL_PAPER,
+  chapter5: CHAPTER5_PAPER,
 } as const

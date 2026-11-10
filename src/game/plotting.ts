@@ -9,7 +9,7 @@ import {
 } from './geometry'
 import { postPoint } from './missionGeometry'
 
-export type PlotPost = 'A' | 'B'
+export type PlotPost = 'A' | 'B' | 'C'
 export type PlotTool = 'bearing' | 'distance'
 
 export interface PlotEntry {
@@ -22,7 +22,7 @@ export type Plot = Omit<PlotEntry, 'post'>
 
 export type PlotMap = Record<string, PlotEntry>
 
-export const PLOT_POSTS: PlotPost[] = ['A', 'B']
+export const PLOT_POSTS: PlotPost[] = ['A', 'B', 'C']
 
 export const plotKey = (post: PlotPost, kind: PlotTool) => `${post}-${kind}`
 

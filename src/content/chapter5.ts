@@ -50,7 +50,7 @@ export const CHAPTER5_AFTER_CLEANING: Script = {
   id: 'chapter5-after-cleaning',
   lines: [
     line('alvaro', '清理工作完毕。继续执行原定计划。'),
-    line('emilio', '观察哨重新报读。目标还是那个堡垒。'),
+    line('emilio', '目标不变。'),
   ],
 }
 
@@ -58,8 +58,8 @@ export const CHAPTER5_BETWEEN_TARGETS: Script = {
   id: 'chapter5-between-targets',
   lines: [
     line('emilio', '堡垒已经打掉。弹药库殉爆，山头上面全是烟。'),
-    line('alvaro', '下一个，地道群。观察哨直接给坐标。'),
-    line('emilio', '是。先催泪弹，再高爆弹。'),
+    line('alvaro', '下一个，地道群。先催泪弹，再高爆弹。'),
+    line('emilio', '是。'),
   ],
 }
 
@@ -86,7 +86,9 @@ export const CHAPTER5_ALVARO_CHAT: Script = {
   lines: [
     line('alvaro', '王国和卡冈的军队即将进军利伯塔首府。'),
     line('alvaro', '战争就快结束了。'),
-    line('alvaro', '我原以为会高兴。现在只觉得累。'),
+    narrator('（阿尔瓦罗把铅笔搁在地图上，视线停在利伯塔首府的方向，过了一会儿才移开。）'),
+    line('alvaro', '等进了首府，我想先睡一整天。'),
+    line('alvaro', '……别告诉其他人。'),
   ],
 }
 

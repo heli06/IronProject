@@ -1156,6 +1156,22 @@
   border-color: var(--brass);
 }
 
+.file-tutorial-hint {
+  position: fixed;
+  top: calc(74px + var(--safe-top));
+  right: 16px;
+  z-index: 45;
+  padding: 7px 10px;
+  border: 1px solid rgba(199, 154, 90, 0.4);
+  background: rgba(13, 11, 9, 0.9);
+  color: var(--brass-bright);
+  font-family: var(--font-ui);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  line-height: 1.5;
+  pointer-events: none;
+}
+
 .free-roam-actions {
   position: absolute;
   right: 22px;

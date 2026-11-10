@@ -1151,7 +1151,72 @@
     letter-spacing: 0.03em;
   }
 
-  .map-intersection-ring {
+  .map-terrain-contour {
+  fill: none;
+  stroke: rgba(112, 88, 56, 0.2);
+  stroke-width: 1;
+  stroke-dasharray: 7 5;
+}
+
+.map-terrain-ridge {
+  fill: none;
+  stroke: rgba(83, 62, 38, 0.48);
+  stroke-width: 3;
+  stroke-dasharray: 2 5;
+}
+
+.map-terrain-trench {
+  fill: none;
+  stroke: rgba(104, 71, 39, 0.5);
+  stroke-width: 4;
+  stroke-dasharray: 12 4 2 4;
+}
+
+.map-terrain-woods {
+  fill: rgba(65, 82, 48, 0.16);
+  stroke: rgba(74, 91, 52, 0.38);
+  stroke-width: 1;
+  stroke-dasharray: 3 5;
+}
+
+.map-terrain-fortress rect {
+  fill: rgba(103, 72, 40, 0.16);
+  stroke: rgba(119, 79, 39, 0.62);
+  stroke-width: 2;
+  stroke-dasharray: 6 3;
+}
+
+.map-terrain-fortress path {
+  fill: none;
+  stroke: rgba(119, 79, 39, 0.7);
+  stroke-width: 2;
+}
+
+.map-terrain-tunnel circle:first-child {
+  fill: rgba(49, 60, 61, 0.08);
+  stroke: rgba(91, 111, 113, 0.55);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 4;
+}
+
+.map-terrain-tunnel circle:last-child {
+  fill: rgba(45, 54, 55, 0.42);
+  stroke: none;
+}
+
+.map-candidate-ring {
+  fill: none;
+  stroke: rgba(227, 184, 119, 0.48);
+  stroke-width: 1;
+}
+
+.map-candidate-dot {
+  fill: rgba(227, 184, 119, 0.8);
+  stroke: #15120e;
+  stroke-width: 1;
+}
+
+.map-intersection-ring {
     fill: rgba(227, 184, 119, 0.08);
     stroke: rgba(227, 184, 119, 0.62);
     stroke-width: 1.2;

@@ -69,6 +69,7 @@ import {
   CHAPTER3_PAPER,
   CHAPTER4_BOTH_PAPER,
   CHAPTER4_CAREFUL_PAPER,
+  CHAPTER5_PAPER,
   NEWSPAPERS,
   ST_ANTON_PAPER,
   STRAIT_INCIDENT_PAPER,
@@ -154,7 +155,10 @@ const SCRIPTS = [
 describe('missions', () => {
   it('每个任务的目标方格都由观测数据真实交会得到（提前量任务除外）', () => {
     for (const mission of MISSION_LIST.filter(
-      (item) => item.id !== 'chapter4Round1' && item.id !== 'chapter5Counterattack',
+      (item) =>
+        item.id !== 'chapter4Round1' &&
+        item.id !== 'chapter5Tunnel' &&
+        item.id !== 'chapter5Counterattack',
     )) {
       const points = missionIntersections(mission)
       const correct = correctIntersectionIndex(mission, points)
@@ -172,14 +176,23 @@ describe('missions', () => {
     expect(MISSIONS.chapter4Round1.targetCell).toBe('D2')
   })
 
-  it('第4章第二轮交会出 E4 和 G2 两个候选点', () => {
+  it('第4章第二轮交会出 D4 和 H2 两个居中候选点', () => {
     const points = missionIntersections(MISSIONS.chapter4West)
     expect(points).toHaveLength(2)
     const cells = points.map((point) => cellFromPoint(point)?.code)
-    expect(cells).toEqual(expect.arrayContaining(['E4', 'G2']))
-    expect(MISSIONS.chapter4West.targetCell).toBe('E4')
-    expect(MISSIONS.chapter4East.targetCell).toBe('G2')
-    expect(MISSIONS.chapter4Confirmed.targetCell).toBe('G2')
+    expect(cells).toEqual(expect.arrayContaining(['D4', 'H2']))
+    expect(MISSIONS.chapter4West.targetCell).toBe('D4')
+    expect(MISSIONS.chapter4East.targetCell).toBe('H2')
+    expect(MISSIONS.chapter4Confirmed.targetCell).toBe('H2')
+    for (const point of points) {
+      const margins = [
+        point.x % 120,
+        120 - (point.x % 120),
+        point.y % 120,
+        120 - (point.y % 120),
+      ]
+      expect(Math.min(...margins)).toBeGreaterThanOrEqual(25)
+    }
   })
 
   it('目标方格与红圈在地图范围内', () => {
@@ -232,7 +245,7 @@ describe('missions', () => {
   it('照明弹任务由观察哨直接报读坐标，电文不再列方位', () => {
     expect(MISSIONS.stAntonFlare.directCoordinate).toBe('D3')
     const body = observationTelegram(MISSIONS.stAntonFlare).body.join('\n')
-    expect(body).toContain('观察哨直接报读坐标：D3。')
+    expect(body).toContain('固定目标在 D3。')
     expect(body).not.toContain('方位 044°')
     expect(body).not.toContain('方位 307°')
   })
@@ -257,7 +270,10 @@ describe('missions', () => {
 
   it('手绘数据与任务观测数据得到相同的正确方格', () => {
     for (const mission of MISSION_LIST.filter(
-      (item) => item.id !== 'chapter4Round1' && item.id !== 'chapter5Counterattack',
+      (item) =>
+        item.id !== 'chapter4Round1' &&
+        item.id !== 'chapter5Tunnel' &&
+        item.id !== 'chapter5Counterattack',
     )) {
       const plots = missionPlots(mission)
       const points = computePlotIntersections(plots)
@@ -363,7 +379,7 @@ describe('newspapers and files', () => {
   it('第4章第二发为催泪弹，命中后步兵投降；报纸加入俘虏与卡冈宣战', () => {
     expect(MISSIONS.chapter4West.ammo).toBe('AP')
     expect(MISSIONS.chapter4East.ammo).toBe('TEAR')
-    expect(MISSIONS.chapter4East.targetCell).toBe('G2')
+    expect(MISSIONS.chapter4East.targetCell).toBe('H2')
     expect(CHAPTER4_TEAR_REQUEST.lines.some((item) => item.text.includes('催泪弹'))).toBe(true)
     expect(CHAPTER4_AFTER_TEAR.lines.some((item) => item.text.includes('向我方投降'))).toBe(true)
     for (const paper of [CHAPTER4_BOTH_PAPER, CHAPTER4_CAREFUL_PAPER]) {
@@ -378,8 +394,21 @@ describe('newspapers and files', () => {
     expect(MISSIONS.chapter5Fortress.shots).toHaveLength(3)
     expect(MISSIONS.chapter5Fortress.shots?.every((shot) => shot.requiredAmmo === 'AP')).toBe(true)
     expect(MISSIONS.chapter5Tunnel.shots?.map((shot) => shot.requiredAmmo)).toEqual(['TEAR', 'HE'])
+    expect(MISSIONS.chapter5Tunnel.targetCell).toBe('F4')
     expect(MISSIONS.chapter5Counterattack.targetCell).toBe('D4')
     expect(MISSIONS.chapter5Counterattack.observerNote).toContain('向东修正 2 格')
+    expect(CHAPTER5_PAPER.headline).toBe('我军攻克利伯塔外围炮兵阵地')
+    expect(CHAPTER5_PAPER.blocks.some((block) => block.title === '卡冈帝国军队继续向西推进')).toBe(true)
+  })
+
+  it('第三观察哨只发一个距离，并让玩家排除候选点', () => {
+    expect(MISSIONS.chapter4Confirmed.verificationObservation?.post).toBe('C')
+    expect(MISSIONS.chapter4Confirmed.verificationObservation?.kind).toBe('distance')
+    expect(MISSIONS.chapter4Confirmed.verificationObservation?.label).toBe('距离 0.6 km')
+    const body = observationTelegram(MISSIONS.chapter4Confirmed).body.join('\n')
+    expect(body).toContain('C 哨：距离 0.6 km。')
+    expect(body).not.toContain('方位')
+    expect(body).not.toContain('无线电干扰')
   })
 
   it('归档文件都有抬头与正文', () => {

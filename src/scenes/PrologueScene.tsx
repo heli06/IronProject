@@ -97,6 +97,13 @@ export function PrologueScene({
   const [interceptOpen, setInterceptOpen] = useState(false)
   const [interceptDone, setInterceptDone] = useState(false)
   const [currentSpeaker, setCurrentSpeaker] = useState<SpeakerId | null>(null)
+  const [fileHintSeen, setFileHintSeen] = useState(() => {
+    try {
+      return localStorage.getItem('beneath-the-turret:file-hint') === '1'
+    } catch {
+      return false
+    }
+  })
 
   const isFireStage = FIRE_STAGES.includes(stage)
   const script = STAGE_SCRIPTS[stage]
@@ -309,7 +316,15 @@ export function PrologueScene({
             <button
               type="button"
               className="btn btn-small prologue-file-btn"
-              onClick={() => setFileRackOpen(true)}
+              onClick={() => {
+                setFileRackOpen(true)
+                setFileHintSeen(true)
+                try {
+                  localStorage.setItem('beneath-the-turret:file-hint', '1')
+                } catch {
+                  // 忽略隐私模式下不可用的存储
+                }
+              }}
             >
               <FileIcon width={13} height={13} />
               <span>文件</span>
@@ -344,6 +359,12 @@ export function PrologueScene({
             </button>
           </div>
         </header>
+      ) : null}
+
+      {stage === 'freeRoam' && !fileHintSeen ? (
+        <div className="file-tutorial-hint">
+          右上角「文件」可以查看报纸和档案
+        </div>
       ) : null}
 
       {stage === 'freeRoam' ? (

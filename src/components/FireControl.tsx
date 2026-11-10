@@ -3,6 +3,7 @@ import type { AmmoCode, Mission } from '../content/missions'
 import { AMMO_BY_CODE, AMMO_TYPES } from '../content/missions'
 import { observationTelegram } from '../content/files'
 import type { TacticalMapData } from '../content/map'
+import { cellCenter, cellCodeFromPoint, type Point } from '../game/geometry'
 import { audio } from '../game/audio'
 import {
   computePlotIntersections,
@@ -27,6 +28,7 @@ interface FireControlProps {
   initialAmmo?: AmmoCode
   onAmmoChange?: (ammo: AmmoCode) => void
   initialPlots?: PlotMap
+  candidatePoints?: Point[]
   reusePlots?: boolean
   onFire?: (cell?: string) => void
   onReport?: (plots: PlotMap) => void
@@ -129,6 +131,7 @@ export function FireControl({
   initialAmmo,
   onAmmoChange,
   initialPlots,
+  candidatePoints,
   reusePlots = false,
   onFire,
   onReport,
@@ -171,9 +174,18 @@ export function FireControl({
 
   const telegramDoc = useMemo(() => observationTelegram(mission), [mission])
   const directCoordinate = mission.directCoordinate
+  const verification = mission.verificationObservation
+  const verificationMode = Boolean(verification)
+  const requiredPlotCount = verificationMode ? 1 : 2
+  const allowedPosts = verificationMode ? (['C'] as PlotPost[]) : (['A', 'B'] as PlotPost[])
   const plottedCount = Object.keys(plots).length
   const plotIntersections = computePlotIntersections(plots)
-  const reconReady = plotIntersections.length >= 2
+  const reconReady = plotIntersections.length === 2
+  const candidateMarkers =
+    candidatePoints ??
+    (mission.candidateCells ?? [])
+      .map((cell) => cellCenter(cell))
+      .filter((point): point is Point => point !== null)
   const sequence = mission.shots ?? []
   const sequenced = sequence.length > 0
   const currentShot = sequenced ? sequence[shotIndex] : undefined
@@ -311,7 +323,10 @@ export function FireControl({
     if (!telegramRead) {
       setTelegramRead(true)
       if (directCoordinate) {
-        setCoachLine(`观察哨直接报读坐标 ${directCoordinate}。选择弹种，输入方格编号。`)
+        setCoachLine(`电文给出固定目标 ${directCoordinate}。选择弹种，输入方格编号。`)
+      } else if (verification) {
+        setTool(verification.kind)
+        setCoachLine('C 哨补充观测。用距离圆排除错误候选点。')
       } else {
         setTool('bearing')
         setCoachLine('电文读完了。选方位线或距离圆，从 A / B 哨位按住拖出。')
@@ -335,6 +350,7 @@ export function FireControl({
       notify('先打开观察哨电文。')
       return
     }
+    if (verificationMode && next !== verification?.kind) return
     if (busy) return
     setTool(next)
     setNoticeLine('')
@@ -360,13 +376,18 @@ export function FireControl({
     setNoticeLine('')
     setReconRevealed(false)
 
+    if (verificationMode) {
+      setCoachLine('C 哨距离已落图。对照候选点，判断哪一个落在距离圆上。')
+      return
+    }
+
     const nextIntersections = computePlotIntersections(next)
-    if (Object.keys(next).length < 2) {
+    if (Object.keys(next).length < requiredPlotCount) {
       setCoachLine(`${post} 哨的${plot.kind === 'bearing' ? '方位线' : '距离圆'}已落图。再画另一条观测。`)
       return
     }
-    if (nextIntersections.length === 0) {
-      notify('两条观测没有交点。检查方位/距离，或清除后重画。')
+    if (nextIntersections.length !== 2) {
+      notify('与观察哨记录不一致')
       return
     }
     setCoachLine('两条观测都落图了。自己读出交点在哪一格，输入右侧。')
@@ -376,6 +397,23 @@ export function FireControl({
     ) {
       setMobileGuideOpen(true)
     }
+  }
+
+  const reviewPlots = () => {
+    if (!reconReady) {
+      notify('与观察哨记录不一致')
+      return
+    }
+    const expected = [...(mission.candidateCells ?? [])].sort()
+    const actual = plotIntersections
+      .map((point) => cellCodeFromPoint(point) ?? '')
+      .sort()
+    if (expected.length > 0 && actual.join('|') !== expected.join('|')) {
+      setReconRevealed(false)
+      notify('与观察哨记录不一致')
+      return
+    }
+    setReconRevealed(true)
   }
 
   const clearPlots = () => {
@@ -388,7 +426,7 @@ export function FireControl({
     setMobileGuideOpen(false)
     setReconRevealed(false)
     setNoticeLine('')
-    setCoachLine('标绘已清除。重新从 A / B 哨位开始。')
+    setCoachLine(verificationMode ? '标绘已清除。重新从 C 哨画距离圆。' : '标绘已清除。重新从 A / B 哨位开始。')
     audio.playSfx('button', { volume: 0.2 })
   }
 
@@ -483,8 +521,8 @@ export function FireControl({
 
   const submit = () => {
     if (busy) return
-    if (!directCoordinate && plottedCount < 2) {
-      notify('先把两条观测都画到图上，再输入方格。')
+    if (!directCoordinate && plottedCount < requiredPlotCount) {
+      notify(verificationMode ? '先完成 C 哨观测。' : '先把两条观测都画到图上，再输入方格。')
       return
     }
     if (typed.length !== 2) {
@@ -517,7 +555,7 @@ export function FireControl({
   const canSubmit =
     !reconMode &&
     telegramRead &&
-    (directCoordinate ? true : plottedCount === 2) &&
+    (directCoordinate ? true : plottedCount >= requiredPlotCount) &&
     typed.length === 2 &&
     selectedAmmo !== null &&
     !busy
@@ -534,11 +572,6 @@ export function FireControl({
         <div className="fire-header-mission">
           <span>{mission.title}</span>
           <strong>{mission.orderCode}</strong>
-          {sequenced ? (
-            <em className="fire-shot-counter">
-              第 {shotIndex + 1} / {sequence.length} 发
-            </em>
-          ) : null}
         </div>
         <div className="fire-header-ammo">
           <span>当前弹种</span>
@@ -577,22 +610,24 @@ export function FireControl({
             <div className="fire-tools">
               <div className="fire-side-label">标绘工具</div>
               <div className="tool-grid">
-                <button
-                  type="button"
-                  className={`tool-button ${tool === 'bearing' ? 'is-active' : ''}`}
-                  onClick={() => selectTool('bearing')}
-                  disabled={!telegramRead || busy}
-                >
-                  方位线
-                  <span>从哨位拖出角度</span>
-                </button>
+                {!verificationMode ? (
+                  <button
+                    type="button"
+                    className={`tool-button ${tool === 'bearing' ? 'is-active' : ''}`}
+                    onClick={() => selectTool('bearing')}
+                    disabled={!telegramRead || busy}
+                  >
+                    方位线
+                    <span>从哨位拖出角度</span>
+                  </button>
+                ) : null}
                 <button
                   type="button"
                   className={`tool-button ${tool === 'distance' ? 'is-active' : ''}`}
                   onClick={() => selectTool('distance')}
                   disabled={!telegramRead || busy}
                 >
-                  距离圆
+                  {verificationMode ? 'C 哨距离' : '距离圆'}
                   <span>从哨位拖出半径</span>
                 </button>
               </div>
@@ -616,7 +651,7 @@ export function FireControl({
             </div>
           ) : null}
 
-          {!directCoordinate ? (
+          {!directCoordinate && !verificationMode ? (
             <button type="button" className="skip-plot" onClick={skipPlotting} disabled={busy}>
               跳过标绘
               <span>自动画线并填入方格</span>
@@ -634,6 +669,8 @@ export function FireControl({
             impactCell={impactCell}
             mapData={mapData}
             showIntersections={reconMode && reconRevealed}
+            candidatePoints={verificationMode ? candidateMarkers : []}
+            allowedPosts={allowedPosts}
             onPlot={handlePlot}
             onCoach={setCoachLine}
           />
@@ -673,8 +710,8 @@ export function FireControl({
               <button
                 type="button"
                 className="btn btn-ghost fire-recon-button"
-                disabled={!reconReady || reconRevealed}
-                onClick={() => setReconRevealed(true)}
+                disabled={plottedCount < 2 || reconRevealed}
+                onClick={reviewPlots}
               >
                 {reconRevealed ? '已复核交点' : '复核交点'}
               </button>
@@ -787,8 +824,10 @@ export function FireControl({
           closeLabel="收起电文"
           hint={
             directCoordinate
-              ? '记下观察哨报读的坐标，回到地图输入'
-              : '记下方位与距离，回到地图自己标绘'
+              ? '记下电文中的固定目标，回到地图输入'
+              : verificationMode
+                ? '用 C 哨距离比对候选点，排除错误的那个'
+                : '记下方位与距离，回到地图自己标绘'
           }
         />
       ) : null}

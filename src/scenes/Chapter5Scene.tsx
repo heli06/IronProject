@@ -16,11 +16,16 @@ import {
   CHAPTER5_LUCIA_CHAT,
 } from '../content/chapter5'
 import { MISSIONS } from '../content/missions'
-import { ST_ANTON_MAP } from '../content/map'
+import { MOUNTAIN_MAP } from '../content/map'
+import { CHAPTER5_PAPER_ITEM, type PaperDoc } from '../content/files'
+import { CHAPTER5_PAPER } from '../content/newspapers'
 import { CharacterStrip } from '../components/CharacterStrip'
 import { DialogueBox } from '../components/DialogueBox'
+import { FileRack } from '../components/FileRack'
 import { FireControl } from '../components/FireControl'
+import { NewspaperView } from '../components/PaperView'
 import { SceneSubtitleTransition } from '../components/SceneSubtitleTransition'
+import { FileIcon } from '../components/Icons'
 import bgTurret from '../../assets/images/bg-turret.webp'
 
 type Stage =
@@ -95,6 +100,8 @@ export function Chapter5Scene({ onComplete, onExitToTitle, canSkip = false }: Ch
   const [chat, setChat] = useState<ChatId | null>(null)
   const [talkedTo, setTalkedTo] = useState<Set<SpeakerId>>(() => new Set())
   const [currentSpeaker, setCurrentSpeaker] = useState<SpeakerId | null>(null)
+  const [fileRackOpen, setFileRackOpen] = useState(false)
+  const [paperOpen, setPaperOpen] = useState(false)
   const flags = save.progress?.flags ?? DEFAULT_FLAGS
   const script = SCRIPTS[stage as keyof typeof SCRIPTS]
 
@@ -179,6 +186,11 @@ export function Chapter5Scene({ onComplete, onExitToTitle, canSkip = false }: Ch
     setChat(id as ChatId)
   }
 
+  const handleDocSelect = (doc: PaperDoc) => {
+    setFileRackOpen(false)
+    if (doc.newspaperId === 'chapter5') setPaperOpen(true)
+  }
+
   const handleChatComplete = () => {
     if (chat) {
       setTalkedTo((current) => {
@@ -225,7 +237,7 @@ export function Chapter5Scene({ onComplete, onExitToTitle, canSkip = false }: Ch
       <FireControl
         key={MISSIONS.chapter5Opening.id}
         mission={MISSIONS.chapter5Opening}
-        mapData={ST_ANTON_MAP}
+        mapData={MOUNTAIN_MAP}
         allowMiss
         initialAmmo={ammo}
         onAmmoChange={setAmmo}
@@ -243,7 +255,7 @@ export function Chapter5Scene({ onComplete, onExitToTitle, canSkip = false }: Ch
       <FireControl
         key={MISSIONS.chapter5Fortress.id}
         mission={MISSIONS.chapter5Fortress}
-        mapData={ST_ANTON_MAP}
+        mapData={MOUNTAIN_MAP}
         allowMiss
         initialAmmo={ammo}
         onAmmoChange={setAmmo}
@@ -261,7 +273,7 @@ export function Chapter5Scene({ onComplete, onExitToTitle, canSkip = false }: Ch
       <FireControl
         key={MISSIONS.chapter5Tunnel.id}
         mission={MISSIONS.chapter5Tunnel}
-        mapData={ST_ANTON_MAP}
+        mapData={MOUNTAIN_MAP}
         allowMiss
         initialAmmo={ammo}
         onAmmoChange={setAmmo}
@@ -279,7 +291,7 @@ export function Chapter5Scene({ onComplete, onExitToTitle, canSkip = false }: Ch
       <FireControl
         key={MISSIONS.chapter5Counterattack.id}
         mission={MISSIONS.chapter5Counterattack}
-        mapData={ST_ANTON_MAP}
+        mapData={MOUNTAIN_MAP}
         allowMiss
         initialAmmo={ammo}
         onAmmoChange={setAmmo}
@@ -314,6 +326,14 @@ export function Chapter5Scene({ onComplete, onExitToTitle, canSkip = false }: Ch
             <span className="prologue-location">王历四十七年 · 十月四日</span>
           </div>
           <div className="top-actions prologue-top-actions">
+            <button
+              type="button"
+              className="btn btn-small prologue-file-btn"
+              onClick={() => setFileRackOpen(true)}
+            >
+              <FileIcon width={13} height={13} />
+              <span>文件</span>
+            </button>
             <button type="button" className="btn btn-small" onClick={onExitToTitle}>
               返回标题
             </button>
@@ -324,6 +344,7 @@ export function Chapter5Scene({ onComplete, onExitToTitle, canSkip = false }: Ch
           <div className="objective-kicker">FREE TIME / 任务结束</div>
           <div className="objective-title">今天的战斗结束了</div>
           <ul className="objective-list">
+            <li>读一读今天的报纸</li>
             <li>和炮组聊聊</li>
             <li>露西亚似乎有话要说</li>
           </ul>
@@ -351,6 +372,21 @@ export function Chapter5Scene({ onComplete, onExitToTitle, canSkip = false }: Ch
           </button>
           <span className="free-roam-note">露西亚还在炮塔门口</span>
         </div>
+
+        <FileRack
+          docs={[CHAPTER5_PAPER_ITEM]}
+          open={fileRackOpen}
+          onClose={() => setFileRackOpen(false)}
+          onSelect={handleDocSelect}
+        />
+
+        {paperOpen ? (
+          <NewspaperView
+            paper={CHAPTER5_PAPER}
+            onClose={() => setPaperOpen(false)}
+            closeLabel="放下报纸"
+          />
+        ) : null}
 
         {chat ? (
           <DialogueBox
