@@ -12,6 +12,7 @@ generated-images/
 .workbuddy/
 .playwright-cli/
 test-results/
+test-screenshots/
 playwright-report/
 coverage/
 *.tsbuildinfo
