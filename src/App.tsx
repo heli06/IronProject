@@ -10,6 +10,7 @@ import { CinematicScene } from './scenes/CinematicScene'
 import { PrologueScene } from './scenes/PrologueScene'
 import { Chapter1Scene } from './scenes/Chapter1Scene'
 import { Chapter2Scene } from './scenes/Chapter2Scene'
+import { Chapter3Scene } from './scenes/Chapter3Scene'
 import { EndingScene } from './scenes/EndingScene'
 import { SettingsPanel } from './components/SettingsPanel'
 import { AboutPanel } from './components/AboutPanel'
@@ -74,6 +75,10 @@ export function App() {
       setScene('title')
       return
     }
+    if (checkpoint.startsWith('chapter3')) {
+      setScene('chapter3')
+      return
+    }
     if (checkpoint.startsWith('chapter2')) {
       setScene('chapter2')
       return
@@ -116,7 +121,13 @@ export function App() {
     setScene('chapter2')
   }, [save.progress?.flags, setProgress])
 
-  const handleChapter2Complete = useCallback(() => {
+  const handleChapter2Complete = useCallback(async () => {
+    const flags = save.progress?.flags ?? DEFAULT_FLAGS
+    await setProgress({ checkpoint: 'chapter3', flags: { ...flags }, completed: false })
+    setScene('chapter3')
+  }, [save.progress?.flags, setProgress])
+
+  const handleChapter3Complete = useCallback(() => {
     setScene('title')
   }, [])
 
@@ -130,6 +141,12 @@ export function App() {
     const flags = save.progress?.flags ?? DEFAULT_FLAGS
     await setProgress({ checkpoint: 'chapter2', flags: { ...flags }, completed: false })
     setScene('chapter2')
+  }, [save.progress?.flags, setProgress])
+
+  const handleStartChapter3 = useCallback(async () => {
+    const flags = save.progress?.flags ?? DEFAULT_FLAGS
+    await setProgress({ checkpoint: 'chapter3', flags: { ...flags }, completed: false })
+    setScene('chapter3')
   }, [save.progress?.flags, setProgress])
 
   const handlePrologueExit = useCallback(() => {
@@ -189,6 +206,7 @@ export function App() {
           onContinue={handleContinue}
           onStartChapter1={handleStartChapter1}
           onStartChapter2={handleStartChapter2}
+          onStartChapter3={handleStartChapter3}
           onSettings={() => setSettingsOpen(true)}
           onAbout={() => setAboutOpen(true)}
         />
@@ -212,6 +230,12 @@ export function App() {
       {scene === 'chapter2' ? (
         <Chapter2Scene
           onComplete={handleChapter2Complete}
+          onExitToTitle={handlePrologueExit}
+        />
+      ) : null}
+      {scene === 'chapter3' ? (
+        <Chapter3Scene
+          onComplete={handleChapter3Complete}
           onExitToTitle={handlePrologueExit}
         />
       ) : null}

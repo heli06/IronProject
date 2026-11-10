@@ -50,6 +50,15 @@ const CHECKPOINTS: Checkpoint[] = [
   'chapter2_distress',
   'chapter2_lucia',
   'chapter2_done',
+  'chapter3',
+  'chapter3_wake',
+  'chapter3_confrontation',
+  'chapter3_execution',
+  'chapter3_aftermath',
+  'chapter3_pistol',
+  'chapter3_day',
+  'chapter3_paper',
+  'chapter3_done',
 ]
 
 const TEXT_SPEEDS: TextSpeed[] = ['slow', 'normal', 'fast']
@@ -214,6 +223,15 @@ export const checkpointLabels: Record<Checkpoint, string> = {
   chapter2_distress: '第2章 · 求救信号',
   chapter2_lucia: '第2章 · 露西亚',
   chapter2_done: '第2章完成',
+  chapter3: '第3章 · 处决',
+  chapter3_wake: '第3章 · 深夜',
+  chapter3_confrontation: '第3章 · 对峙',
+  chapter3_execution: '第3章 · 枪决',
+  chapter3_aftermath: '第3章 · 善后',
+  chapter3_pistol: '第3章 · 手枪',
+  chapter3_day: '第3章 · 第二天',
+  chapter3_paper: '第3章 · 报纸',
+  chapter3_done: '第3章完成',
 }
 
 export function checkpointLabel(checkpoint: Checkpoint): string {

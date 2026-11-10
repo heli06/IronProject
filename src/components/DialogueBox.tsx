@@ -166,6 +166,7 @@ export function DialogueBox({
         present={presentCast}
         active={standeeActive}
         variant={variant}
+        nameOverrides={nameOverrides}
       />
       <div
         className={`dialogue-wrap ${variant} ${isNarration ? 'is-narration' : ''}`}

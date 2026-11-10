@@ -31,7 +31,20 @@ import {
   CHAPTER2_LUCIA_KILLED,
   CHAPTER2_LUCIA_TRUTH,
 } from '../src/content/chapter2'
-import { NEWSPAPERS, ST_ANTON_PAPER, STRAIT_INCIDENT_PAPER } from '../src/content/newspapers'
+import {
+  CHAPTER3_AFTERMATH,
+  CHAPTER3_CONFRONTATION,
+  CHAPTER3_DAY,
+  CHAPTER3_LUCIA_SILENCE,
+  CHAPTER3_LUCIA_TRUTH,
+  CHAPTER3_WAKE,
+} from '../src/content/chapter3'
+import {
+  CHAPTER3_PAPER,
+  NEWSPAPERS,
+  ST_ANTON_PAPER,
+  STRAIT_INCIDENT_PAPER,
+} from '../src/content/newspapers'
 import { FILE_DOCS, observationTelegram } from '../src/content/files'
 import { cellCenter, cellFromPoint, pointInCircle } from '../src/game/geometry'
 import {
@@ -79,6 +92,12 @@ const SCRIPTS = [
   CHAPTER2_LUCIA_KILLED,
   CHAPTER2_LUCIA_TRUTH,
   CHAPTER2_LUCIA_COVER,
+  CHAPTER3_WAKE,
+  CHAPTER3_CONFRONTATION,
+  CHAPTER3_AFTERMATH,
+  CHAPTER3_DAY,
+  CHAPTER3_LUCIA_TRUTH,
+  CHAPTER3_LUCIA_SILENCE,
   ...Object.values(CHAT_SCRIPTS),
 ]
 
@@ -223,6 +242,16 @@ describe('newspapers and files', () => {
     expect(
       ST_ANTON_PAPER.blocks.some((block) =>
         block.paragraphs?.some((text) => text.includes('晋升上尉')),
+      ),
+    ).toBe(true)
+  })
+
+  it('第3章报纸记录休整、纪律、后勤和信息管制', () => {
+    expect(CHAPTER3_PAPER.headline).toBe('王国军队在圣安东外围完成休整')
+    expect(CHAPTER3_PAPER.blocks.some((block) => block.title === '陆军部重申战场纪律')).toBe(true)
+    expect(
+      CHAPTER3_PAPER.blocks.some((block) =>
+        block.paragraphs?.some((text) => text.includes('信息管制')),
       ),
     ).toBe(true)
   })

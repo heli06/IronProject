@@ -12,7 +12,7 @@ export interface PaperBlock {
 }
 
 export interface NewspaperData {
-  id: 'daily' | 'night' | 'stAnton' | 'stAntonAftermath' | 'straitIncident'
+  id: 'daily' | 'night' | 'stAnton' | 'stAntonAftermath' | 'straitIncident' | 'chapter3'
   masthead: string
   edition: string
   date: string
@@ -282,10 +282,64 @@ export const STRAIT_INCIDENT_PAPER: NewspaperData = {
   ],
 }
 
+export const CHAPTER3_PAPER: NewspaperData = {
+  id: 'chapter3',
+  masthead: '阿尔登日报',
+  edition: '圣安东版 · 第 119 期',
+  date: '王历四十七年 九月 十七日',
+  headline: '王国军队在圣安东外围完成休整',
+  deck: '军方称部队状态良好，将继续按计划向南推进',
+  stamp: '圣安东版',
+  blocks: [
+    {
+      kind: 'lead',
+      paragraphs: [
+        '圣安东，九月十七日——王国军队在圣安东外围的休整与补给工作已于昨日完成。军方发言人表示，各部队“状态良好，士气高昂”，将继续按计划向南推进。发言人未透露下一步行动的具体时间与方向。',
+      ],
+    },
+    {
+      kind: 'body',
+      title: '陆军部重申战场纪律',
+      paragraphs: [
+        '据陆军部发布的命令，各前线部队须严格执行战场纪律，确保作战效率。命令强调，任何违反纪律的行为“都将按战时条例处理，绝不姑息”。',
+      ],
+    },
+    {
+      kind: 'body',
+      title: '蒙特罗将军视察后勤单位',
+      paragraphs: [
+        '奥克塔维奥·蒙特罗将军昨日视察了前线后勤单位，对补给运输工作表示满意。将军称“士兵的胃和炮弹同样重要”，并要求后勤部门“继续保障前线需求”。',
+      ],
+    },
+    {
+      kind: 'brief',
+      title: '战时信息管制',
+      paragraphs: [
+        '陆军部宣布即日起实施战时信息管制。前线部队往来信件须经审查，民用通讯频段限制使用。军方称此举“旨在保障作战安全”。',
+      ],
+    },
+    {
+      kind: 'brief',
+      title: '圣安东安置点',
+      paragraphs: [
+        '圣安东地区临时安置点已接收部分返乡居民。市政厅提醒，部分街区仍存在安全隐患，请居民遵从现场指引。',
+      ],
+    },
+    {
+      kind: 'brief',
+      title: '阵亡通知',
+      paragraphs: [
+        '陆军部阵亡通知处提醒：近期部分阵亡通知因地址不详被退回。请各部队核实官兵家属最新住址，以免延误通知送达。',
+      ],
+    },
+  ],
+}
+
 export const NEWSPAPERS = {
   daily: DAILY_PAPER,
   night: NIGHT_PAPER,
   stAnton: ST_ANTON_PAPER,
   stAntonAftermath: ST_ANTON_AFTERMATH_PAPER,
   straitIncident: STRAIT_INCIDENT_PAPER,
+  chapter3: CHAPTER3_PAPER,
 } as const

@@ -7,6 +7,7 @@ interface StandeeStageProps {
   present: SpeakerId[]
   active: SpeakerId | null
   variant?: 'stage' | 'overlay' | 'chat'
+  nameOverrides?: Partial<Record<SpeakerId, { shortName?: string }>>
 }
 
 const MAX_STANDESS = 4
@@ -26,7 +27,13 @@ const STANDEE_SCALE: Partial<Record<SpeakerId, number>> = {
   emilio: 1,
 }
 
-export function StandeeStage({ cast, present, active, variant = 'stage' }: StandeeStageProps) {
+export function StandeeStage({
+  cast,
+  present,
+  active,
+  variant = 'stage',
+  nameOverrides,
+}: StandeeStageProps) {
   const slots = cast
     .filter((id) => Boolean(CHARACTERS[id]?.portrait))
     .slice(0, MAX_STANDESS)
@@ -52,7 +59,9 @@ export function StandeeStage({ cast, present, active, variant = 'stage' }: Stand
             }
           >
             <img src={character.portrait} alt="" draggable={false} />
-            <span className="standee-name">{character.shortName}</span>
+            <span className="standee-name">
+              {nameOverrides?.[id]?.shortName ?? character.shortName}
+            </span>
           </div>
         )
       })}

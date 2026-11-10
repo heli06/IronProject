@@ -212,6 +212,39 @@ class AudioEngine {
     source.stop(now + 0.07)
   }
 
+  synthGunshot(): void {
+    if (!this.ctx || !this.synthGain || !this.noiseBuffer) return
+    if (this.settings.muted || this.settings.sfxVolume <= 0) return
+    const ctx = this.ctx
+    const now = ctx.currentTime
+    const source = ctx.createBufferSource()
+    source.buffer = this.noiseBuffer
+    const filter = ctx.createBiquadFilter()
+    filter.type = 'lowpass'
+    filter.frequency.setValueAtTime(1800, now)
+    filter.frequency.exponentialRampToValueAtTime(280, now + 0.16)
+    const gain = ctx.createGain()
+    gain.gain.setValueAtTime(0.16, now)
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.22)
+    source.connect(filter)
+    filter.connect(gain)
+    gain.connect(this.synthGain)
+    source.start(now)
+    source.stop(now + 0.24)
+
+    const thump = ctx.createOscillator()
+    const thumpGain = ctx.createGain()
+    thump.type = 'sine'
+    thump.frequency.setValueAtTime(92, now)
+    thump.frequency.exponentialRampToValueAtTime(42, now + 0.14)
+    thumpGain.gain.setValueAtTime(0.12, now)
+    thumpGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.2)
+    thump.connect(thumpGain)
+    thumpGain.connect(this.synthGain)
+    thump.start(now)
+    thump.stop(now + 0.22)
+  }
+
   synthError(): void {
     if (!this.ctx || !this.synthGain) return
     if (this.settings.muted || this.settings.sfxVolume <= 0) return
