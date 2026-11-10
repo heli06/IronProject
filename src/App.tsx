@@ -21,6 +21,25 @@ const DEBUG_ENABLED =
   import.meta.env.DEV &&
   new URLSearchParams(window.location.search).get('debug') === '1'
 
+const REPLAY_KEY = 'beneath-the-turret:replay'
+
+function rememberReplay(value: boolean) {
+  try {
+    if (value) sessionStorage.setItem(REPLAY_KEY, '1')
+    else sessionStorage.removeItem(REPLAY_KEY)
+  } catch {
+    // 忽略隐私模式下不可用的存储
+  }
+}
+
+function isReplayRemembered(): boolean {
+  try {
+    return sessionStorage.getItem(REPLAY_KEY) === '1'
+  } catch {
+    return false
+  }
+}
+
 export function App() {
   const { status, save, startNewGame, setProgress } = useGameSave()
   const [scene, setScene] = useState<SceneId>('title')
@@ -67,6 +86,7 @@ export function App() {
 
   const handleStartNew = useCallback(async () => {
     setChapterReplay(false)
+    rememberReplay(false)
     await startNewGame()
     setScene('letter')
   }, [startNewGame])
@@ -77,15 +97,19 @@ export function App() {
       setScene('title')
       return
     }
+    const replay = isReplayRemembered()
     if (checkpoint.startsWith('chapter3')) {
+      setChapterReplay(replay)
       setScene('chapter3')
       return
     }
     if (checkpoint.startsWith('chapter2')) {
+      setChapterReplay(replay)
       setScene('chapter2')
       return
     }
     if (checkpoint === 'completed' || checkpoint.startsWith('chapter1')) {
+      setChapterReplay(replay)
       setScene('chapter1')
       return
     }
@@ -115,11 +139,13 @@ export function App() {
   const handlePrologueComplete = useCallback(() => {
     setDebugPrologueStage(null)
     setChapterReplay(false)
+    rememberReplay(false)
     setScene('chapter1')
   }, [])
 
   const handleChapter1Complete = useCallback(async () => {
     setChapterReplay(false)
+    rememberReplay(false)
     const flags = save.progress?.flags ?? DEFAULT_FLAGS
     await setProgress({ checkpoint: 'chapter2', flags: { ...flags }, completed: false })
     setScene('chapter2')
@@ -127,6 +153,7 @@ export function App() {
 
   const handleChapter2Complete = useCallback(async () => {
     setChapterReplay(false)
+    rememberReplay(false)
     const flags = save.progress?.flags ?? DEFAULT_FLAGS
     await setProgress({ checkpoint: 'chapter3', flags: { ...flags }, completed: false })
     setScene('chapter3')
@@ -134,16 +161,18 @@ export function App() {
 
   const handleChapter3Complete = useCallback(() => {
     setChapterReplay(false)
+    rememberReplay(false)
     setScene('title')
   }, [])
 
   const handleStartChapter1 = useCallback(async () => {
     const checkpoint = save.progress?.checkpoint
-    setChapterReplay(
+    const replay =
       checkpoint === 'chapter1_done' ||
-        Boolean(checkpoint?.startsWith('chapter2')) ||
-        Boolean(checkpoint?.startsWith('chapter3')),
-    )
+      Boolean(checkpoint?.startsWith('chapter2')) ||
+      Boolean(checkpoint?.startsWith('chapter3'))
+    setChapterReplay(replay)
+    rememberReplay(replay)
     const flags = save.progress?.flags ?? DEFAULT_FLAGS
     await setProgress({ checkpoint: 'chapter1', flags: { ...flags }, completed: false })
     setScene('chapter1')
@@ -151,16 +180,19 @@ export function App() {
 
   const handleStartChapter2 = useCallback(async () => {
     const checkpoint = save.progress?.checkpoint
-    setChapterReplay(
-      checkpoint === 'chapter2_done' || Boolean(checkpoint?.startsWith('chapter3')),
-    )
+    const replay =
+      checkpoint === 'chapter2_done' || Boolean(checkpoint?.startsWith('chapter3'))
+    setChapterReplay(replay)
+    rememberReplay(replay)
     const flags = save.progress?.flags ?? DEFAULT_FLAGS
     await setProgress({ checkpoint: 'chapter2', flags: { ...flags }, completed: false })
     setScene('chapter2')
   }, [save.progress?.flags, save.progress?.checkpoint, setProgress])
 
   const handleStartChapter3 = useCallback(async () => {
-    setChapterReplay(save.progress?.checkpoint === 'chapter3_done')
+    const replay = save.progress?.checkpoint === 'chapter3_done'
+    setChapterReplay(replay)
+    rememberReplay(replay)
     const flags = save.progress?.flags ?? DEFAULT_FLAGS
     await setProgress({ checkpoint: 'chapter3', flags: { ...flags }, completed: false })
     setScene('chapter3')
