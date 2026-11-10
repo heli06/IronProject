@@ -20,6 +20,7 @@ interface FireControlProps {
   mission: Mission
   mapData?: TacticalMapData
   allowMiss?: boolean
+  coachName?: string
   onFire?: (cell?: string) => void
   onIntercept?: () => void
   onExitToTitle?: () => void
@@ -113,6 +114,7 @@ export function FireControl({
   mission,
   mapData,
   allowMiss = false,
+  coachName = '卡洛斯',
   onFire,
   onIntercept,
   onExitToTitle,
@@ -564,7 +566,7 @@ export function FireControl({
             onCoach={setCoachLine}
           />
           <div className={`fire-coach ${showHint ? 'is-hint' : ''}`}>
-            <span className="fire-coach-label">卡洛斯</span>
+            <span className="fire-coach-label">{coachName}</span>
             <span>{coachLine || mission.firePrompt}</span>
           </div>
 

@@ -69,6 +69,13 @@ export const CHARACTERS: Record<SpeakerId, Character> = {
     color: '#7d8fa5',
     portrait: emilioPortrait,
   },
+  loader: {
+    id: 'loader',
+    name: '新装填手',
+    shortName: '新装填手',
+    role: '装填手',
+    color: '#9a8a6d',
+  },
   thomas: {
     id: 'thomas',
     name: '托马斯',

@@ -26,6 +26,7 @@ export const DEFAULT_FLAGS: StoryFlags = {
   hasPistol: false,
   luciaReported: false,
   mariaFate: 'unknown',
+  chapter4FiredBoth: false,
 }
 
 const CHECKPOINTS: Checkpoint[] = [
@@ -59,6 +60,17 @@ const CHECKPOINTS: Checkpoint[] = [
   'chapter3_day',
   'chapter3_paper',
   'chapter3_done',
+  'chapter4',
+  'chapter4_round1',
+  'chapter4_after1',
+  'chapter4_choice',
+  'chapter4_west',
+  'chapter4_east',
+  'chapter4_confirmed',
+  'chapter4_after',
+  'chapter4_free',
+  'chapter4_leaflet',
+  'chapter4_done',
 ]
 
 const TEXT_SPEEDS: TextSpeed[] = ['slow', 'normal', 'fast']
@@ -148,6 +160,7 @@ function normalizeFlags(input: unknown): StoryFlags {
       input.mariaFate === 'injured' || input.mariaFate === 'killed'
         ? input.mariaFate
         : 'unknown',
+    chapter4FiredBoth: input.chapter4FiredBoth === true,
   }
 }
 
@@ -232,6 +245,17 @@ export const checkpointLabels: Record<Checkpoint, string> = {
   chapter3_day: '第3章 · 第二天',
   chapter3_paper: '第3章 · 报纸',
   chapter3_done: '第3章完成',
+  chapter4: '第4章 · 装甲反冲击',
+  chapter4_round1: '第4章 · 第一轮',
+  chapter4_after1: '第4章 · 候选目标',
+  chapter4_choice: '第4章 · 等待核实',
+  chapter4_west: '第4章 · 候选目标一',
+  chapter4_east: '第4章 · 候选目标二',
+  chapter4_confirmed: '第4章 · 城东目标',
+  chapter4_after: '第4章 · 战后',
+  chapter4_free: '第4章 · 自由活动',
+  chapter4_leaflet: '第4章 · 传单',
+  chapter4_done: '第4章完成',
 }
 
 export function checkpointLabel(checkpoint: Checkpoint): string {

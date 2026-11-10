@@ -154,7 +154,7 @@ export function Chapter1Scene({
         <div className="ending-kicker">CHAPTER 01 / ST. ANTON</div>
         <div className="ending-title">第1章 · 圣安东</div>
         <div className="ending-rule" />
-        <div className="ending-sub">王历四十七年 · 九月十三日</div>
+        <div className="ending-sub">王历四十七年 · 九月十六日</div>
         <div className="ending-sub">利伯塔控制区 · 圣安东</div>
         <button type="button" className="btn btn-primary" onClick={() => setStage('award')}>
           开始
@@ -253,7 +253,7 @@ export function Chapter1Scene({
         <div className="chapter-label">
           <strong>第1章</strong>
           <span>圣安东</span>
-          <span className="prologue-location">王历四十七年 · 九月十三日</span>
+          <span className="prologue-location">王历四十七年 · 九月十六日</span>
         </div>
         <div className="top-actions prologue-top-actions">
           {canSkip && script ? (

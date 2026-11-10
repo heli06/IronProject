@@ -11,6 +11,7 @@ import { PrologueScene } from './scenes/PrologueScene'
 import { Chapter1Scene } from './scenes/Chapter1Scene'
 import { Chapter2Scene } from './scenes/Chapter2Scene'
 import { Chapter3Scene } from './scenes/Chapter3Scene'
+import { Chapter4Scene } from './scenes/Chapter4Scene'
 import { EndingScene } from './scenes/EndingScene'
 import { SettingsPanel } from './components/SettingsPanel'
 import { AboutPanel } from './components/AboutPanel'
@@ -98,6 +99,11 @@ export function App() {
       return
     }
     const replay = isReplayRemembered()
+    if (checkpoint.startsWith('chapter4')) {
+      setChapterReplay(replay)
+      setScene('chapter4')
+      return
+    }
     if (checkpoint.startsWith('chapter3')) {
       setChapterReplay(replay)
       setScene('chapter3')
@@ -159,7 +165,15 @@ export function App() {
     setScene('chapter3')
   }, [save.progress?.flags, setProgress])
 
-  const handleChapter3Complete = useCallback(() => {
+  const handleChapter3Complete = useCallback(async () => {
+    setChapterReplay(false)
+    rememberReplay(false)
+    const flags = save.progress?.flags ?? DEFAULT_FLAGS
+    await setProgress({ checkpoint: 'chapter4', flags: { ...flags }, completed: false })
+    setScene('chapter4')
+  }, [save.progress?.flags, setProgress])
+
+  const handleChapter4Complete = useCallback(() => {
     setChapterReplay(false)
     rememberReplay(false)
     setScene('title')
@@ -170,7 +184,8 @@ export function App() {
     const replay =
       checkpoint === 'chapter1_done' ||
       Boolean(checkpoint?.startsWith('chapter2')) ||
-      Boolean(checkpoint?.startsWith('chapter3'))
+      Boolean(checkpoint?.startsWith('chapter3')) ||
+      Boolean(checkpoint?.startsWith('chapter4'))
     setChapterReplay(replay)
     rememberReplay(replay)
     const flags = save.progress?.flags ?? DEFAULT_FLAGS
@@ -181,7 +196,9 @@ export function App() {
   const handleStartChapter2 = useCallback(async () => {
     const checkpoint = save.progress?.checkpoint
     const replay =
-      checkpoint === 'chapter2_done' || Boolean(checkpoint?.startsWith('chapter3'))
+      checkpoint === 'chapter2_done' ||
+      Boolean(checkpoint?.startsWith('chapter3')) ||
+      Boolean(checkpoint?.startsWith('chapter4'))
     setChapterReplay(replay)
     rememberReplay(replay)
     const flags = save.progress?.flags ?? DEFAULT_FLAGS
@@ -190,12 +207,23 @@ export function App() {
   }, [save.progress?.flags, save.progress?.checkpoint, setProgress])
 
   const handleStartChapter3 = useCallback(async () => {
-    const replay = save.progress?.checkpoint === 'chapter3_done'
+    const checkpoint = save.progress?.checkpoint
+    const replay =
+      checkpoint === 'chapter3_done' || Boolean(checkpoint?.startsWith('chapter4'))
     setChapterReplay(replay)
     rememberReplay(replay)
     const flags = save.progress?.flags ?? DEFAULT_FLAGS
     await setProgress({ checkpoint: 'chapter3', flags: { ...flags }, completed: false })
     setScene('chapter3')
+  }, [save.progress?.flags, save.progress?.checkpoint, setProgress])
+
+  const handleStartChapter4 = useCallback(async () => {
+    const replay = save.progress?.checkpoint === 'chapter4_done'
+    setChapterReplay(replay)
+    rememberReplay(replay)
+    const flags = save.progress?.flags ?? DEFAULT_FLAGS
+    await setProgress({ checkpoint: 'chapter4', flags: { ...flags }, completed: false })
+    setScene('chapter4')
   }, [save.progress?.flags, save.progress?.checkpoint, setProgress])
 
   const handlePrologueExit = useCallback(() => {
@@ -256,6 +284,7 @@ export function App() {
           onStartChapter1={handleStartChapter1}
           onStartChapter2={handleStartChapter2}
           onStartChapter3={handleStartChapter3}
+          onStartChapter4={handleStartChapter4}
           onSettings={() => setSettingsOpen(true)}
           onAbout={() => setAboutOpen(true)}
         />
@@ -287,6 +316,13 @@ export function App() {
       {scene === 'chapter3' ? (
         <Chapter3Scene
           onComplete={handleChapter3Complete}
+          onExitToTitle={handlePrologueExit}
+          canSkip={chapterReplay}
+        />
+      ) : null}
+      {scene === 'chapter4' ? (
+        <Chapter4Scene
+          onComplete={handleChapter4Complete}
           onExitToTitle={handlePrologueExit}
           canSkip={chapterReplay}
         />

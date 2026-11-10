@@ -1,0 +1,553 @@
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { audio } from '../game/audio'
+import { useGameSave } from '../game/SaveContext'
+import { DEFAULT_FLAGS } from '../game/save'
+import type { Checkpoint, SpeakerId, StoryFlags } from '../game/types'
+import {
+  CHAPTER4_AFTER_BATTLE,
+  CHAPTER4_AFTER_ROUND1,
+  CHAPTER4_ALVARO_CHAT,
+  CHAPTER4_EMILIO_CHAT,
+  CHAPTER4_INTRO,
+  CHAPTER4_LEAFLET_HIDDEN,
+  CHAPTER4_LEAFLET_INTRO,
+  CHAPTER4_LEAFLET_REPORTED,
+  CHAPTER4_LUCIA_CHAT,
+  CHAPTER4_PROTEST,
+} from '../content/chapter4'
+import {
+  CHAPTER4_BOTH_PAPER_ITEM,
+  CHAPTER4_CAREFUL_PAPER_ITEM,
+  LEAFLET_DOC,
+  type PaperDoc,
+} from '../content/files'
+import { MISSIONS } from '../content/missions'
+import { ST_ANTON_MAP } from '../content/map'
+import {
+  CHAPTER4_BOTH_PAPER,
+  CHAPTER4_CAREFUL_PAPER,
+} from '../content/newspapers'
+import { CharacterStrip } from '../components/CharacterStrip'
+import { DialogueBox } from '../components/DialogueBox'
+import { FileRack } from '../components/FileRack'
+import { FireControl } from '../components/FireControl'
+import { Modal } from '../components/Modal'
+import { NewspaperView, PaperReadOverlay } from '../components/PaperView'
+import { FileIcon, PeopleIcon } from '../components/Icons'
+import bgTurret from '../../assets/images/bg-turret.webp'
+
+type Stage =
+  | 'title'
+  | 'intro'
+  | 'round1'
+  | 'after1'
+  | 'round2Choice'
+  | 'protest'
+  | 'west'
+  | 'east'
+  | 'confirmed'
+  | 'afterBattle'
+  | 'freeRoam'
+  | 'leafletIntro'
+  | 'leafletDoc'
+  | 'leafletChoice'
+  | 'leafletHidden'
+  | 'leafletReported'
+  | 'done'
+
+type ChatId = 'alvaro' | 'emilio' | 'lucia'
+
+const CHAPTER4_CHAT_SCRIPTS = {
+  alvaro: CHAPTER4_ALVARO_CHAT,
+  emilio: CHAPTER4_EMILIO_CHAT,
+  lucia: CHAPTER4_LUCIA_CHAT,
+} as const
+
+const CHAPTER4_CHAT_IDS: SpeakerId[] = ['alvaro', 'emilio', 'lucia']
+
+const SCRIPTS = {
+  intro: CHAPTER4_INTRO,
+  after1: CHAPTER4_AFTER_ROUND1,
+  protest: CHAPTER4_PROTEST,
+  afterBattle: CHAPTER4_AFTER_BATTLE,
+  leafletIntro: CHAPTER4_LEAFLET_INTRO,
+  leafletHidden: CHAPTER4_LEAFLET_HIDDEN,
+  leafletReported: CHAPTER4_LEAFLET_REPORTED,
+}
+
+interface Chapter4SceneProps {
+  onComplete: () => void
+  onExitToTitle: () => void
+  canSkip?: boolean
+}
+
+export function Chapter4Scene({ onComplete, onExitToTitle, canSkip = false }: Chapter4SceneProps) {
+  const { save, setProgress } = useGameSave()
+  const initialStage = useMemo<Stage>(() => {
+    switch (save.progress?.checkpoint) {
+      case 'chapter4_round1':
+        return 'round1'
+      case 'chapter4_after1':
+        return 'after1'
+      case 'chapter4_choice':
+        return 'round2Choice'
+      case 'chapter4_west':
+        return 'west'
+      case 'chapter4_east':
+        return 'east'
+      case 'chapter4_confirmed':
+        return 'confirmed'
+      case 'chapter4_after':
+        return 'afterBattle'
+      case 'chapter4_free':
+        return 'freeRoam'
+      case 'chapter4_leaflet':
+        return 'leafletIntro'
+      case 'chapter4_done':
+        return 'done'
+      default:
+        return 'title'
+    }
+  }, [])
+  const [stage, setStage] = useState<Stage>(initialStage)
+  const [chat, setChat] = useState<ChatId | null>(null)
+  const [talkedTo, setTalkedTo] = useState<Set<SpeakerId>>(() => new Set())
+  const [currentSpeaker, setCurrentSpeaker] = useState<SpeakerId | null>(null)
+  const [paperOpen, setPaperOpen] = useState(false)
+  const [peopleOpen, setPeopleOpen] = useState(false)
+  const [fileRackOpen, setFileRackOpen] = useState(false)
+  const flags = save.progress?.flags ?? DEFAULT_FLAGS
+  const script = SCRIPTS[stage as keyof typeof SCRIPTS]
+  const paper = flags.chapter4FiredBoth ? CHAPTER4_BOTH_PAPER : CHAPTER4_CAREFUL_PAPER
+  const paperItem = flags.chapter4FiredBoth
+    ? CHAPTER4_BOTH_PAPER_ITEM
+    : CHAPTER4_CAREFUL_PAPER_ITEM
+
+  useEffect(() => {
+    audio.startAmbience('hum')
+    audio.playBgm('depot', { level: 0.44 })
+  }, [])
+
+  const saveChapter = useCallback(
+    async (checkpoint: Checkpoint, nextFlags: StoryFlags = flags) => {
+      await setProgress({ checkpoint, flags: { ...nextFlags }, completed: false })
+    },
+    [flags, setProgress],
+  )
+
+  const handleDialogueComplete = () => {
+    switch (stage) {
+      case 'intro':
+        void saveChapter('chapter4_round1')
+        setStage('round1')
+        break
+      case 'after1':
+        setStage('round2Choice')
+        break
+      case 'protest':
+        void saveChapter('chapter4_confirmed')
+        setStage('confirmed')
+        break
+      case 'afterBattle':
+        void saveChapter('chapter4_free')
+        setStage('freeRoam')
+        break
+      case 'leafletIntro':
+        setStage('leafletDoc')
+        break
+      case 'leafletHidden':
+      case 'leafletReported':
+        setStage('done')
+        break
+      default:
+        break
+    }
+  }
+
+  const handleRound2Choice = async (fireBoth: boolean) => {
+    const nextFlags: StoryFlags = { ...flags, chapter4FiredBoth: fireBoth }
+    if (fireBoth) {
+      await saveChapter('chapter4_west', nextFlags)
+      setStage('west')
+      return
+    }
+    await saveChapter('chapter4_choice', nextFlags)
+    setStage('protest')
+  }
+
+  const handleLeafletChoice = async (hide: boolean) => {
+    const nextFlags: StoryFlags = {
+      ...flags,
+      goodwill: flags.goodwill + (hide ? 1 : 0),
+      luciaReported: hide ? flags.luciaReported : true,
+    }
+    await saveChapter('chapter4_done', nextFlags)
+    setStage(hide ? 'leafletHidden' : 'leafletReported')
+  }
+
+  const openChat = (id: SpeakerId) => {
+    if (stage !== 'freeRoam' || !(id in CHAPTER4_CHAT_SCRIPTS)) return
+    setPeopleOpen(false)
+    setCurrentSpeaker(null)
+    setChat(id as ChatId)
+  }
+
+  const handleChatComplete = () => {
+    if (chat) {
+      setTalkedTo((current) => {
+        const next = new Set(current)
+        next.add(chat)
+        return next
+      })
+    }
+    setCurrentSpeaker(null)
+    setChat(null)
+  }
+
+  const handleDocSelect = (doc: PaperDoc) => {
+    setFileRackOpen(false)
+    if (doc.newspaperId === 'chapter4Both' || doc.newspaperId === 'chapter4Careful') {
+      setPaperOpen(true)
+    }
+  }
+
+  const handleSkip = () => {
+    if (stage === 'intro') {
+      void saveChapter('chapter4_round1')
+      setStage('round1')
+      return
+    }
+    if (stage === 'after1') {
+      setStage('round2Choice')
+      return
+    }
+    if (stage === 'protest') {
+      void saveChapter('chapter4_confirmed')
+      setStage('confirmed')
+      return
+    }
+    if (stage === 'afterBattle') {
+      void saveChapter('chapter4_free')
+      setStage('freeRoam')
+      return
+    }
+    if (stage === 'leafletIntro') {
+      setStage('leafletChoice')
+      return
+    }
+    if (stage === 'leafletHidden' || stage === 'leafletReported') {
+      setStage('done')
+    }
+  }
+
+  if (stage === 'title') {
+    return (
+      <section className="ending-card scene-root chapter4-card">
+        <div className="ending-kicker">CHAPTER 04 / ARMORED COUNTERATTACK</div>
+        <div className="ending-title">第4章 · 装甲反冲击</div>
+        <div className="ending-rule" />
+        <div className="ending-sub">王历四十七年 · 九月二十八日</div>
+        <div className="ending-sub">圣安东 · 铁巢炮组</div>
+        <button type="button" className="btn btn-primary" onClick={() => setStage('intro')}>
+          开始
+        </button>
+      </section>
+    )
+  }
+
+  if (stage === 'done') {
+    return (
+      <section className="ending-card scene-root chapter4-card">
+        <div className="ending-kicker">CHAPTER 04 / ARMORED COUNTERATTACK</div>
+        <div className="ending-title">第4章 · 装甲反冲击</div>
+        <div className="ending-rule" />
+        <div className="ending-sub">完</div>
+        <button type="button" className="btn btn-primary" onClick={onComplete}>
+          返回标题
+        </button>
+      </section>
+    )
+  }
+
+  if (stage === 'round1') {
+    return (
+      <FireControl
+        key={MISSIONS.chapter4Round1.id}
+        mission={MISSIONS.chapter4Round1}
+        mapData={ST_ANTON_MAP}
+        allowMiss
+        coachName="新装填手"
+        onExitToTitle={onExitToTitle}
+        onFire={async () => {
+          await saveChapter('chapter4_after1')
+          setStage('after1')
+        }}
+      />
+    )
+  }
+
+  if (stage === 'west') {
+    return (
+      <FireControl
+        key={MISSIONS.chapter4West.id}
+        mission={MISSIONS.chapter4West}
+        mapData={ST_ANTON_MAP}
+        allowMiss
+        coachName="新装填手"
+        onExitToTitle={onExitToTitle}
+        onFire={async () => {
+          await saveChapter('chapter4_east')
+          setStage('east')
+        }}
+      />
+    )
+  }
+
+  if (stage === 'east') {
+    return (
+      <FireControl
+        key={MISSIONS.chapter4East.id}
+        mission={MISSIONS.chapter4East}
+        mapData={ST_ANTON_MAP}
+        allowMiss
+        coachName="新装填手"
+        onExitToTitle={onExitToTitle}
+        onFire={async () => {
+          await saveChapter('chapter4_after')
+          setStage('afterBattle')
+        }}
+      />
+    )
+  }
+
+  if (stage === 'confirmed') {
+    return (
+      <FireControl
+        key={MISSIONS.chapter4Confirmed.id}
+        mission={MISSIONS.chapter4Confirmed}
+        mapData={ST_ANTON_MAP}
+        allowMiss
+        coachName="新装填手"
+        onExitToTitle={onExitToTitle}
+        onFire={async () => {
+          await saveChapter('chapter4_after')
+          setStage('afterBattle')
+        }}
+      />
+    )
+  }
+
+  if (stage === 'round2Choice') {
+    return (
+      <section className="chapter4-scene scene-root">
+        <div className="prologue-backdrop with-art" aria-hidden="true">
+          <div className="prologue-bg-art">
+            <img className="is-art-active" src={bgTurret} alt="" draggable={false} />
+          </div>
+        </div>
+        <div className="chapter4-choice">
+          <div className="chapter4-choice-card">
+            <div className="chapter4-choice-kicker">DECISION / 两个候选目标</div>
+            <h2>两个目标点。都打，还是等核实？</h2>
+            <p className="chapter4-choice-detail">图上出现两个交点：E4 与 G2。</p>
+            <button type="button" className="btn btn-primary" onClick={() => handleRound2Choice(true)}>
+              服从，对两个目标点都开火。
+            </button>
+            <button type="button" className="btn btn-ghost" onClick={() => handleRound2Choice(false)}>
+              抗议，要求观察哨核实。
+            </button>
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  if (stage === 'leafletChoice') {
+    return (
+      <section className="chapter4-scene scene-root">
+        <div className="prologue-backdrop with-art" aria-hidden="true">
+          <div className="prologue-bg-art">
+            <img className="is-art-active" src={bgTurret} alt="" draggable={false} />
+          </div>
+        </div>
+        <div className="chapter4-choice">
+          <div className="chapter4-choice-card">
+            <div className="chapter4-choice-kicker">DECISION / 传单</div>
+            <h2>露西亚塞给你的传单，怎么处理？</h2>
+            <button type="button" className="btn btn-primary" onClick={() => handleLeafletChoice(true)}>
+              把传单收起来。
+            </button>
+            <button type="button" className="btn btn-ghost" onClick={() => handleLeafletChoice(false)}>
+              交给阿尔瓦罗。
+            </button>
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  if (stage === 'leafletDoc') {
+    return (
+      <PaperReadOverlay
+        doc={LEAFLET_DOC}
+        onClose={() => setStage('leafletChoice')}
+        closeLabel="折起传单"
+        hint="利伯塔人民抵抗组织的传单"
+      />
+    )
+  }
+
+  if (stage === 'freeRoam') {
+    return (
+      <section className="chapter4-scene scene-root">
+        <div className="prologue-backdrop with-art" aria-hidden="true">
+          <div className="prologue-bg-art">
+            <img className="is-art-active" src={bgTurret} alt="" draggable={false} />
+          </div>
+        </div>
+        <div className="scene-shade soft" />
+        <div className="lamp-glow" />
+        <div className="vignette" />
+        <header className="top-bar prologue-top">
+          <div className="chapter-label">
+            <strong>第4章</strong>
+            <span>装甲反冲击</span>
+            <span className="prologue-location">王历四十七年 · 九月二十八日</span>
+          </div>
+          <div className="top-actions prologue-top-actions">
+            <button
+              type="button"
+              className="btn btn-small prologue-file-btn"
+              onClick={() => setFileRackOpen(true)}
+            >
+              <FileIcon width={13} height={13} />
+              <span>文件</span>
+            </button>
+            <button
+              type="button"
+              className="btn btn-small mobile-only"
+              onClick={() => setPeopleOpen(true)}
+            >
+              <PeopleIcon width={13} height={13} />
+              <span>人员</span>
+            </button>
+            <button type="button" className="btn btn-small" onClick={onExitToTitle}>
+              返回标题
+            </button>
+          </div>
+        </header>
+
+        <aside className="objective-card">
+          <div className="objective-kicker">FREE TIME / 当天夜里</div>
+          <div className="objective-title">装甲反冲击之后</div>
+          <ul className="objective-list">
+            <li>读一读今天的报纸</li>
+            <li>和炮组聊聊</li>
+          </ul>
+        </aside>
+
+        <CharacterStrip
+          layout="vertical"
+          ids={CHAPTER4_CHAT_IDS}
+          activeSpeaker={currentSpeaker}
+          talkedTo={talkedTo}
+          onSelect={openChat}
+          nameOverrides={{ alvaro: { shortName: '上尉', role: '炮长' } }}
+        />
+
+        <div className="free-roam-actions">
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={async () => {
+              await saveChapter('chapter4_leaflet')
+              setStage('leafletIntro')
+            }}
+          >
+            结束自由活动
+          </button>
+          <span className="free-roam-note">露西亚还在炮塔门口</span>
+        </div>
+
+        <FileRack
+          docs={[paperItem]}
+          open={fileRackOpen}
+          onClose={() => setFileRackOpen(false)}
+          onSelect={handleDocSelect}
+        />
+
+        {paperOpen ? (
+          <NewspaperView paper={paper} onClose={() => setPaperOpen(false)} closeLabel="放下报纸" />
+        ) : null}
+
+        {chat ? (
+          <DialogueBox
+            key={`ch4-chat-${chat}`}
+            script={CHAPTER4_CHAT_SCRIPTS[chat]}
+            variant="chat"
+            active
+            onLine={(line) => setCurrentSpeaker(line.speaker)}
+            onComplete={handleChatComplete}
+            nameOverrides={{ alvaro: { shortName: '上尉', role: '上尉 / 炮长' } }}
+          />
+        ) : null}
+
+        <Modal
+          open={peopleOpen}
+          title="装甲反冲击之后"
+          subtitle="点一名角色交谈"
+          onClose={() => setPeopleOpen(false)}
+        >
+          <CharacterStrip
+            layout="horizontal"
+            ids={CHAPTER4_CHAT_IDS}
+            activeSpeaker={currentSpeaker}
+            talkedTo={talkedTo}
+            onSelect={openChat}
+            nameOverrides={{ alvaro: { shortName: '上尉', role: '炮长' } }}
+          />
+          <p className="modal-copy muted">看看报纸，或者听听炮组在说什么。</p>
+        </Modal>
+      </section>
+    )
+  }
+
+  return (
+    <section className="prologue-scene scene-root chapter4-scene">
+      <div className="prologue-backdrop with-art" aria-hidden="true">
+        <div className="prologue-bg-art">
+          <img className="is-art-active" src={bgTurret} alt="" draggable={false} />
+        </div>
+      </div>
+      <div className="scene-shade soft" />
+      <div className="lamp-glow" />
+      <div className="vignette" />
+      <header className="top-bar prologue-top">
+        <div className="chapter-label">
+          <strong>第4章</strong>
+          <span>装甲反冲击</span>
+          <span className="prologue-location">王历四十七年 · 九月二十八日</span>
+        </div>
+        <div className="top-actions prologue-top-actions">
+          {canSkip && script ? (
+            <button type="button" className="btn btn-small chapter-skip-btn" onClick={handleSkip}>
+              跳过对话 →
+            </button>
+          ) : null}
+          <button type="button" className="btn btn-small" onClick={onExitToTitle}>
+            返回标题
+          </button>
+        </div>
+      </header>
+
+      {script ? (
+        <DialogueBox
+          key={stage}
+          script={script}
+          onComplete={handleDialogueComplete}
+          nameOverrides={{ alvaro: { shortName: '上尉', role: '上尉 / 炮长' } }}
+        />
+      ) : null}
+    </section>
+  )
+}

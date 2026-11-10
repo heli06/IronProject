@@ -12,7 +12,15 @@ export interface PaperDoc {
   signature?: string
   stamp?: string
   footer?: string
-  newspaperId?: 'daily' | 'night' | 'stAnton' | 'stAntonAftermath' | 'straitIncident'
+  newspaperId?:
+    | 'daily'
+    | 'night'
+    | 'stAnton'
+    | 'stAntonAftermath'
+    | 'straitIncident'
+    | 'chapter3'
+    | 'chapter4Both'
+    | 'chapter4Careful'
 }
 
 export const ASSIGNMENT_LETTER: PaperDoc = {
@@ -137,4 +145,42 @@ export const CHAPTER2_AFTERMATH_PAPER_ITEM: PaperDoc = {
   meta: '圣安东版 · 第 117 期',
   body: [],
   newspaperId: 'stAntonAftermath',
+}
+
+export const CHAPTER4_BOTH_PAPER_ITEM: PaperDoc = {
+  id: 'ch4-both-paper',
+  kind: 'newspaper',
+  header: '阿尔登日报',
+  title: '王国军队击退利伯塔装甲反冲击',
+  meta: '圣安东版 · 第 120 期',
+  body: [],
+  newspaperId: 'chapter4Both',
+}
+
+export const CHAPTER4_CAREFUL_PAPER_ITEM: PaperDoc = {
+  id: 'ch4-careful-paper',
+  kind: 'newspaper',
+  header: '阿尔登日报',
+  title: '王国军队击退利伯塔装甲反冲击',
+  meta: '圣安东版 · 第 120 期',
+  body: [],
+  newspaperId: 'chapter4Careful',
+}
+
+export const LEAFLET_DOC: PaperDoc = {
+  id: 'chapter4-leaflet',
+  kind: 'note',
+  header: '利伯塔人民抵抗组织',
+  title: '他们还要骗你多久？',
+  body: [
+    '他们说石桥镇的医院是利伯塔炸的。可有趣的是，阿尔登引以为傲的铁巢炮组，当天也“正好”部署在石桥镇。',
+    '他们说圣安东“零平民伤亡”。去圣安东看看。去临时安置点问问。房子塌了，邻居死了，孩子还在找失散的家人。但他们只会说，是利伯塔炮击了平民区。',
+    '他们说卡冈商船是利伯塔击沉的。但他们自己的报纸都写了，他们的外交使节正在和卡冈帝国勾勾搭搭。这一切都是演戏，用两船平民的生命演的戏。',
+    '他们说的每一句话，都是同一个目的：让你相信这场战争是必要的。让你相信死人是有价值的。让你相信蒙特罗将军在“统一”这个国家。',
+    '蒙特罗想要获得的只有权力。就连阿尔登国王，也已经不止一次对战争造成的破坏表示不满，但将军置若罔闻。战争让他有权，让他不用听国王的话。',
+    '你们还记得战前的日子吗？边境开放通商，两边的人来来往往。阿尔登的集市上有利伯塔的商贩，利伯塔的学校里有阿尔登的老师。那些日子不在了。是谁把和平毁灭的？',
+    '卡冈帝国就在东边看着。它看着我们打自己人。它看着我们把国库打空。它看着我们把一代人打光。等我们打累了，它就会进来。蒙特罗不会告诉你们这些。他只告诉你们“统一”。',
+    '不要相信他们。不要为了一枚勋章去杀和你一样的人。',
+  ],
+  signature: '利伯塔人民抵抗组织',
 }

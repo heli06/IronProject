@@ -12,7 +12,15 @@ export interface PaperBlock {
 }
 
 export interface NewspaperData {
-  id: 'daily' | 'night' | 'stAnton' | 'stAntonAftermath' | 'straitIncident' | 'chapter3'
+  id:
+    | 'daily'
+    | 'night'
+    | 'stAnton'
+    | 'stAntonAftermath'
+    | 'straitIncident'
+    | 'chapter3'
+    | 'chapter4Both'
+    | 'chapter4Careful'
   masthead: string
   edition: string
   date: string
@@ -51,7 +59,7 @@ export const DAILY_PAPER: NewspaperData = {
       title: '蒙特罗将军在南部边境视察部队',
       kicker: '军事',
       paragraphs: [
-        '南部边境，九月十三日——奥克塔维奥·蒙特罗将军于前日抵达南部边境，视察驻防部队与前沿观察哨。这是蒙特罗将军本月第二次前往边境。',
+        '南部边境，九月十一日——奥克塔维奥·蒙特罗将军于昨日抵达南部边境，视察驻防部队与前沿观察哨。这是蒙特罗将军本月第二次前往边境。',
         '在视察中，蒙特罗将军检阅了装甲部队与炮兵阵地，并听取了关于边境防务的汇报。将军在讲话中再次提到“恢复旧疆域”与“完成统一大业”，称王国“不能再把安全寄托在邻国的善意上”。',
         '陆军部未就将军讲话中的具体部署作出说明。观察家指出，蒙特罗将军此次视察的路线经过多个新近增援的据点，其篇幅与规格均超过国王陛下巡视北方的报道。',
         '蒙特罗将军在离开前与士兵共进午餐。据在场人员描述，将军“话不多，但听得很仔细”。',
@@ -154,7 +162,7 @@ export const ST_ANTON_PAPER: NewspaperData = {
   id: 'stAnton',
   masthead: '阿尔登日报',
   edition: '圣安东版 · 第 116 期',
-  date: '王历四十七年 九月 十四日',
+  date: '王历四十七年 九月 十七日',
   headline: '圣安东恢复秩序',
   deck: '阿尔登军队推进顺利，利伯塔势力向南撤离',
   stamp: '圣安东版',
@@ -162,7 +170,7 @@ export const ST_ANTON_PAPER: NewspaperData = {
     {
       kind: 'lead',
       paragraphs: [
-        '圣安东，九月十四日——阿尔登军队昨日进入圣安东，恢复该地区秩序。利伯塔方面在短暂接火后向南撤离。行动中，铁巢炮组对敌方阵地实施了精确打击，有效削弱了利伯塔方面的防御能力。',
+        '圣安东，九月十七日——阿尔登军队昨日进入圣安东，恢复该地区秩序。利伯塔方面在短暂接火后向南撤离。行动中，铁巢炮组对敌方阵地实施了精确打击，有效削弱了利伯塔方面的防御能力。',
         '目前圣安东部分地区供电中断，市政厅正在抢修。军方发出通告，如遇生活困难可前往临时安置点。',
       ],
     },
@@ -188,7 +196,7 @@ export const ST_ANTON_AFTERMATH_PAPER: NewspaperData = {
   id: 'stAntonAftermath',
   masthead: '阿尔登日报',
   edition: '圣安东版 · 第 117 期',
-  date: '王历四十七年 九月 十五日',
+  date: '王历四十七年 九月 二十二日',
   headline: '圣安东外围战事暂歇',
   deck: '陆军部称部队进行休整与补给，将按计划继续南进',
   stamp: '圣安东版',
@@ -242,7 +250,7 @@ export const STRAIT_INCIDENT_PAPER: NewspaperData = {
   id: 'straitIncident',
   masthead: '阿尔登日报',
   edition: '海峡版 · 第 118 期',
-  date: '王历四十七年 九月 十六日',
+  date: '王历四十七年 九月 二十三日',
   headline: '卡冈帝国就商船遇袭提出正式抗议',
   deck: '利伯塔炮击卡冈商船，海峡局势骤然紧张',
   stamp: '海峡版',
@@ -286,7 +294,7 @@ export const CHAPTER3_PAPER: NewspaperData = {
   id: 'chapter3',
   masthead: '阿尔登日报',
   edition: '圣安东版 · 第 119 期',
-  date: '王历四十七年 九月 十七日',
+  date: '王历四十七年 九月 二十四日',
   headline: '王国军队在圣安东外围完成休整',
   deck: '军方称部队状态良好，将继续按计划向南推进',
   stamp: '圣安东版',
@@ -294,7 +302,7 @@ export const CHAPTER3_PAPER: NewspaperData = {
     {
       kind: 'lead',
       paragraphs: [
-        '圣安东，九月十七日——王国军队在圣安东外围的休整与补给工作已于昨日完成。军方发言人表示，各部队“状态良好，士气高昂”，将继续按计划向南推进。发言人未透露下一步行动的具体时间与方向。',
+        '圣安东，九月二十四日——王国军队在圣安东外围的休整与补给工作已于昨日完成。军方发言人表示，各部队“状态良好，士气高昂”，将继续按计划向南推进。发言人未透露下一步行动的具体时间与方向。',
       ],
     },
     {
@@ -335,6 +343,66 @@ export const CHAPTER3_PAPER: NewspaperData = {
   ],
 }
 
+const CHAPTER4_BRIEFS: PaperBlock[] = [
+  {
+    kind: 'brief',
+    paragraphs: [
+      '圣安东外围村民反映，昨日战斗后田间散落大量装甲车残骸，部分村民已将金属板拆回家用作屋顶修缮材料。军方提醒，未爆弹药危险，请勿靠近残骸区域。',
+    ],
+  },
+  {
+    kind: 'brief',
+    paragraphs: [
+      '利伯塔方面昨日发表声明，称其在圣安东外围的“战术调整”系“主动收缩”，并非被击退。声明未解释为何装甲车残骸散落在推进方向的后方。',
+    ],
+  },
+]
+
+export const CHAPTER4_BOTH_PAPER: NewspaperData = {
+  id: 'chapter4Both',
+  masthead: '阿尔登日报',
+  edition: '圣安东版 · 第 120 期',
+  date: '王历四十七年 九月 二十九日',
+  headline: '王国军队击退利伯塔装甲反冲击',
+  deck: '铁巢炮组实施火力压制，摧毁多个目标',
+  stamp: '圣安东版',
+  blocks: [
+    {
+      kind: 'lead',
+      paragraphs: [
+        '圣安东，九月二十九日——王国军队昨日成功击退利伯塔装甲部队在圣安东外围的反冲击。铁巢炮组对敌方集结点实施火力压制，摧毁多个目标。军方发言人称，此次行动“展现了王国炮兵的高效与果断”。',
+      ],
+    },
+    {
+      kind: 'body',
+      title: '利伯塔炮击平民区，造成平民伤亡',
+      paragraphs: [
+        '昨日战斗中，利伯塔方面对圣安东城西居民区实施炮击，造成平民伤亡和财产损失。军方发言人称，这是“利伯塔方面对平民目标的蓄意攻击”，并呼吁国际社会“关注利伯塔的战争罪行”。军方未透露具体伤亡数字。',
+      ],
+    },
+    ...CHAPTER4_BRIEFS,
+  ],
+}
+
+export const CHAPTER4_CAREFUL_PAPER: NewspaperData = {
+  id: 'chapter4Careful',
+  masthead: '阿尔登日报',
+  edition: '圣安东版 · 第 120 期',
+  date: '王历四十七年 九月 二十九日',
+  headline: '王国军队击退利伯塔装甲反冲击',
+  deck: '铁巢炮组实施精确打击，军方称行动专业与克制',
+  stamp: '圣安东版',
+  blocks: [
+    {
+      kind: 'lead',
+      paragraphs: [
+        '圣安东，九月二十九日——王国军队昨日成功击退利伯塔装甲部队在圣安东外围的反冲击。铁巢炮组对敌方集结点实施精确打击。军方发言人称，此次行动“展现了王国炮兵的专业与克制”。',
+      ],
+    },
+    ...CHAPTER4_BRIEFS,
+  ],
+}
+
 export const NEWSPAPERS = {
   daily: DAILY_PAPER,
   night: NIGHT_PAPER,
@@ -342,4 +410,6 @@ export const NEWSPAPERS = {
   stAntonAftermath: ST_ANTON_AFTERMATH_PAPER,
   straitIncident: STRAIT_INCIDENT_PAPER,
   chapter3: CHAPTER3_PAPER,
+  chapter4Both: CHAPTER4_BOTH_PAPER,
+  chapter4Careful: CHAPTER4_CAREFUL_PAPER,
 } as const

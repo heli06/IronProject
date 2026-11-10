@@ -11,6 +11,7 @@ interface TitleSceneProps {
   onStartChapter1: () => void
   onStartChapter2: () => void
   onStartChapter3: () => void
+  onStartChapter4: () => void
   onSettings: () => void
   onAbout: () => void
 }
@@ -21,12 +22,16 @@ export function TitleScene({
   onStartChapter1,
   onStartChapter2,
   onStartChapter3,
+  onStartChapter4,
   onSettings,
   onAbout,
 }: TitleSceneProps) {
   const { save, canSave, error, saving, retryLoad, updateSettings } = useGameSave()
   const progress = save.progress
   const checkpoint = progress?.checkpoint
+  const chapter4Done = checkpoint === 'chapter4_done'
+  const chapter4Started =
+    Boolean(checkpoint?.startsWith('chapter4')) && checkpoint !== 'chapter4_done'
   const chapter3Done = checkpoint === 'chapter3_done'
   const chapter3Started =
     Boolean(checkpoint?.startsWith('chapter3')) && checkpoint !== 'chapter3_done'
@@ -37,7 +42,8 @@ export function TitleScene({
   const chapter1Started =
     (Boolean(checkpoint?.startsWith('chapter1')) && checkpoint !== 'chapter1_done') ||
     checkpoint === 'completed'
-  const chapter2Completed = chapter2Done || chapter3Started || chapter3Done
+  const chapter3Completed = chapter3Done || chapter4Started || chapter4Done
+  const chapter2Completed = chapter2Done || chapter3Started || chapter3Completed
   const chapter1Completed = chapter1Done || chapter2Started || chapter2Completed
   const prologueDone =
     chapter1Started || chapter1Completed || progress?.completed === true
@@ -93,6 +99,16 @@ export function TitleScene({
   }
 
   const continueChapter3 = () => {
+    setChaptersOpen(false)
+    onContinue()
+  }
+
+  const startChapter4 = () => {
+    setChaptersOpen(false)
+    onStartChapter4()
+  }
+
+  const continueChapter4 = () => {
     setChaptersOpen(false)
     onContinue()
   }
@@ -159,7 +175,46 @@ export function TitleScene({
         </div>
 
         <div className="title-menu">
-          {chapter3Done ? (
+          {chapter4Done ? (
+            <>
+              <button type="button" className="btn btn-primary title-main-btn" onClick={onStartChapter4}>
+                重玩第4章
+              </button>
+              <div className="title-progress">第4章已完成</div>
+              <button type="button" className="btn title-secondary-btn" onClick={() => setChaptersOpen(true)}>
+                章节选择
+              </button>
+              <button type="button" className="btn title-secondary-btn" onClick={onStartChapter3}>
+                重玩第3章
+              </button>
+            </>
+          ) : chapter4Started ? (
+            <>
+              <button type="button" className="btn btn-primary title-main-btn" onClick={onContinue}>
+                继续第4章
+              </button>
+              <div className="title-progress">
+                {checkpointLabel(checkpoint ?? 'chapter4')}
+                {save.savedAt ? ` · ${formatSavedAt(save.savedAt)}` : ''}
+              </div>
+              <button type="button" className="btn title-secondary-btn" onClick={() => setChaptersOpen(true)}>
+                章节选择
+              </button>
+            </>
+          ) : chapter3Done ? (
+            <>
+              <button type="button" className="btn btn-primary title-main-btn" onClick={onStartChapter4}>
+                进入第4章
+              </button>
+              <div className="title-progress">第3章已完成</div>
+              <button type="button" className="btn title-secondary-btn" onClick={() => setChaptersOpen(true)}>
+                章节选择
+              </button>
+              <button type="button" className="btn title-secondary-btn" onClick={onStartChapter3}>
+                重玩第3章
+              </button>
+            </>
+          ) : chapter3Started ? (
             <>
               <button type="button" className="btn btn-primary title-main-btn" onClick={onStartChapter3}>
                 重玩第3章
@@ -289,7 +344,7 @@ export function TitleScene({
         <button type="button" className="audio-credit" onClick={onAbout}>
           音频素材：橙光素材库 / 66RPG.com
         </button>
-        <span className="version">v0.1.0 · 序章—第3章</span>
+        <span className="version">v0.1.0 · 序章—第4章</span>
       </footer>
 
       <Modal
@@ -385,22 +440,42 @@ export function TitleScene({
               <div className="chapter-card-meta">圣安东 · 王历四十七年九月</div>
             </div>
             <div className="chapter-card-side">
-              <span className={`chapter-state ${chapter3Done ? 'done' : ''}`}>
-                {chapter3Done ? '已完成' : chapter3Started ? '进行中' : '未开始'}
+              <span className={`chapter-state ${chapter3Completed ? 'done' : ''}`}>
+                {chapter3Completed ? '已完成' : chapter3Started ? '进行中' : '未开始'}
               </span>
               <button
                 type="button"
                 className="btn btn-small"
-                onClick={chapter3Done ? startChapter3 : chapter3Started ? continueChapter3 : startChapter3}
+                onClick={chapter3Completed ? startChapter3 : chapter3Started ? continueChapter3 : startChapter3}
                 disabled={!chapter2Completed}
               >
-                {chapter3Done ? '重玩第3章' : chapter3Started ? '继续第3章' : '开始第3章'}
+                {chapter3Completed ? '重玩第3章' : chapter3Started ? '继续第3章' : '开始第3章'}
+              </button>
+            </div>
+          </div>
+          <div className="chapter-card">
+            <div>
+              <div className="chapter-card-kicker">第4章</div>
+              <div className="chapter-card-title">装甲反冲击</div>
+              <div className="chapter-card-meta">圣安东 · 王历四十七年九月</div>
+            </div>
+            <div className="chapter-card-side">
+              <span className={`chapter-state ${chapter4Done ? 'done' : ''}`}>
+                {chapter4Done ? '已完成' : chapter4Started ? '进行中' : '未开始'}
+              </span>
+              <button
+                type="button"
+                className="btn btn-small"
+                onClick={chapter4Done ? startChapter4 : chapter4Started ? continueChapter4 : startChapter4}
+                disabled={!chapter3Completed}
+              >
+                {chapter4Done ? '重玩第4章' : chapter4Started ? '继续第4章' : '开始第4章'}
               </button>
             </div>
           </div>
         </div>
         <p className="modal-copy muted">
-          第1章至第3章已开放；后续章节会继续加入这里。
+          第1章至第4章已开放；后续章节会继续加入这里。
         </p>
       </Modal>
 

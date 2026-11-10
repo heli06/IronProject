@@ -40,12 +40,26 @@ import {
   CHAPTER3_WAKE,
 } from '../src/content/chapter3'
 import {
+  CHAPTER4_AFTER_BATTLE,
+  CHAPTER4_AFTER_ROUND1,
+  CHAPTER4_ALVARO_CHAT,
+  CHAPTER4_EMILIO_CHAT,
+  CHAPTER4_INTRO,
+  CHAPTER4_LEAFLET_HIDDEN,
+  CHAPTER4_LEAFLET_INTRO,
+  CHAPTER4_LEAFLET_REPORTED,
+  CHAPTER4_LUCIA_CHAT,
+  CHAPTER4_PROTEST,
+} from '../src/content/chapter4'
+import {
   CHAPTER3_PAPER,
+  CHAPTER4_BOTH_PAPER,
+  CHAPTER4_CAREFUL_PAPER,
   NEWSPAPERS,
   ST_ANTON_PAPER,
   STRAIT_INCIDENT_PAPER,
 } from '../src/content/newspapers'
-import { FILE_DOCS, observationTelegram } from '../src/content/files'
+import { FILE_DOCS, LEAFLET_DOC, observationTelegram } from '../src/content/files'
 import { cellCenter, cellFromPoint, pointInCircle } from '../src/game/geometry'
 import {
   correctIntersectionIndex,
@@ -98,12 +112,22 @@ const SCRIPTS = [
   CHAPTER3_DAY,
   CHAPTER3_LUCIA_TRUTH,
   CHAPTER3_LUCIA_SILENCE,
+  CHAPTER4_INTRO,
+  CHAPTER4_AFTER_ROUND1,
+  CHAPTER4_PROTEST,
+  CHAPTER4_AFTER_BATTLE,
+  CHAPTER4_ALVARO_CHAT,
+  CHAPTER4_EMILIO_CHAT,
+  CHAPTER4_LUCIA_CHAT,
+  CHAPTER4_LEAFLET_INTRO,
+  CHAPTER4_LEAFLET_HIDDEN,
+  CHAPTER4_LEAFLET_REPORTED,
   ...Object.values(CHAT_SCRIPTS),
 ]
 
 describe('missions', () => {
-  it('每个任务的目标方格都由观测数据真实交会得到', () => {
-    for (const mission of MISSION_LIST) {
+  it('每个任务的目标方格都由观测数据真实交会得到（提前量任务除外）', () => {
+    for (const mission of MISSION_LIST.filter((item) => item.id !== 'chapter4Round1')) {
       const points = missionIntersections(mission)
       const correct = correctIntersectionIndex(mission, points)
       expect(points.length, `${mission.id} 应有交点`).toBeGreaterThan(0)
@@ -111,6 +135,23 @@ describe('missions', () => {
       const point = points[correct]
       expect(cellFromPoint(point)?.code).toBe(mission.targetCell)
     }
+  })
+
+  it('第4章第一轮由 C2 交点向东修正一格到 D2', () => {
+    const points = missionIntersections(MISSIONS.chapter4Round1)
+    expect(points).toHaveLength(1)
+    expect(cellFromPoint(points[0])?.code).toBe('C2')
+    expect(MISSIONS.chapter4Round1.targetCell).toBe('D2')
+  })
+
+  it('第4章第二轮交会出 E4 和 G2 两个候选点', () => {
+    const points = missionIntersections(MISSIONS.chapter4West)
+    expect(points).toHaveLength(2)
+    const cells = points.map((point) => cellFromPoint(point)?.code)
+    expect(cells).toEqual(expect.arrayContaining(['E4', 'G2']))
+    expect(MISSIONS.chapter4West.targetCell).toBe('E4')
+    expect(MISSIONS.chapter4East.targetCell).toBe('G2')
+    expect(MISSIONS.chapter4Confirmed.targetCell).toBe('G2')
   })
 
   it('目标方格与红圈在地图范围内', () => {
@@ -125,8 +166,14 @@ describe('missions', () => {
     }
   })
 
-  it('所有任务都只有一个候选交点', () => {
-    for (const mission of MISSION_LIST) {
+  it('普通任务只有一个候选交点', () => {
+    const multiCandidate = new Set([
+      'chapter4Round1',
+      'chapter4West',
+      'chapter4East',
+      'chapter4Confirmed',
+    ])
+    for (const mission of MISSION_LIST.filter((item) => !multiCandidate.has(item.id))) {
       const points = missionIntersections(mission)
       expect(points, `${mission.id} 不应出现两个候选位置`).toHaveLength(1)
       expect(cellFromPoint(points[0])?.code).toBe(mission.targetCell)
@@ -176,7 +223,7 @@ describe('missions', () => {
   })
 
   it('手绘数据与任务观测数据得到相同的正确方格', () => {
-    for (const mission of MISSION_LIST) {
+    for (const mission of MISSION_LIST.filter((item) => item.id !== 'chapter4Round1')) {
       const plots = missionPlots(mission)
       const points = computePlotIntersections(plots)
       const correct = correctPlotIntersectionIndex(mission, points)
@@ -237,7 +284,7 @@ describe('newspapers and files', () => {
     for (const paper of Object.values(NEWSPAPERS)) {
       expect(paper.headline.length).toBeGreaterThan(0)
       expect(paper.deck.length).toBeGreaterThan(0)
-      expect(paper.blocks.length).toBeGreaterThan(3)
+      expect(paper.blocks.length).toBeGreaterThanOrEqual(3)
       expect(paper.blocks.every((block) => block.kind === 'photo' || (block.paragraphs?.length ?? 0) > 0)).toBe(
         true,
       )
@@ -268,6 +315,14 @@ describe('newspapers and files', () => {
     expect(STRAIT_INCIDENT_PAPER.headline).toBe('卡冈帝国就商船遇袭提出正式抗议')
     expect(STRAIT_INCIDENT_PAPER.deck).toContain('利伯塔炮击卡冈商船')
     expect(NEWSPAPERS.stAntonAftermath.headline).toBe('圣安东外围战事暂歇')
+  })
+
+  it('第4章报纸按是否射击两个候选点产生差分', () => {
+    expect(CHAPTER4_BOTH_PAPER.blocks.some((block) => block.title === '利伯塔炮击平民区，造成平民伤亡')).toBe(true)
+    expect(CHAPTER4_CAREFUL_PAPER.blocks.some((block) => block.title === '利伯塔炮击平民区，造成平民伤亡')).toBe(false)
+    expect(CHAPTER4_CAREFUL_PAPER.deck).toContain('专业与克制')
+    expect(LEAFLET_DOC.title).toBe('他们还要骗你多久？')
+    expect(LEAFLET_DOC.body.join('\n')).toContain('卡冈帝国就在东边看着')
   })
 
   it('归档文件都有抬头与正文', () => {

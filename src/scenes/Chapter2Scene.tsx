@@ -218,7 +218,7 @@ export function Chapter2Scene({
         <div className="ending-kicker">CHAPTER 02 / THE STRAIT</div>
         <div className="ending-title">第2章 · 海峡</div>
         <div className="ending-rule" />
-        <div className="ending-sub">王历四十七年 · 九月十五日</div>
+        <div className="ending-sub">王历四十七年 · 九月二十二日</div>
         <div className="ending-sub">圣安东 · 海峡</div>
         <button type="button" className="btn btn-primary" onClick={() => setStage('briefing')}>
           开始
@@ -320,7 +320,7 @@ export function Chapter2Scene({
           <div className="chapter-label">
             <strong>第2章</strong>
             <span>海峡</span>
-            <span className="prologue-location">王历四十七年 · 九月十五日</span>
+            <span className="prologue-location">王历四十七年 · 九月二十二日</span>
           </div>
           <div className="top-actions prologue-top-actions">
             <button
@@ -442,7 +442,7 @@ export function Chapter2Scene({
         <div className="chapter-label">
           <strong>第2章</strong>
           <span>海峡</span>
-          <span className="prologue-location">王历四十七年 · 九月十五日</span>
+          <span className="prologue-location">王历四十七年 · 九月二十二日</span>
         </div>
         <div className="top-actions prologue-top-actions">
           {canSkip && script ? (

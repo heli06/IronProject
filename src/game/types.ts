@@ -31,6 +31,17 @@ export type Checkpoint =
   | 'chapter3_day'
   | 'chapter3_paper'
   | 'chapter3_done'
+  | 'chapter4'
+  | 'chapter4_round1'
+  | 'chapter4_after1'
+  | 'chapter4_choice'
+  | 'chapter4_west'
+  | 'chapter4_east'
+  | 'chapter4_confirmed'
+  | 'chapter4_after'
+  | 'chapter4_free'
+  | 'chapter4_leaflet'
+  | 'chapter4_done'
 
 export interface Settings {
   textSpeed: TextSpeed
@@ -46,6 +57,7 @@ export interface StoryFlags {
   hasPistol: boolean
   luciaReported: boolean
   mariaFate: 'unknown' | 'injured' | 'killed'
+  chapter4FiredBoth: boolean
 }
 
 export interface Progress {
@@ -62,7 +74,16 @@ export interface SaveData {
   savedAt: number
 }
 
-export type SceneId = 'title' | 'letter' | 'cinematic' | 'prologue' | 'chapter1' | 'chapter2' | 'chapter3' | 'ending'
+export type SceneId =
+  | 'title'
+  | 'letter'
+  | 'cinematic'
+  | 'prologue'
+  | 'chapter1'
+  | 'chapter2'
+  | 'chapter3'
+  | 'chapter4'
+  | 'ending'
 
 export type SpeakerId =
   | 'narrator'
@@ -72,6 +93,7 @@ export type SpeakerId =
   | 'carlos'
   | 'lucia'
   | 'emilio'
+  | 'loader'
   | 'thomas'
   | 'general'
 

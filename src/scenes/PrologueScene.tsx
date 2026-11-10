@@ -111,6 +111,7 @@ export function PrologueScene({
         hasPistol: false,
         luciaReported: false,
         mariaFate: 'unknown',
+        chapter4FiredBoth: false,
       }
       void setProgress({ checkpoint, flags: { ...flags }, completed: checkpoint === 'completed' })
     },
@@ -260,6 +261,7 @@ export function PrologueScene({
       hasPistol: false,
       luciaReported: false,
       mariaFate: 'unknown',
+      chapter4FiredBoth: false,
     }
     await setProgress({ checkpoint: 'chapter1', flags: { ...flags }, completed: false })
     onComplete()

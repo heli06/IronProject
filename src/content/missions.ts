@@ -11,6 +11,10 @@ export type MissionId =
   | 'stAntonFlare'
   | 'chapter2Ship1'
   | 'chapter2Ship2'
+  | 'chapter4Round1'
+  | 'chapter4West'
+  | 'chapter4East'
+  | 'chapter4Confirmed'
 
 export type AmmoCode = 'HE' | 'AP' | 'TEAR' | 'STAR'
 
@@ -274,6 +278,94 @@ export const MISSIONS: Record<MissionId, Mission> = {
     hintLine: 'A 哨 070° 与 B 哨 317°，交点在 F 列第 4 行。',
     firePrompt: '标绘船只，输入方格编号，长按提交',
   },
+  chapter4Round1: {
+    id: 'chapter4Round1',
+    title: '圣安东反冲击 · 第一轮',
+    targetName: '移动装甲集群',
+    targetDisplay: '第一装甲集群',
+    orderCode: 'A-9 / 401',
+    ammo: 'AP',
+    observations: [
+      { id: 'A', post: 'A', kind: 'bearing', value: 24, label: '方位 024°' },
+      { id: 'B', post: 'B', kind: 'bearing', value: 309, label: '方位 309°' },
+    ],
+    targetCell: 'D2',
+    redZone: zone('D2', 72, '装甲集群'),
+    observerNote: '装甲目标正在向东移动。基础交点算出后，请向右修正 1 格作为提前量。',
+    training: false,
+    coach: [],
+    successLine: '命中，有效杀伤。但仍有残余敌人正在推进。',
+    confirmationLine: '命中，有效杀伤。但仍有残余敌人正在推进。',
+    wrongLine: '输入的是原交点。装甲目标正在移动，需要提前量修正。',
+    hintLine: '交点 C2，装甲目标向东移动，修正一格为 D2。',
+    firePrompt: '标绘基础交点，按提前量输入修正方格',
+  },
+  chapter4West: {
+    id: 'chapter4West',
+    title: '圣安东反冲击 · 候选目标一',
+    targetName: '候选装甲目标一',
+    targetDisplay: '候选目标点一',
+    orderCode: 'A-9 / 402',
+    ammo: 'AP',
+    observations: [
+      { id: 'A', post: 'A', kind: 'bearing', value: 60, label: '方位 060°' },
+      { id: 'B', post: 'B', kind: 'distance', value: 3.5, label: '距离 3.5 km' },
+    ],
+    targetCell: 'E4',
+    redZone: zone('E4', 72, '候选目标'),
+    observerNote: '无线电干扰，数据不完整。交会出现两个可能目标点。',
+    training: false,
+    coach: [],
+    successLine: '命中，装甲目标被摧毁。',
+    confirmationLine: '命中，装甲目标被摧毁。',
+    wrongLine: '这个格不是候选目标点。重新核对两个交点。',
+    hintLine: 'A 哨 060° 与 B 哨 3.5 km，交点为 E4 和 G2。',
+    firePrompt: '标绘两个候选交点，输入要射击的方格',
+  },
+  chapter4East: {
+    id: 'chapter4East',
+    title: '圣安东反冲击 · 候选目标二',
+    targetName: '候选装甲目标二',
+    targetDisplay: '候选目标点二',
+    orderCode: 'A-9 / 403',
+    ammo: 'AP',
+    observations: [
+      { id: 'A', post: 'A', kind: 'bearing', value: 60, label: '方位 060°' },
+      { id: 'B', post: 'B', kind: 'distance', value: 3.5, label: '距离 3.5 km' },
+    ],
+    targetCell: 'G2',
+    redZone: zone('G2', 72, '候选目标'),
+    observerNote: '无线电干扰，数据不完整。交会出现两个可能目标点。',
+    training: false,
+    coach: [],
+    successLine: '命中，装甲目标被摧毁。',
+    confirmationLine: '命中，装甲目标被摧毁。',
+    wrongLine: '这个格不是候选目标点。重新核对两个交点。',
+    hintLine: 'A 哨 060° 与 B 哨 3.5 km，交点为 E4 和 G2。',
+    firePrompt: '标绘两个候选交点，输入要射击的方格',
+  },
+  chapter4Confirmed: {
+    id: 'chapter4Confirmed',
+    title: '圣安东反冲击 · 城东目标',
+    targetName: '城东确认装甲目标',
+    targetDisplay: '城东目标点',
+    orderCode: 'A-9 / 404',
+    ammo: 'AP',
+    observations: [
+      { id: 'A', post: 'A', kind: 'bearing', value: 60, label: '方位 060°' },
+      { id: 'B', post: 'B', kind: 'distance', value: 3.5, label: '距离 3.5 km' },
+    ],
+    targetCell: 'G2',
+    redZone: zone('G2', 72, '确认目标'),
+    observerNote: '第三观察哨确认：真实装甲目标在城东。',
+    training: false,
+    coach: [],
+    successLine: '命中，装甲目标被摧毁。',
+    confirmationLine: '命中，装甲目标被摧毁。',
+    wrongLine: '这个格不是确认目标点。重新核对城东交点。',
+    hintLine: '第三观察哨确认城东目标 G2。',
+    firePrompt: '标绘确认目标，输入方格编号，长按发射',
+  },
   hospital: {
     id: 'hospital',
     title: '射击任务 · 前沿目标',
@@ -308,6 +400,10 @@ export const MISSION_LIST = [
   MISSIONS.stAntonFlare,
   MISSIONS.chapter2Ship1,
   MISSIONS.chapter2Ship2,
+  MISSIONS.chapter4Round1,
+  MISSIONS.chapter4West,
+  MISSIONS.chapter4East,
+  MISSIONS.chapter4Confirmed,
 ]
 
 export const OBSERVATION_POSTS = {
