@@ -120,8 +120,9 @@ export function PrologueScene({
   )
 
   useEffect(() => {
-    audio.startAmbience('hum')
+    audio.stopAmbience('hum')
     audio.stopAmbience('wind')
+    audio.playSfx('hum', { duration: 1.6, volume: 0.05 })
   }, [])
 
   useEffect(() => {

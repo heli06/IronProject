@@ -116,7 +116,7 @@ export function NewspaperView({ paper, onClose, closeLabel = '放下报纸' }: N
             <div className="newspaper-meta-row">
               <span>{paper.date}</span>
               <span>{paper.edition}</span>
-              <span>陆军部核准 · 前线单位读物</span>
+              <span>{paper.credit ?? '陆军部核准 · 前线单位读物'}</span>
             </div>
           </header>
           <h1 className="newspaper-headline">{paper.headline}</h1>
@@ -132,7 +132,7 @@ export function NewspaperView({ paper, onClose, closeLabel = '放下报纸' }: N
             ))}
           </div>
           <div className="newspaper-corner">
-            本报前线版由前线印刷所承印。全部消息以陆军部发布为准。
+            {paper.footer ?? '本报前线版由前线印刷所承印。全部消息以陆军部发布为准。'}
           </div>
         </article>
       </div>

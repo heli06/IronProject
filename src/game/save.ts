@@ -27,9 +27,64 @@ export const DEFAULT_FLAGS: StoryFlags = {
   luciaReported: false,
   mariaFate: 'unknown',
   chapter4FiredBoth: false,
+  chapter2ToldTruth: false,
+  chapter3ToldTruth: false,
+  chapter4LeafletHidden: false,
   chapter6Ending: null,
   alvaroFate: 'none',
   fileHintSeen: false,
+}
+
+export type ChapterStart = 'chapter1' | 'chapter2' | 'chapter3' | 'chapter4' | 'chapter5' | 'chapter6'
+
+const CHAPTER_RANK: Record<ChapterStart, number> = {
+  chapter1: 1,
+  chapter2: 2,
+  chapter3: 3,
+  chapter4: 4,
+  chapter5: 5,
+  chapter6: 6,
+}
+
+/**
+ * 固定章节重玩时，只保留进入本章之前的选择。
+ * 当前章节及之后的选择重新来过，避免把未来章节的旗标带进前文。
+ */
+export function flagsForChapterStart(start: ChapterStart, current: StoryFlags): StoryFlags {
+  const rank = CHAPTER_RANK[start]
+  const flags: StoryFlags = {
+    ...DEFAULT_FLAGS,
+    fileHintSeen: current.fileHintSeen === true,
+  }
+
+  if (rank >= 2) {
+    if (current.mariaSaved || current.mariaFate === 'injured') {
+      flags.mariaFate = 'injured'
+      flags.mariaSaved = true
+    } else if (current.mariaFate === 'killed') {
+      flags.mariaFate = 'killed'
+    }
+  }
+  if (rank >= 3) {
+    flags.chapter2ToldTruth = current.chapter2ToldTruth === true
+  }
+  if (rank >= 4) {
+    flags.chapter3ToldTruth = current.chapter3ToldTruth === true
+    flags.hasPistol = current.hasPistol === true
+  }
+  if (rank >= 5) {
+    flags.chapter4LeafletHidden = current.chapter4LeafletHidden === true
+    flags.chapter4FiredBoth = current.chapter4FiredBoth === true
+    flags.luciaReported = current.luciaReported === true
+  }
+
+  flags.goodwill =
+    (flags.mariaSaved ? 1 : 0) +
+    (flags.chapter2ToldTruth ? 1 : 0) +
+    (flags.chapter3ToldTruth ? 1 : 0) +
+    (flags.chapter4LeafletHidden ? 1 : 0)
+
+  return flags
 }
 
 const CHECKPOINTS: Checkpoint[] = [
@@ -192,6 +247,9 @@ function normalizeFlags(input: unknown): StoryFlags {
         ? input.mariaFate
         : 'unknown',
     chapter4FiredBoth: input.chapter4FiredBoth === true,
+    chapter2ToldTruth: input.chapter2ToldTruth === true,
+    chapter3ToldTruth: input.chapter3ToldTruth === true,
+    chapter4LeafletHidden: input.chapter4LeafletHidden === true,
     fileHintSeen: input.fileHintSeen === true,
     chapter6Ending:
       input.chapter6Ending === 'celebrated' ||

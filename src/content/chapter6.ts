@@ -106,7 +106,7 @@ export const CHAPTER6_UPRISING_DEFENSE: Script = {
     line('emilio', '王国军炮兵阵地和步兵单位开始向铁巢开火。'),
     line('lucia', '铁巢装甲厚，短时间内撑得住。但不能一直挨打。'),
     line('emilio', '利伯塔观察哨联络上了。他们锁定了将军的指挥所。'),
-    line('lucia', '三发催泪弹。把指挥所里的人逼出来。利伯塔特种小队会趁乱突入。'),
+    line('lucia', '三发催泪弹。把指挥所里的人逼出来。利伯塔突击小队会趁乱突入。'),
     line('lucia', '快。我们没有多少时间。'),
   ],
 }

@@ -110,7 +110,8 @@ export function Chapter2Scene({
   const script = stage === 'lucia' ? luciaScript : SCRIPTS[stage as keyof typeof SCRIPTS]
 
   useEffect(() => {
-    audio.startAmbience('hum')
+    audio.stopAmbience('hum')
+    audio.playSfx('hum', { duration: 1.6, volume: 0.05 })
     audio.playBgm('depot', { level: 0.44 })
   }, [])
 
@@ -181,6 +182,7 @@ export function Chapter2Scene({
     const nextFlags: StoryFlags = {
       ...flags,
       goodwill: flags.goodwill + (truth ? 1 : 0),
+      chapter2ToldTruth: truth,
     }
     await saveChapter('chapter2_lucia', nextFlags)
     setStage(truth ? 'truth' : 'cover')

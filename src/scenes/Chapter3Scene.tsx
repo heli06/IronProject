@@ -134,6 +134,7 @@ export function Chapter3Scene({
 
   useEffect(() => {
     audio.stopAmbience('hum', 600)
+    audio.playSfx('hum', { duration: 1.6, volume: 0.05 })
     audio.playBgm('sad', { level: 0.3 })
   }, [])
 
@@ -180,6 +181,7 @@ export function Chapter3Scene({
     const nextFlags: StoryFlags = {
       ...flags,
       goodwill: flags.goodwill + (truth ? 1 : 0),
+      chapter3ToldTruth: truth,
     }
     await saveChapter('chapter3_paper', nextFlags)
     setStage(truth ? 'truth' : 'silence')

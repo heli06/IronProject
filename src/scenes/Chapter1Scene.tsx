@@ -77,7 +77,8 @@ export function Chapter1Scene({
   const script = SCRIPTS[stage as keyof typeof SCRIPTS]
 
   useEffect(() => {
-    audio.startAmbience('hum')
+    audio.stopAmbience('hum')
+    audio.playSfx('hum', { duration: 1.6, volume: 0.05 })
     audio.playBgm('depot', { level: 0.44 })
   }, [])
 

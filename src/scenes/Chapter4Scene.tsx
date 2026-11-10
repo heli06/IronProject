@@ -148,7 +148,8 @@ export function Chapter4Scene({ onComplete, onExitToTitle, canSkip = false }: Ch
     : CHAPTER4_CAREFUL_PAPER_ITEM
 
   useEffect(() => {
-    audio.startAmbience('hum')
+    audio.stopAmbience('hum')
+    audio.playSfx('hum', { duration: 1.6, volume: 0.05 })
     audio.playBgm('depot', { level: 0.44 })
   }, [])
 
@@ -223,6 +224,7 @@ export function Chapter4Scene({ onComplete, onExitToTitle, canSkip = false }: Ch
     const nextFlags: StoryFlags = {
       ...flags,
       goodwill: flags.goodwill + (hide ? 1 : 0),
+      chapter4LeafletHidden: hide,
       luciaReported: hide ? flags.luciaReported : true,
     }
     await saveChapter('chapter4_done', nextFlags)

@@ -604,6 +604,7 @@ export function TitleScene({
         </div>
         <p className="modal-copy muted">
           第1章至第6章已开放；主结局可在结局档案中重看。
+          从固定章节重玩时，会保留前面章节的选择，本章及之后重新选择。
         </p>
       </Modal>
 

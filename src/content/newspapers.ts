@@ -22,6 +22,9 @@ export interface NewspaperData {
     | 'chapter4Both'
     | 'chapter4Careful'
     | 'chapter5'
+    | 'endingCelebrated'
+    | 'endingConquered'
+    | 'endingUprising'
   masthead: string
   edition: string
   date: string
@@ -29,6 +32,8 @@ export interface NewspaperData {
   deck: string
   photo?: string
   stamp?: string
+  credit?: string
+  footer?: string
   blocks: PaperBlock[]
 }
 
@@ -338,7 +343,7 @@ export const CHAPTER3_PAPER: NewspaperData = {
       kind: 'brief',
       title: '阵亡通知',
       paragraphs: [
-        '陆军部阵亡通知处提醒：近期部分阵亡通知因地址不详被退回。请各部队核实官兵家属最新住址，以免延误通知送达。',
+        '陆军部人事处提醒：近期部分阵亡通知因地址不详被退回。请各部队核实官兵家属最新住址，以免延误通知送达。',
       ],
     },
   ],

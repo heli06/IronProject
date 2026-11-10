@@ -1,4 +1,7 @@
 import type { EndingId, StoryFlags } from '../game/types'
+import type { NewspaperData } from './newspapers'
+import pressKing from '../../assets/images/press-king.webp'
+import pressIronNest from '../../assets/images/press-iron-nest.webp'
 
 export interface EndingMeta {
   id: EndingId
@@ -38,9 +41,161 @@ export const ENDING_META: Record<EndingId, EndingMeta> = {
 
 export interface EndingData extends EndingMeta {
   paragraphs: string[]
-  newspaperHeadline: string
-  newspaperParagraphs: string[]
+  newspaper: NewspaperData
   fates: string[]
+}
+
+const endingNewspaper = (id: EndingId): NewspaperData => {
+  if (id === 'celebrated') {
+    return {
+      id: 'endingCelebrated',
+      masthead: '阿尔登日报',
+      edition: '战后版 · 第 1 号',
+      date: '王历四十七年 十月 七日',
+      headline: '阿尔塔米拉和平投降，国王陛下重新掌控局势',
+      deck: '王室军事监察处命令中止炮击，铁巢只向指定位置发射一发催泪弹。',
+      photo: pressKing,
+      stamp: '战后版',
+      credit: '王室公报 · 战后版',
+      footer: '本报由阿尔塔米拉临时印刷所承印。停战后的消息以王室公报为准。',
+      blocks: [
+        {
+          kind: 'lead',
+          paragraphs: [
+            '利伯塔首府阿尔塔米拉昨日和平投降。王室军事监察处表示，铁巢炮组拒绝执行最高统帅部的最终炮击命令，避免了城区遭到毁灭性打击。',
+          ],
+        },
+        {
+          kind: 'body',
+          title: '国王重新接管最高统帅部',
+          paragraphs: [
+            '国王陛下已重新接管最高统帅部，并宣布停止一切军事行动。蒙特罗将军的政治前途未卜，最高统帅部多名军官已被要求留在原地接受调查。',
+            '停战协议预计将于近日生效。利伯塔方面表示，将保证城内平民安全，并配合后续安置工作。',
+          ],
+        },
+        {
+          kind: 'body',
+          title: '卡冈帝国暂停西进',
+          paragraphs: [
+            '卡冈帝国昨日暂停向西推进，未就停战协议作出正式回应。军事观察家认为，卡冈正在观望阿尔登国内的政局变化。',
+          ],
+        },
+        {
+          kind: 'brief',
+          title: '阿尔塔米拉小学恢复授课',
+          paragraphs: [
+            '阿尔塔米拉小学老校长在临时校舍恢复授课。校舍屋顶仍有破损，但学生已经回到课堂。',
+          ],
+        },
+        {
+          kind: 'brief',
+          paragraphs: [
+            '圣安东城西的伤亡报告仍未公开发布。军方称相关记录正在整理。',
+          ],
+        },
+      ],
+    }
+  }
+
+  if (id === 'conquered') {
+    return {
+      id: 'endingConquered',
+      masthead: '阿尔登日报',
+      edition: '战后版 · 第 1 号',
+      date: '王历四十七年 十月 七日',
+      headline: '首府被攻占，蒙特罗将军称伤亡“保持在最低限度”',
+      deck: '铁巢炮组对城区建筑群实施破坏射击，主干道被瓦砾封死。',
+      photo: pressIronNest,
+      stamp: '战后版',
+      credit: '最高统帅部核准 · 战后版',
+      footer: '本报由前线印刷所承印。战后统计以军方发布为准。',
+      blocks: [
+        {
+          kind: 'lead',
+          paragraphs: [
+            '我军昨日攻占利伯塔首府阿尔塔米拉。铁巢炮组对城区建筑群实施破坏射击，为地面部队打开进攻通道。',
+          ],
+        },
+        {
+          kind: 'body',
+          title: '总攻持续了整夜',
+          paragraphs: [
+            '总攻从午夜开始，持续了数小时。城区多处建筑倒塌，主干道被瓦砾封死。军方称，地面部队已控制主要路口。',
+            '奥克塔维奥·蒙特罗将军向参战部队发来贺电，称此次行动“以最小代价结束了战争”。军方未公布平民伤亡数字。',
+          ],
+        },
+        {
+          kind: 'body',
+          title: '卡冈与阿尔登就利伯塔地盘开始对峙',
+          paragraphs: [
+            '卡冈帝国军队已进入利伯塔东部，与阿尔登军队在首府外围形成对峙。双方都称自己有权接管利伯塔的行政区域，谈判尚未开始。',
+          ],
+        },
+        {
+          kind: 'brief',
+          title: '阿尔塔米拉小学在炮击中完全损毁',
+          paragraphs: [
+            '阿尔塔米拉小学在炮击中完全损毁。校舍原址只剩下一段矮墙，老校长的生死没有见报。',
+          ],
+        },
+        {
+          kind: 'brief',
+          paragraphs: [
+            '铁巢炮组没有接受采访。军方称该单位将继续执行后续任务。',
+          ],
+        },
+      ],
+    }
+  }
+
+  return {
+    id: 'endingUprising',
+    masthead: '阿尔登日报',
+    edition: '战后版 · 第 1 号',
+    date: '王历四十七年 十月 七日',
+    headline: '蒙特罗将军被俘，国王陛下宣布停战',
+    deck: '利伯塔突击小队突入指挥所，铁巢炮组拒绝执行最终命令。',
+    photo: pressKing,
+    stamp: '战后版',
+    credit: '王室公报 · 战后版',
+    footer: '本报由阿尔塔米拉临时印刷所承印。停战后的消息以王室公报为准。',
+    blocks: [
+      {
+        kind: 'lead',
+        paragraphs: [
+          '奥克塔维奥·蒙特罗将军昨日在首府外围指挥所遭炮击后被利伯塔方面俘获。国王陛下随后发布诏令，宣布停止一切军事行动，大军撤回北陆。',
+        ],
+      },
+      {
+        kind: 'body',
+        title: '国王重新接管最高统帅部',
+        paragraphs: [
+          '诏令称，将军“未经王室授权擅自扩大战事”，其行为“违背了国王陛下的意愿”。国王陛下已重新接管最高统帅部。停战协议预计将于近日生效。',
+          '利伯塔方面表示，将按国际惯例对待被俘人员。',
+        ],
+      },
+      {
+        kind: 'body',
+        title: '铁巢炮组去向不明',
+        paragraphs: [
+          '军方称铁巢炮组在首府外围战斗中“失联”，未透露更多细节。有消息称，该单位已被利伯塔方面编入炮兵训练单位。',
+        ],
+      },
+      {
+        kind: 'brief',
+        title: '阿尔塔米拉小学恢复授课',
+        paragraphs: [
+          '阿尔塔米拉小学老校长在临时校舍恢复授课。校舍屋顶仍有破损，但学生已经回到课堂。',
+        ],
+      },
+      {
+        kind: 'brief',
+        paragraphs: [
+          '卡冈帝国没有立即撤军，但停止了进攻，等待停战协议的具体条款。',
+        ],
+      },
+    ],
+  }
 }
 
 const mariaFate = (flags: StoryFlags): string => {
@@ -55,12 +210,12 @@ const mariaFate = (flags: StoryFlags): string => {
 
 const luciaFate = (flags: StoryFlags, uprising: boolean): string => {
   if (flags.luciaReported) {
-    return '露西亚被调离铁巢，战后在后方军需处工作。'
+    return '露西亚被调离铁巢，战后在陆军部军需处工作。'
   }
   if (uprising) {
     return '露西亚留在铁巢，战后成为利伯塔炮兵训练单位的联络员。'
   }
-  return '露西亚在战后离开了军需处，没有人知道她去了哪里。'
+  return '露西亚在战后离开了陆军部军需处，没有人知道她去了哪里。'
 }
 
 const alvaroFate = (flags: StoryFlags, id: EndingId): string => {
@@ -124,12 +279,7 @@ export function buildEnding(id: EndingId, flags: StoryFlags): EndingData {
         '城市和平投降。国王重新掌控最高统帅部，蒙特罗将军失势。战争在最后一刻停住了，但没有变成一场干净的胜利。',
         '阿德里安没有再回北陆。他在阿尔塔米拉城外停留了很久，直到那座城市重新有了炊烟。',
       ],
-      newspaperHeadline: '阿尔塔米拉和平投降，国王陛下重新掌控局势',
-      newspaperParagraphs: [
-        '利伯塔首府阿尔塔米拉昨日和平投降。王室军事监察处表示，铁巢炮组拒绝执行最高统帅部的最终炮击命令，避免了城区遭到毁灭性打击。',
-        '国王陛下已重新接管最高统帅部。蒙特罗将军的政治前途未卜。停战协议预计将于近日生效。',
-        '角落简讯：阿尔塔米拉小学老校长在临时校舍恢复授课。',
-      ],
+      newspaper: endingNewspaper(id),
       fates: [
         alvaroFate(flags, id),
         mariaFate(flags),
@@ -150,12 +300,7 @@ export function buildEnding(id: EndingId, flags: StoryFlags): EndingData {
         '阿尔塔米拉几乎被抹平。将军发来贺电，称“平民伤亡保持在最低限度”。没有人知道这个数字是怎么算出来的。',
         '阿德里安活了下来。他仍然在铁巢上，仍然负责标绘，仍然在每天早晨听见炮管冷却的声音。',
       ],
-      newspaperHeadline: '首府被攻占，蒙特罗将军称伤亡“保持在最低限度”',
-      newspaperParagraphs: [
-        '我军昨日攻占利伯塔首府阿尔塔米拉。铁巢炮组对城区建筑群实施破坏射击，为地面部队打开进攻通道。',
-        '奥克塔维奥·蒙特罗将军向参战部队发来贺电，称此次行动“以最小代价结束了战争”。军方未公布平民伤亡数字。',
-        '角落简讯：阿尔塔米拉小学在炮击中完全损毁。',
-      ],
+      newspaper: endingNewspaper(id),
       fates: [
         alvaroFate(flags, id),
         mariaFate(flags),
@@ -171,18 +316,12 @@ export function buildEnding(id: EndingId, flags: StoryFlags): EndingData {
   return {
     ...meta,
     paragraphs: [
-      '三发催泪弹落进将军指挥所。利伯塔特种小队趁乱突入，将蒙特罗将军从指挥所里拖了出来。',
+      '三发催泪弹落进将军指挥所。利伯塔突击小队趁乱突入，将蒙特罗将军从指挥所里拖了出来。',
       '王国军炮兵阵地停止开火。步兵单位开始后撤。国王陛下随后发布诏令，宣布停止一切军事行动，大军撤回北陆。',
       '铁巢没有回北陆。它被编入利伯塔的炮兵训练单位，停在首府外围的一片空地上。炮管朝北，不再朝南。',
       '你成为铁巢的炮长。将军被关在利伯塔的战俘营里，据看守说，他每天都在写回忆录，标题是《我的统一战争》。没有人看。',
     ],
-    newspaperHeadline: '蒙特罗将军被俘，国王陛下宣布停战',
-    newspaperParagraphs: [
-      '奥克塔维奥·蒙特罗将军昨日在首府外围指挥所遭炮击后被利伯塔方面俘获。国王陛下随后发布诏令，宣布停止一切军事行动，大军撤回北陆。',
-      '诏令称，将军“未经王室授权擅自扩大战事”，其行为“违背了国王陛下的意愿”。国王陛下已重新接管最高统帅部。停战协议预计将于近日生效。',
-      '角落简讯：铁巢炮组去向不明。军方称该单位在首府外围战斗中“失联”，未透露更多细节。',
-      '角落简讯：阿尔塔米拉小学老校长在临时校舍恢复授课。',
-    ],
+    newspaper: endingNewspaper(id),
     fates: [
       alvaroFate(flags, id),
       mariaFate(flags),

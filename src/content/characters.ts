@@ -57,7 +57,7 @@ export const CHARACTERS: Record<SpeakerId, Character> = {
     id: 'lucia',
     name: '露西亚·费尔南德斯',
     shortName: '露西亚',
-    role: '军需处',
+    role: '陆军部军需处',
     color: '#7f9b8a',
     portrait: luciaPortrait,
   },

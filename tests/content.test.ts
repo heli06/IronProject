@@ -107,6 +107,7 @@ import {
 } from '../src/game/plotting'
 import {
   DEFAULT_FLAGS,
+  flagsForChapterStart,
   createSaveWithProgress,
   decodeSaveCode,
   encodeSaveCode,
@@ -462,12 +463,59 @@ describe('newspapers and files', () => {
     for (const id of ['celebrated', 'conquered', 'uprising'] as const) {
       const ending = buildEnding(id, flags)
       expect(ending.title).toBe(ENDING_META[id].title)
+      expect(ending.newspaper.headline.length).toBeGreaterThan(0)
+      expect(ending.newspaper.blocks.length).toBeGreaterThan(1)
       expect(ending.fates.some((fate) => fate.includes('玛丽亚'))).toBe(true)
       expect(ending.fates.some((fate) => fate.includes('托马斯父亲') || fate.includes('老校长'))).toBe(true)
       expect(ending.fates.some((fate) => fate.includes('卡冈'))).toBe(true)
     }
     expect(buildEnding('conquered', flags).fates.some((fate) => fate.includes('升官'))).toBe(true)
     expect(buildEnding('uprising', flags).fates.some((fate) => fate.includes('证人'))).toBe(true)
+  })
+
+  it('固定章节重玩只保留进入本章之前的选择', () => {
+    const full = {
+      ...DEFAULT_FLAGS,
+      goodwill: 4,
+      mariaSaved: true,
+      mariaFate: 'injured' as const,
+      chapter2ToldTruth: true,
+      chapter3ToldTruth: true,
+      hasPistol: true,
+      chapter4LeafletHidden: true,
+      chapter4FiredBoth: true,
+      luciaReported: false,
+      chapter6Ending: 'uprising' as const,
+      alvaroFate: 'witness' as const,
+      fileHintSeen: true,
+    }
+
+    const chapter1 = flagsForChapterStart('chapter1', full)
+    expect(chapter1.goodwill).toBe(0)
+    expect(chapter1.mariaSaved).toBe(false)
+    expect(chapter1.hasPistol).toBe(false)
+    expect(chapter1.chapter4LeafletHidden).toBe(false)
+    expect(chapter1.chapter6Ending).toBeNull()
+    expect(chapter1.fileHintSeen).toBe(true)
+
+    const chapter4 = flagsForChapterStart('chapter4', full)
+    expect(chapter4.goodwill).toBe(3)
+    expect(chapter4.mariaSaved).toBe(true)
+    expect(chapter4.chapter2ToldTruth).toBe(true)
+    expect(chapter4.chapter3ToldTruth).toBe(true)
+    expect(chapter4.hasPistol).toBe(true)
+    expect(chapter4.chapter4LeafletHidden).toBe(false)
+    expect(chapter4.chapter4FiredBoth).toBe(false)
+
+    const chapter5 = flagsForChapterStart('chapter5', full)
+    expect(chapter5.goodwill).toBe(4)
+    expect(chapter5.chapter4LeafletHidden).toBe(true)
+    expect(chapter5.chapter4FiredBoth).toBe(true)
+
+    const chapter6 = flagsForChapterStart('chapter6', full)
+    expect(chapter6.goodwill).toBe(4)
+    expect(chapter6.chapter6Ending).toBeNull()
+    expect(chapter6.alvaroFate).toBe('none')
   })
 
   it('第三观察哨只发一个距离，并让玩家排除候选点', () => {

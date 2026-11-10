@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState, type MouseEvent } from 'react'
 import { useGameSave } from './game/SaveContext'
 import { audio } from './game/audio'
-import { DEFAULT_FLAGS } from './game/save'
+import { DEFAULT_FLAGS, flagsForChapterStart } from './game/save'
 import type { EndingId, SceneId } from './game/types'
 import { BootScreen } from './components/BootScreen'
 import { TitleScene } from './scenes/TitleScene'
@@ -71,20 +71,20 @@ export function App() {
 
   useEffect(() => {
     if (scene === 'title') {
-      audio.startAmbience('hum')
+      audio.stopAmbience('hum')
       audio.stopAmbience('wind')
       audio.playBgm('city', { level: 0.74 })
     } else if (scene === 'letter') {
       audio.stopAmbience('wind')
-      audio.startAmbience('hum')
+      audio.stopAmbience('hum')
       audio.stopBgm(900)
     } else if (scene === 'cinematic') {
       audio.stopBgm(650)
       audio.startAmbience('wind')
-      audio.startAmbience('hum')
+      audio.stopAmbience('hum')
     } else if (scene === 'prologue') {
       audio.stopAmbience('wind')
-      audio.startAmbience('hum')
+      audio.stopAmbience('hum')
     }
   }, [scene])
 
@@ -216,11 +216,12 @@ export function App() {
       Boolean(checkpoint?.startsWith('chapter2')) ||
       Boolean(checkpoint?.startsWith('chapter3')) ||
       Boolean(checkpoint?.startsWith('chapter4')) ||
-      Boolean(checkpoint?.startsWith('chapter5'))
+      Boolean(checkpoint?.startsWith('chapter5')) ||
+      Boolean(checkpoint?.startsWith('chapter6'))
     setChapterReplay(replay)
     rememberReplay(replay)
-    const flags = save.progress?.flags ?? DEFAULT_FLAGS
-    await setProgress({ checkpoint: 'chapter1', flags: { ...flags }, completed: false })
+    const flags = flagsForChapterStart('chapter1', save.progress?.flags ?? DEFAULT_FLAGS)
+    await setProgress({ checkpoint: 'chapter1', flags, completed: false })
     setScene('chapter1')
   }, [save.progress?.flags, save.progress?.checkpoint, setProgress])
 
@@ -230,11 +231,12 @@ export function App() {
       checkpoint === 'chapter2_done' ||
       Boolean(checkpoint?.startsWith('chapter3')) ||
       Boolean(checkpoint?.startsWith('chapter4')) ||
-      Boolean(checkpoint?.startsWith('chapter5'))
+      Boolean(checkpoint?.startsWith('chapter5')) ||
+      Boolean(checkpoint?.startsWith('chapter6'))
     setChapterReplay(replay)
     rememberReplay(replay)
-    const flags = save.progress?.flags ?? DEFAULT_FLAGS
-    await setProgress({ checkpoint: 'chapter2', flags: { ...flags }, completed: false })
+    const flags = flagsForChapterStart('chapter2', save.progress?.flags ?? DEFAULT_FLAGS)
+    await setProgress({ checkpoint: 'chapter2', flags, completed: false })
     setScene('chapter2')
   }, [save.progress?.flags, save.progress?.checkpoint, setProgress])
 
@@ -243,22 +245,25 @@ export function App() {
     const replay =
       checkpoint === 'chapter3_done' ||
       Boolean(checkpoint?.startsWith('chapter4')) ||
-      Boolean(checkpoint?.startsWith('chapter5'))
+      Boolean(checkpoint?.startsWith('chapter5')) ||
+      Boolean(checkpoint?.startsWith('chapter6'))
     setChapterReplay(replay)
     rememberReplay(replay)
-    const flags = save.progress?.flags ?? DEFAULT_FLAGS
-    await setProgress({ checkpoint: 'chapter3', flags: { ...flags }, completed: false })
+    const flags = flagsForChapterStart('chapter3', save.progress?.flags ?? DEFAULT_FLAGS)
+    await setProgress({ checkpoint: 'chapter3', flags, completed: false })
     setScene('chapter3')
   }, [save.progress?.flags, save.progress?.checkpoint, setProgress])
 
   const handleStartChapter4 = useCallback(async () => {
     const checkpoint = save.progress?.checkpoint
     const replay =
-      checkpoint === 'chapter4_done' || Boolean(checkpoint?.startsWith('chapter5'))
+      checkpoint === 'chapter4_done' ||
+      Boolean(checkpoint?.startsWith('chapter5')) ||
+      Boolean(checkpoint?.startsWith('chapter6'))
     setChapterReplay(replay)
     rememberReplay(replay)
-    const flags = save.progress?.flags ?? DEFAULT_FLAGS
-    await setProgress({ checkpoint: 'chapter4', flags: { ...flags }, completed: false })
+    const flags = flagsForChapterStart('chapter4', save.progress?.flags ?? DEFAULT_FLAGS)
+    await setProgress({ checkpoint: 'chapter4', flags, completed: false })
     setScene('chapter4')
   }, [save.progress?.flags, save.progress?.checkpoint, setProgress])
 
@@ -267,16 +272,16 @@ export function App() {
     const replay = checkpoint === 'chapter5_done' || Boolean(checkpoint?.startsWith('chapter6'))
     setChapterReplay(replay)
     rememberReplay(replay)
-    const flags = save.progress?.flags ?? DEFAULT_FLAGS
-    await setProgress({ checkpoint: 'chapter5', flags: { ...flags }, completed: false })
+    const flags = flagsForChapterStart('chapter5', save.progress?.flags ?? DEFAULT_FLAGS)
+    await setProgress({ checkpoint: 'chapter5', flags, completed: false })
     setScene('chapter5')
   }, [save.progress?.flags, save.progress?.checkpoint, setProgress])
 
   const handleStartChapter6 = useCallback(async () => {
     setChapterReplay(false)
     rememberReplay(false)
-    const flags = save.progress?.flags ?? DEFAULT_FLAGS
-    await setProgress({ checkpoint: 'chapter6', flags: { ...flags }, completed: false })
+    const flags = flagsForChapterStart('chapter6', save.progress?.flags ?? DEFAULT_FLAGS)
+    await setProgress({ checkpoint: 'chapter6', flags, completed: false })
     setScene('chapter6')
   }, [save.progress?.flags, setProgress])
 

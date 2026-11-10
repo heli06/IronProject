@@ -89,6 +89,9 @@ export interface StoryFlags {
   luciaReported: boolean
   mariaFate: 'unknown' | 'injured' | 'killed'
   chapter4FiredBoth: boolean
+  chapter2ToldTruth?: boolean
+  chapter3ToldTruth?: boolean
+  chapter4LeafletHidden?: boolean
   chapter6Ending?: EndingId | null
   alvaroFate?: AlvaroFate
   fileHintSeen?: boolean

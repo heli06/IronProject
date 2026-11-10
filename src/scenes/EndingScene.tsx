@@ -1,7 +1,8 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { audio } from '../game/audio'
 import { useGameSave } from '../game/SaveContext'
 import { buildEnding } from '../content/endings'
+import { NewspaperView } from '../components/PaperView'
 import type { EndingId } from '../game/types'
 
 interface EndingSceneProps {
@@ -20,15 +21,16 @@ export function EndingScene({ endingId, onReturn }: EndingSceneProps) {
     chapter4FiredBoth: false,
   }
   const ending = buildEnding(endingId, flags)
+  const [paperOpen, setPaperOpen] = useState(false)
 
   useEffect(() => {
     audio.stopAmbience('wind')
-    audio.startAmbience('hum')
+    audio.stopAmbience('hum')
     audio.playBgm('sad', { level: 0.58 })
   }, [])
 
   return (
-    <section className="ending-page scene-root">
+    <section className="ending-page">
       <div className="ending-page-head">
         <div className="ending-kicker">{ending.kicker}</div>
         <h1 className="ending-page-title">{ending.title}</h1>
@@ -45,11 +47,16 @@ export function EndingScene({ endingId, onReturn }: EndingSceneProps) {
         </div>
 
         <aside className="ending-news">
-          <div className="ending-news-kicker">阿尔登日报 · 战后版</div>
-          <h2>{ending.newspaperHeadline}</h2>
-          {ending.newspaperParagraphs.map((paragraph) => (
-            <p key={paragraph}>{paragraph}</p>
-          ))}
+          <div className="ending-news-kicker">{ending.newspaper.masthead} · 战后版</div>
+          <h2>{ending.newspaper.headline}</h2>
+          <p>{ending.newspaper.deck}</p>
+          <button
+            type="button"
+            className="btn btn-small ending-news-button"
+            onClick={() => setPaperOpen(true)}
+          >
+            查看整版报纸
+          </button>
         </aside>
 
         <aside className="ending-fates">
@@ -67,6 +74,14 @@ export function EndingScene({ endingId, onReturn }: EndingSceneProps) {
           返回标题
         </button>
       </div>
+
+      {paperOpen ? (
+        <NewspaperView
+          paper={ending.newspaper}
+          onClose={() => setPaperOpen(false)}
+          closeLabel="放下报纸"
+        />
+      ) : null}
     </section>
   )
 }

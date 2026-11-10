@@ -27,7 +27,7 @@ export interface PaperDoc {
 export const ASSIGNMENT_LETTER: PaperDoc = {
   id: 'assignment',
   kind: 'note',
-  header: '阿尔登王国陆军部 · 征召处',
+  header: '阿尔登王国陆军部 · 人事处',
   title: '阿尔登王国陆军军官学校\n分配通知',
   meta: '编号：A-7 / 第 114 号',
   body: [
@@ -107,7 +107,7 @@ export const TRAINING_ORDER: PaperDoc = {
     '演习结束后报告弹药消耗与火炮状态。',
     '以上。',
   ],
-  signature: '陆军部训练处',
+  signature: '最高统帅部 · 作训处',
   footer: '王历 四十七年 九月 十二日 09:40',
 }
 
@@ -124,7 +124,7 @@ export const HOSPITAL_ORDER: PaperDoc = {
     '立即执行。',
     '以上。',
   ],
-  signature: '陆军部作战处',
+  signature: '最高统帅部 · 作战处',
   footer: '王历 四十七年 九月 十二日 14:10',
 }
 
@@ -135,7 +135,7 @@ export const COORDINATE_REPLY: PaperDoc = {
   title: '坐标复核',
   meta: '编号：A-7 / 114',
   body: ['坐标无误。', '执行。'],
-  signature: '指挥部',
+  signature: '前线指挥部',
   footer: '王历 四十七年 九月 十二日 14:18',
 }
 
