@@ -51,6 +51,8 @@ import {
   CHAPTER4_LUCIA_CHAT,
   CHAPTER4_PROTEST,
   CHAPTER4_ROUND2_REPORT,
+  CHAPTER4_AFTER_TEAR,
+  CHAPTER4_TEAR_REQUEST,
 } from '../src/content/chapter4'
 import {
   CHAPTER3_PAPER,
@@ -117,6 +119,8 @@ const SCRIPTS = [
   CHAPTER4_AFTER_ROUND1,
   CHAPTER4_ROUND2_REPORT,
   CHAPTER4_PROTEST,
+  CHAPTER4_TEAR_REQUEST,
+  CHAPTER4_AFTER_TEAR,
   CHAPTER4_AFTER_BATTLE,
   CHAPTER4_ALVARO_CHAT,
   CHAPTER4_EMILIO_CHAT,
@@ -326,6 +330,18 @@ describe('newspapers and files', () => {
     expect(CHAPTER4_CAREFUL_PAPER.deck).toContain('专业与克制')
     expect(LEAFLET_DOC.title).toBe('他们还要骗你多久？')
     expect(LEAFLET_DOC.body.join('\n')).toContain('卡冈帝国就在东边看着')
+  })
+
+  it('第4章第二发为催泪弹，命中后步兵投降；报纸加入俘虏与卡冈宣战', () => {
+    expect(MISSIONS.chapter4West.ammo).toBe('AP')
+    expect(MISSIONS.chapter4East.ammo).toBe('TEAR')
+    expect(MISSIONS.chapter4East.targetCell).toBe('G2')
+    expect(CHAPTER4_TEAR_REQUEST.lines.some((item) => item.text.includes('催泪弹'))).toBe(true)
+    expect(CHAPTER4_AFTER_TEAR.lines.some((item) => item.text.includes('向我方投降'))).toBe(true)
+    for (const paper of [CHAPTER4_BOTH_PAPER, CHAPTER4_CAREFUL_PAPER]) {
+      expect(paper.blocks.some((block) => block.title === '圣安东战斗后俘获利伯塔步兵')).toBe(true)
+      expect(paper.blocks.some((block) => block.title === '卡冈帝国向利伯塔宣战')).toBe(true)
+    }
   })
 
   it('归档文件都有抬头与正文', () => {

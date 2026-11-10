@@ -61,6 +61,24 @@ export const CHAPTER4_PROTEST: Script = {
   ],
 }
 
+export const CHAPTER4_TEAR_REQUEST: Script = {
+  id: 'chapter4-tear-request',
+  lines: [
+    line('emilio', '敌人装甲部队已经摧毁。'),
+    line('emilio', '但伴随步兵躲进了街边建筑里，友军被压制住了。'),
+    line('emilio', '友军请求发射催泪弹，把步兵从建筑里熏出来。'),
+    line('alvaro', '换催泪弹。第二发，打建筑。'),
+  ],
+}
+
+export const CHAPTER4_AFTER_TEAR: Script = {
+  id: 'chapter4-after-tear',
+  lines: [
+    line('emilio', '友军电报。敌军步兵已撤出建筑，向我方投降。'),
+    line('alvaro', '停止射击。'),
+  ],
+}
+
 export const CHAPTER4_AFTER_BATTLE: Script = {
   id: 'chapter4-after-battle',
   lines: [

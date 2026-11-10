@@ -15,6 +15,8 @@ import {
   CHAPTER4_LUCIA_CHAT,
   CHAPTER4_PROTEST,
   CHAPTER4_ROUND2_REPORT,
+  CHAPTER4_AFTER_TEAR,
+  CHAPTER4_TEAR_REQUEST,
 } from '../content/chapter4'
 import {
   CHAPTER4_BOTH_PAPER_ITEM,
@@ -50,6 +52,8 @@ type Stage =
   | 'west'
   | 'east'
   | 'confirmed'
+  | 'tearRequest'
+  | 'tearReport'
   | 'afterBattle'
   | 'freeRoam'
   | 'leafletIntro'
@@ -74,6 +78,8 @@ const SCRIPTS = {
   after1: CHAPTER4_AFTER_ROUND1,
   round2Report: CHAPTER4_ROUND2_REPORT,
   protest: CHAPTER4_PROTEST,
+  tearRequest: CHAPTER4_TEAR_REQUEST,
+  tearReport: CHAPTER4_AFTER_TEAR,
   afterBattle: CHAPTER4_AFTER_BATTLE,
   leafletIntro: CHAPTER4_LEAFLET_INTRO,
   leafletHidden: CHAPTER4_LEAFLET_HIDDEN,
@@ -106,6 +112,12 @@ export function Chapter4Scene({ onComplete, onExitToTitle, canSkip = false }: Ch
         return 'east'
       case 'chapter4_confirmed':
         return 'confirmed'
+      case 'chapter4_tear_request':
+        return 'tearRequest'
+      case 'chapter4_tear':
+        return 'east'
+      case 'chapter4_tear_report':
+        return 'tearReport'
       case 'chapter4_after':
         return 'afterBattle'
       case 'chapter4_free':
@@ -162,6 +174,14 @@ export function Chapter4Scene({ onComplete, onExitToTitle, canSkip = false }: Ch
       case 'protest':
         void saveChapter('chapter4_confirmed')
         setStage('confirmed')
+        break
+      case 'tearRequest':
+        void saveChapter('chapter4_tear')
+        setStage('east')
+        break
+      case 'tearReport':
+        void saveChapter('chapter4_after')
+        setStage('afterBattle')
         break
       case 'afterBattle':
         void saveChapter('chapter4_free')
@@ -253,6 +273,16 @@ export function Chapter4Scene({ onComplete, onExitToTitle, canSkip = false }: Ch
       setStage('confirmed')
       return
     }
+    if (stage === 'tearRequest') {
+      void saveChapter('chapter4_tear')
+      setStage('east')
+      return
+    }
+    if (stage === 'tearReport') {
+      void saveChapter('chapter4_after')
+      setStage('afterBattle')
+      return
+    }
     if (stage === 'afterBattle') {
       void saveChapter('chapter4_free')
       setStage('freeRoam')
@@ -337,8 +367,8 @@ export function Chapter4Scene({ onComplete, onExitToTitle, canSkip = false }: Ch
         reusePlots
         onExitToTitle={onExitToTitle}
         onFire={async () => {
-          await saveChapter('chapter4_east')
-          setStage('east')
+          await saveChapter('chapter4_tear_request')
+          setStage('tearRequest')
         }}
       />
     )
@@ -355,8 +385,8 @@ export function Chapter4Scene({ onComplete, onExitToTitle, canSkip = false }: Ch
         reusePlots
         onExitToTitle={onExitToTitle}
         onFire={async () => {
-          await saveChapter('chapter4_after')
-          setStage('afterBattle')
+          await saveChapter('chapter4_tear_report')
+          setStage('tearReport')
         }}
       />
     )
@@ -373,8 +403,8 @@ export function Chapter4Scene({ onComplete, onExitToTitle, canSkip = false }: Ch
         reusePlots
         onExitToTitle={onExitToTitle}
         onFire={async () => {
-          await saveChapter('chapter4_after')
-          setStage('afterBattle')
+          await saveChapter('chapter4_tear_request')
+          setStage('tearRequest')
         }}
       />
     )
