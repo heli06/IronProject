@@ -28,6 +28,10 @@
   --shadow-deep: 0 24px 70px rgba(0, 0, 0, 0.65);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --safe-top: env(safe-area-inset-top, 0px);
+  --platform-badge-safe: 0px;
+}
+
+html.is-netlify {
   --platform-badge-safe: 64px;
 }
 

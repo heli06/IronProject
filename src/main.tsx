@@ -2,6 +2,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { App } from './App'
 import { SaveProvider } from './game/SaveContext'
+import { markNetlifyHost } from './game/netlify'
 import './styles/global.css'
 import './styles/paper.css'
 import './styles/title.css'
@@ -14,6 +15,8 @@ import './styles/debug.css'
 import './styles/chapter2.css'
 import './styles/chapter3.css'
 import './styles/chapter4.css'
+
+markNetlifyHost()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
