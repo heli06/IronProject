@@ -19,7 +19,7 @@ const FLAG_LABELS: { key: keyof StoryFlags; label: string }[] = [
 
 const ENDING_OPTIONS: { value: EndingId | null; label: string }[] = [
   { value: null, label: '无' },
-  { value: 'celebrated', label: '欢庆之城' },
+  { value: 'celebrated', label: '归顺之城' },
   { value: 'conquered', label: '被征服之城' },
   { value: 'uprising', label: '起义' },
 ]

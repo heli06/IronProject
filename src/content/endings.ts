@@ -15,11 +15,11 @@ export interface EndingMeta {
 export const ENDING_META: Record<EndingId, EndingMeta> = {
   celebrated: {
     id: 'celebrated',
-    kicker: 'ENDING 01 / CELEBRATED CITY',
-    title: '欢庆之城',
-    subtitle: '阿尔塔米拉和平投降',
+    kicker: 'ENDING 01 / SUBMITTED CITY',
+    title: '归顺之城',
+    subtitle: '首府归顺王室，蒙特罗将军被解职',
     date: '王历四十七年 · 十月七日',
-    summary: '城市保住了，但战争留下的伤痕不会因此消失。',
+    summary: '城市未受重大破坏，国王重新掌控最高统帅部，但战争留下的账还没有算清。',
   },
   conquered: {
     id: 'conquered',
@@ -52,8 +52,8 @@ const endingNewspaper = (id: EndingId): NewspaperData => {
       masthead: '阿尔登日报',
       edition: '战后版 · 第 1 号',
       date: '王历四十七年 十月 七日',
-      headline: '阿尔塔米拉和平投降，国王陛下重新掌控局势',
-      deck: '王室军事监察处命令中止炮击，铁巢只向指定位置发射一发催泪弹。',
+      headline: '首府归顺王室，蒙特罗将军被解职',
+      deck: '守军在王室军事监察处协调下开城，铁巢只向守军指挥所发射了一发催泪弹。',
       photo: pressKing,
       stamp: '战后版',
       credit: '王室公报 · 战后版',
@@ -62,15 +62,15 @@ const endingNewspaper = (id: EndingId): NewspaperData => {
         {
           kind: 'lead',
           paragraphs: [
-            '利伯塔首府阿尔塔米拉昨日和平投降。王室军事监察处表示，铁巢炮组拒绝执行最高统帅部的最终炮击命令，避免了城区遭到毁灭性打击。',
+            '昨日，首府守军在王室军事监察处的协调下打开城门，向国王陛下任命的代表投降。此前，铁巢炮组向利伯塔守军指挥所发射催泪弹。守军受到震动后最终选择投降。国王陛下随后发布诏令，召蒙特罗将军回国述职；数周后，他被解除前线指挥权。首府城区未受重大破坏。国王陛下已返回首都，亲自主持最高统帅部事务。',
           ],
         },
         {
           kind: 'body',
-          title: '国王重新接管最高统帅部',
+          title: '国王返回首都',
           paragraphs: [
-            '国王陛下已重新接管最高统帅部，并宣布停止一切军事行动。蒙特罗将军的政治前途未卜，最高统帅部多名军官已被要求留在原地接受调查。',
-            '停战协议预计将于近日生效。利伯塔方面表示，将保证城内平民安全，并配合后续安置工作。',
+            '国王陛下已返回首都，并亲自主持最高统帅部事务。蒙特罗将军被召回国述职，随后被解除前线指挥权。军方没有说明具体原因。',
+            '首府城区的战斗已经停止。王室军事监察处表示，守军放下武器后，城内平民和投降人员都得到了安置。',
           ],
         },
         {
@@ -85,6 +85,13 @@ const endingNewspaper = (id: EndingId): NewspaperData => {
           title: '阿尔塔米拉小学恢复授课',
           paragraphs: [
             '阿尔塔米拉小学老校长在临时校舍恢复授课。校舍屋顶仍有破损，但学生已经回到课堂。',
+          ],
+        },
+        {
+          kind: 'brief',
+          title: '铁巢炮组炮长被强制退役',
+          paragraphs: [
+            '铁巢炮组炮长阿尔瓦罗·德·拉·塞尔纳因不服从蒙特罗将军的最终命令，被强制退役。军方未作说明。',
           ],
         },
         {
@@ -220,7 +227,7 @@ const luciaFate = (flags: StoryFlags, uprising: boolean): string => {
 
 const alvaroFate = (flags: StoryFlags, id: EndingId): string => {
   if (id === 'celebrated') {
-    return '阿尔瓦罗因不服从将军的最终命令，被强制退役。'
+    return '阿尔瓦罗因不服从蒙特罗的最终命令，在将军被召回国后的短暂空档里被强制退役。国王后来没有再想起这件事。'
   }
   if (id === 'conquered') {
     return '阿尔瓦罗继续在军中服役，并因执行总攻命令升官。他仍然喝咖啡，只是不再提起卡洛斯。'
@@ -275,8 +282,9 @@ export function buildEnding(id: EndingId, flags: StoryFlags): EndingData {
     return {
       ...meta,
       paragraphs: [
-        '阿尔塔米拉没有在总攻中被摧毁。王室军事监察处的命令赶在十二点前生效，铁巢只向指定位置发射了一发催泪弹。',
-        '城市和平投降。国王重新掌控最高统帅部，蒙特罗将军失势。战争在最后一刻停住了，但没有变成一场干净的胜利。',
+        '首府守军在王室军事监察处的协调下打开城门，向国王任命的代表投降。铁巢只向守军指挥所发射了一发催泪弹。',
+        '国王随后召蒙特罗将军回国述职；数周后，他被解除前线指挥权。国王返回首都，亲自主持最高统帅部事务。',
+        '在蒙特罗被解除职务前的短暂空档里，他签署了铁巢炮组的人事令：阿尔瓦罗因不服从最终命令被强制退役。国王后来没有再想起这件事。',
         '阿德里安没有再回北陆。他在阿尔塔米拉城外停留了很久，直到那座城市重新有了炊烟。',
       ],
       newspaper: endingNewspaper(id),

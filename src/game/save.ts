@@ -155,6 +155,7 @@ const CHECKPOINTS: Checkpoint[] = [
   'chapter6_conflict',
   'chapter6_general',
   'chapter6_royal',
+  'chapter6_royal_aftermath',
   'chapter6_done',
 ]
 
@@ -393,6 +394,7 @@ export const checkpointLabels: Record<Checkpoint, string> = {
   chapter6_conflict: '第6章 · 命令冲突',
   chapter6_general: '第6章 · 最后炮击',
   chapter6_royal: '第6章 · 白色炮弹',
+  chapter6_royal_aftermath: '第6章 · 归顺前夜',
   chapter6_done: '第6章完成',
 }
 

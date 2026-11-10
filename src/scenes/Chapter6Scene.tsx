@@ -11,6 +11,7 @@ import {
   CHAPTER6_CONFLICT,
   CHAPTER6_NO_LUCIA_COMMAND,
   CHAPTER6_NO_PISTOL,
+  CHAPTER6_ROYAL_AFTERMATH,
   CHAPTER6_SOLO_CONTACT,
   CHAPTER6_SOLO_CONTACT_NO_LUCIA,
   CHAPTER6_SOLO_ORDER,
@@ -47,6 +48,7 @@ type Stage =
   | 'conflictChoice'
   | 'generalBarrage'
   | 'royalStrike'
+  | 'royalAftermath'
   | 'bad'
   | 'ending'
 
@@ -95,6 +97,8 @@ export function Chapter6Scene({
         return 'generalBarrage'
       case 'chapter6_royal':
         return 'royalStrike'
+      case 'chapter6_royal_aftermath':
+        return 'royalAftermath'
       case 'chapter6_done':
         return 'ending'
       default:
@@ -161,9 +165,11 @@ export function Chapter6Scene({
                       : CHAPTER6_SOLO_CONTACT
                     : stage === 'conflict'
                       ? CHAPTER6_CONFLICT
-                      : stage === 'noPistol'
-                        ? CHAPTER6_NO_PISTOL
-                        : null
+                      : stage === 'royalAftermath'
+                        ? CHAPTER6_ROYAL_AFTERMATH
+                        : stage === 'noPistol'
+                          ? CHAPTER6_NO_PISTOL
+                          : null
 
   const handleDialogueComplete = () => {
     switch (stage) {
@@ -206,6 +212,9 @@ export function Chapter6Scene({
       case 'conflict':
         void saveChapter('chapter6_conflict')
         setStage('conflictChoice')
+        break
+      case 'royalAftermath':
+        void finishEnding('celebrated', 'retired')
         break
       case 'noPistol':
         setBadReturnStage('soloDecision')
@@ -254,6 +263,10 @@ export function Chapter6Scene({
     if (stage === 'conflict') {
       void saveChapter('chapter6_conflict')
       setStage('conflictChoice')
+      return
+    }
+    if (stage === 'royalAftermath') {
+      void finishEnding('celebrated', 'retired')
       return
     }
     if (stage === 'noPistol') {
@@ -534,7 +547,12 @@ export function Chapter6Scene({
         mapData={ALTAMIRA_MAP}
         allowMiss={false}
         onExitToTitle={onExitToTitle}
-        onFire={() => void finishEnding('celebrated', 'retired')}
+        onFire={() => {
+          void (async () => {
+            await saveChapter('chapter6_royal_aftermath')
+            setStage('royalAftermath')
+          })()
+        }}
       />
     )
   }

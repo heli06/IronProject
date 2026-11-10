@@ -161,7 +161,6 @@ export const ALTAMIRA_MAP: TacticalMapData = {
   labels: [
     { x: 480, y: 340, text: '阿尔塔米拉', kind: 'town', anchor: 'middle' },
     { x: 480, y: 680, text: '利伯塔首府', kind: 'terrain', anchor: 'middle' },
-    { x: 780, y: 520, text: '指挥所', kind: 'target', anchor: 'middle' },
     { x: 660, y: 470, text: '阿尔塔米拉小学', kind: 'town', anchor: 'middle' },
     { x: 235, y: 500, text: '避难所', kind: 'terrain', anchor: 'middle' },
     { x: 160, y: 400, text: '中央大道', kind: 'road', anchor: 'middle' },

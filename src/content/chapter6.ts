@@ -184,12 +184,42 @@ export const CHAPTER6_SOLO_CONTACT_NO_LUCIA: Script = {
   ],
 }
 
+export const CHAPTER6_ROYAL_AFTERMATH: Script = {
+  id: 'chapter6-royal-aftermath',
+  lines: [
+    narrator('（催泪弹发射后。炮塔内部。埃米利奥在电台旁，突然停下手里的活，把耳机按紧。）'),
+    line('emilio', '截获一段加密通讯。'),
+    line('alvaro', '哪来的？'),
+    line('emilio', '频率有点奇怪。似乎是王室军事监察处常用的频率。'),
+    line('alvaro', '能破译吗？'),
+    line('emilio', '我试试。'),
+    narrator('（他戴上耳机，手指在键盘上敲了一阵。炮塔里只有静电噪声和按键声。）'),
+    narrator('（过了一会儿。）'),
+    line('emilio', '解出一部分……是利伯塔守军和王室军事监察处的通讯。守军指挥官在问：“是否愿意谈判。”王室军事监察处回复：“停止抵抗，开城。王室保证守军人身安全，城市不受破坏。”'),
+    line('alvaro', '守军还有再回复吗？'),
+    line('emilio', '通讯一直在进行，不过剩下的部分一时难以解密。但既然还在通讯，应该是在讨价还价。'),
+    line('player', '看来王室打算绕过将军，和平地收复首府。'),
+    line('alvaro', '我们刚刚发射的催泪弹落在他们指挥所门口。他们知道下一发可以是HE。监察处是既给了他们警告，也给了他们台阶。'),
+    line('player', '那看来……是不用打仗了？'),
+    line('alvaro', '不要多想。继续待命，做好我们应该做的。'),
+    narrator('（过了一会儿。）'),
+    line('emilio', '新电文。最高统帅部。'),
+    line('alvaro', '念。'),
+    line('emilio', '蒙特罗将军被召回国述职。所有部队原地待命，等待进一步命令。'),
+    narrator('（炮塔里安静了几秒。）'),
+    line('alvaro', '大家去休息吧。'),
+    line('player', '不用再待命了？'),
+    line('alvaro', '不用了。仗打不起来了。'),
+    narrator('（你看到阿尔瓦罗放松地去新烧了一壶咖啡，隐约听他说了什么：“这样就是最好的。”）'),
+  ],
+}
+
 export const CHAPTER6_CONFLICT: Script = {
   id: 'chapter6-conflict',
   lines: [
     line('emilio', '电报。王室军事监察处。'),
     line('alvaro', '念。'),
-    line('emilio', '“铁巢炮组立即停止执行最高统帅部关于炮击首府建筑群的命令。改为向首府城区 G5 位置发射催泪弹一发。重复，停止执行原命令，改为发射催泪弹。王室军事监察处。”'),
+    line('emilio', '“铁巢炮组立即停止执行最高统帅部关于炮击首府建筑群的命令。改为向首府城区 G5 位置——利伯塔守军指挥所——发射催泪弹一发。重复，停止执行原命令，改为发射催泪弹。王室军事监察处。”'),
     narrator('（炮塔里安静了一下。）'),
     line('alvaro', '王室军事监察处。'),
     line('emilio', '是。'),

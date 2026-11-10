@@ -76,6 +76,7 @@ import {
   CHAPTER6_CONFLICT,
   CHAPTER6_NO_LUCIA_COMMAND,
   CHAPTER6_NO_PISTOL,
+  CHAPTER6_ROYAL_AFTERMATH,
   CHAPTER6_SOLO_CONTACT,
   CHAPTER6_SOLO_CONTACT_NO_LUCIA,
   CHAPTER6_SOLO_ORDER,
@@ -184,6 +185,7 @@ const SCRIPTS = [
   CHAPTER6_SOLO_ORDER,
   CHAPTER6_SOLO_PISTOL,
   CHAPTER6_NO_PISTOL,
+  CHAPTER6_ROYAL_AFTERMATH,
   CHAPTER6_SOLO_CONTACT,
   CHAPTER6_SOLO_CONTACT_NO_LUCIA,
   CHAPTER6_CONFLICT,
@@ -446,6 +448,7 @@ describe('newspapers and files', () => {
     expect(MISSIONS.chapter5Counterattack.observerNote).toContain('向东修正 2 格')
     expect(CHAPTER5_PAPER.headline).toBe('我军攻克利伯塔外围炮兵阵地')
     expect(CHAPTER5_PAPER.blocks.some((block) => block.title === '卡冈帝国军队继续向西推进')).toBe(true)
+    expect(CHAPTER5_PAPER.blocks.some((block) => block.title === '利伯塔议会内部分歧')).toBe(true)
   })
 
   it('第6章包含三个催泪弹目标、十发总攻和三个主结局', () => {
@@ -453,6 +456,9 @@ describe('newspapers and files', () => {
     expect(MISSIONS.chapter6Uprising.timeLimitSeconds).toBe(90)
     expect(MISSIONS.chapter6FinalBarrage.shotTargets).toHaveLength(10)
     expect(MISSIONS.chapter6Royal.targetCell).toBe('G5')
+    expect(MISSIONS.chapter6Royal.targetDisplay).toBe('利伯塔守军指挥所')
+    expect(CHAPTER6_CONFLICT.lines.some((line) => line.text.includes('利伯塔守军指挥所'))).toBe(true)
+    expect(CHAPTER6_ROYAL_AFTERMATH.lines.some((line) => line.text.includes('召回国述职'))).toBe(true)
     const flags = {
       ...DEFAULT_FLAGS,
       mariaSaved: true,
@@ -471,6 +477,11 @@ describe('newspapers and files', () => {
     }
     expect(buildEnding('conquered', flags).fates.some((fate) => fate.includes('升官'))).toBe(true)
     expect(buildEnding('uprising', flags).fates.some((fate) => fate.includes('证人'))).toBe(true)
+    const submitted = buildEnding('celebrated', flags)
+    expect(submitted.title).toBe('归顺之城')
+    expect(submitted.newspaper.headline).toBe('首府归顺王室，蒙特罗将军被解职')
+    expect(submitted.newspaper.blocks[0]?.paragraphs?.[0]).toContain('利伯塔守军指挥所')
+    expect(submitted.fates.some((fate) => fate.includes('短暂空档'))).toBe(true)
   })
 
   it('固定章节重玩只保留进入本章之前的选择', () => {
