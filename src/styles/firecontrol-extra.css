@@ -93,6 +93,14 @@
   font-size: 11px;
 }
 
+.fire-shot-counter {
+  color: var(--brass-bright);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-style: normal;
+  letter-spacing: 0.12em;
+}
+
 .fire-header-mission strong {
   font-size: 12px;
 }

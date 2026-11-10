@@ -1,0 +1,408 @@
+import { useCallback, useEffect, useState } from 'react'
+import { audio } from '../game/audio'
+import { useGameSave } from '../game/SaveContext'
+import { DEFAULT_FLAGS } from '../game/save'
+import type { AmmoCode } from '../content/missions'
+import type { Checkpoint, SpeakerId, StoryFlags } from '../game/types'
+import {
+  CHAPTER5_AFTER_BATTERY,
+  CHAPTER5_AFTER_CLEANING,
+  CHAPTER5_ALVARO_CHAT,
+  CHAPTER5_BETWEEN_TARGETS,
+  CHAPTER5_BORE_CHECK,
+  CHAPTER5_BRIEFING,
+  CHAPTER5_COUNTER_BRIEF,
+  CHAPTER5_EMILIO_CHAT,
+  CHAPTER5_LUCIA_CHAT,
+} from '../content/chapter5'
+import { MISSIONS } from '../content/missions'
+import { ST_ANTON_MAP } from '../content/map'
+import { CharacterStrip } from '../components/CharacterStrip'
+import { DialogueBox } from '../components/DialogueBox'
+import { FireControl } from '../components/FireControl'
+import { SceneSubtitleTransition } from '../components/SceneSubtitleTransition'
+import bgTurret from '../../assets/images/bg-turret.webp'
+
+type Stage =
+  | 'title'
+  | 'briefing'
+  | 'openingFire'
+  | 'boreCheck'
+  | 'cleaning'
+  | 'afterCleaning'
+  | 'fortress'
+  | 'betweenTargets'
+  | 'tunnel'
+  | 'counterBrief'
+  | 'counterattack'
+  | 'afterBattery'
+  | 'freeRoam'
+  | 'done'
+
+type ChatId = 'alvaro' | 'emilio' | 'lucia'
+
+const CHAPTER5_CHAT_SCRIPTS = {
+  alvaro: CHAPTER5_ALVARO_CHAT,
+  emilio: CHAPTER5_EMILIO_CHAT,
+  lucia: CHAPTER5_LUCIA_CHAT,
+} as const
+
+const CHAPTER5_CHAT_IDS: SpeakerId[] = ['alvaro', 'emilio', 'lucia']
+
+const SCRIPTS = {
+  briefing: CHAPTER5_BRIEFING,
+  boreCheck: CHAPTER5_BORE_CHECK,
+  afterCleaning: CHAPTER5_AFTER_CLEANING,
+  betweenTargets: CHAPTER5_BETWEEN_TARGETS,
+  counterBrief: CHAPTER5_COUNTER_BRIEF,
+  afterBattery: CHAPTER5_AFTER_BATTERY,
+}
+
+interface Chapter5SceneProps {
+  onComplete: () => void
+  onExitToTitle: () => void
+  canSkip?: boolean
+}
+
+export function Chapter5Scene({ onComplete, onExitToTitle, canSkip = false }: Chapter5SceneProps) {
+  const { save, setProgress } = useGameSave()
+  const initialStage = (() => {
+    switch (save.progress?.checkpoint) {
+      case 'chapter5_briefing':
+        return 'briefing'
+      case 'chapter5_opening':
+        return 'openingFire'
+      case 'chapter5_bore':
+        return 'boreCheck'
+      case 'chapter5_cleaning':
+        return 'cleaning'
+      case 'chapter5_fortress':
+        return 'afterCleaning'
+      case 'chapter5_tunnel':
+        return 'betweenTargets'
+      case 'chapter5_counter':
+        return 'counterBrief'
+      case 'chapter5_free':
+        return 'freeRoam'
+      case 'chapter5_done':
+        return 'done'
+      default:
+        return 'title'
+    }
+  })()
+  const [stage, setStage] = useState<Stage>(initialStage)
+  const [ammo, setAmmo] = useState<AmmoCode>('HE')
+  const [chat, setChat] = useState<ChatId | null>(null)
+  const [talkedTo, setTalkedTo] = useState<Set<SpeakerId>>(() => new Set())
+  const [currentSpeaker, setCurrentSpeaker] = useState<SpeakerId | null>(null)
+  const flags = save.progress?.flags ?? DEFAULT_FLAGS
+  const script = SCRIPTS[stage as keyof typeof SCRIPTS]
+
+  useEffect(() => {
+    audio.startAmbience('hum')
+    audio.playBgm('depot', { level: 0.4 })
+  }, [])
+
+  const saveChapter = useCallback(
+    async (checkpoint: Checkpoint, nextFlags: StoryFlags = flags) => {
+      await setProgress({ checkpoint, flags: { ...nextFlags }, completed: false })
+    },
+    [flags, setProgress],
+  )
+
+  const handleDialogueComplete = () => {
+    switch (stage) {
+      case 'briefing':
+        void saveChapter('chapter5_opening')
+        setStage('openingFire')
+        break
+      case 'boreCheck':
+        void saveChapter('chapter5_cleaning')
+        setStage('cleaning')
+        break
+      case 'afterCleaning':
+        void saveChapter('chapter5_fortress')
+        setStage('fortress')
+        break
+      case 'betweenTargets':
+        void saveChapter('chapter5_tunnel')
+        setStage('tunnel')
+        break
+      case 'counterBrief':
+        void saveChapter('chapter5_counter')
+        setStage('counterattack')
+        break
+      case 'afterBattery':
+        void saveChapter('chapter5_free')
+        setStage('freeRoam')
+        break
+      default:
+        break
+    }
+  }
+
+  const handleSkip = () => {
+    if (stage === 'briefing') {
+      void saveChapter('chapter5_opening')
+      setStage('openingFire')
+      return
+    }
+    if (stage === 'boreCheck') {
+      void saveChapter('chapter5_cleaning')
+      setStage('cleaning')
+      return
+    }
+    if (stage === 'afterCleaning') {
+      void saveChapter('chapter5_fortress')
+      setStage('fortress')
+      return
+    }
+    if (stage === 'betweenTargets') {
+      void saveChapter('chapter5_tunnel')
+      setStage('tunnel')
+      return
+    }
+    if (stage === 'counterBrief') {
+      void saveChapter('chapter5_counter')
+      setStage('counterattack')
+      return
+    }
+    if (stage === 'afterBattery') {
+      void saveChapter('chapter5_free')
+      setStage('freeRoam')
+    }
+  }
+
+  const openChat = (id: SpeakerId) => {
+    if (stage !== 'freeRoam' || !(id in CHAPTER5_CHAT_SCRIPTS)) return
+    setCurrentSpeaker(null)
+    setChat(id as ChatId)
+  }
+
+  const handleChatComplete = () => {
+    if (chat) {
+      setTalkedTo((current) => {
+        const next = new Set(current)
+        next.add(chat)
+        return next
+      })
+    }
+    setCurrentSpeaker(null)
+    setChat(null)
+  }
+
+  if (stage === 'title') {
+    return (
+      <section className="ending-card scene-root chapter5-card">
+        <div className="ending-kicker">CHAPTER 05 / BREAKTHROUGH</div>
+        <div className="ending-title">第5章 · 攻坚</div>
+        <div className="ending-rule" />
+        <div className="ending-sub">王历四十七年 · 十月四日</div>
+        <div className="ending-sub">圣安东外围 · 铁巢炮组</div>
+        <button type="button" className="btn btn-primary" onClick={() => setStage('briefing')}>
+          开始
+        </button>
+      </section>
+    )
+  }
+
+  if (stage === 'done') {
+    return (
+      <section className="ending-card scene-root chapter5-card">
+        <div className="ending-kicker">CHAPTER 05 / BREAKTHROUGH</div>
+        <div className="ending-title">第5章 · 攻坚</div>
+        <div className="ending-rule" />
+        <div className="ending-sub">完</div>
+        <button type="button" className="btn btn-primary" onClick={onComplete}>
+          返回标题
+        </button>
+      </section>
+    )
+  }
+
+  if (stage === 'openingFire') {
+    return (
+      <FireControl
+        key={MISSIONS.chapter5Opening.id}
+        mission={MISSIONS.chapter5Opening}
+        mapData={ST_ANTON_MAP}
+        allowMiss
+        initialAmmo={ammo}
+        onAmmoChange={setAmmo}
+        onExitToTitle={onExitToTitle}
+        onFire={() => {
+          void saveChapter('chapter5_bore')
+          setStage('boreCheck')
+        }}
+      />
+    )
+  }
+
+  if (stage === 'fortress') {
+    return (
+      <FireControl
+        key={MISSIONS.chapter5Fortress.id}
+        mission={MISSIONS.chapter5Fortress}
+        mapData={ST_ANTON_MAP}
+        allowMiss
+        initialAmmo={ammo}
+        onAmmoChange={setAmmo}
+        onExitToTitle={onExitToTitle}
+        onFire={() => {
+          void saveChapter('chapter5_tunnel')
+          setStage('betweenTargets')
+        }}
+      />
+    )
+  }
+
+  if (stage === 'tunnel') {
+    return (
+      <FireControl
+        key={MISSIONS.chapter5Tunnel.id}
+        mission={MISSIONS.chapter5Tunnel}
+        mapData={ST_ANTON_MAP}
+        allowMiss
+        initialAmmo={ammo}
+        onAmmoChange={setAmmo}
+        onExitToTitle={onExitToTitle}
+        onFire={() => {
+          void saveChapter('chapter5_counter')
+          setStage('counterBrief')
+        }}
+      />
+    )
+  }
+
+  if (stage === 'counterattack') {
+    return (
+      <FireControl
+        key={MISSIONS.chapter5Counterattack.id}
+        mission={MISSIONS.chapter5Counterattack}
+        mapData={ST_ANTON_MAP}
+        allowMiss
+        initialAmmo={ammo}
+        onAmmoChange={setAmmo}
+        onExitToTitle={onExitToTitle}
+        onFire={() => {
+          void saveChapter('chapter5_free')
+          setStage('afterBattery')
+        }}
+      />
+    )
+  }
+
+  if (stage === 'cleaning') {
+    return <SceneSubtitleTransition text="炮膛清理完毕" onDone={() => setStage('afterCleaning')} />
+  }
+
+  if (stage === 'freeRoam') {
+    return (
+      <section className="chapter5-scene scene-root">
+        <div className="prologue-backdrop with-art" aria-hidden="true">
+          <div className="prologue-bg-art">
+            <img className="is-art-active" src={bgTurret} alt="" draggable={false} />
+          </div>
+        </div>
+        <div className="scene-shade soft" />
+        <div className="lamp-glow" />
+        <div className="vignette" />
+        <header className="top-bar prologue-top">
+          <div className="chapter-label">
+            <strong>第5章</strong>
+            <span>攻坚</span>
+            <span className="prologue-location">王历四十七年 · 十月四日</span>
+          </div>
+          <div className="top-actions prologue-top-actions">
+            <button type="button" className="btn btn-small" onClick={onExitToTitle}>
+              返回标题
+            </button>
+          </div>
+        </header>
+
+        <aside className="objective-card">
+          <div className="objective-kicker">FREE TIME / 任务结束</div>
+          <div className="objective-title">今天的战斗结束了</div>
+          <ul className="objective-list">
+            <li>和炮组聊聊</li>
+            <li>露西亚似乎有话要说</li>
+          </ul>
+        </aside>
+
+        <CharacterStrip
+          layout="vertical"
+          ids={CHAPTER5_CHAT_IDS}
+          activeSpeaker={currentSpeaker}
+          talkedTo={talkedTo}
+          onSelect={openChat}
+          nameOverrides={{ alvaro: { shortName: '上尉', role: '炮长' } }}
+        />
+
+        <div className="free-roam-actions">
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={async () => {
+              await saveChapter('chapter5_done')
+              setStage('done')
+            }}
+          >
+            结束自由活动
+          </button>
+          <span className="free-roam-note">露西亚还在炮塔门口</span>
+        </div>
+
+        {chat ? (
+          <DialogueBox
+            key={`ch5-chat-${chat}`}
+            script={CHAPTER5_CHAT_SCRIPTS[chat]}
+            variant="chat"
+            active
+            onLine={(line) => setCurrentSpeaker(line.speaker)}
+            onComplete={handleChatComplete}
+            nameOverrides={{ alvaro: { shortName: '上尉', role: '炮长' } }}
+          />
+        ) : null}
+      </section>
+    )
+  }
+
+  return (
+    <section className="chapter5-scene scene-root">
+      <div className="prologue-backdrop with-art" aria-hidden="true">
+        <div className="prologue-bg-art">
+          <img className="is-art-active" src={bgTurret} alt="" draggable={false} />
+        </div>
+      </div>
+      <div className="scene-shade soft" />
+      <div className="lamp-glow" />
+      <div className="vignette" />
+      <header className="top-bar prologue-top">
+        <div className="chapter-label">
+          <strong>第5章</strong>
+          <span>攻坚</span>
+          <span className="prologue-location">王历四十七年 · 十月四日</span>
+        </div>
+        <div className="top-actions prologue-top-actions">
+          {canSkip && script ? (
+            <button type="button" className="btn btn-small chapter-skip-btn" onClick={handleSkip}>
+              跳过对话 →
+            </button>
+          ) : null}
+          <button type="button" className="btn btn-small" onClick={onExitToTitle}>
+            返回标题
+          </button>
+        </div>
+      </header>
+
+      {script ? (
+        <DialogueBox
+          key={stage}
+          script={script}
+          onComplete={handleDialogueComplete}
+          nameOverrides={{ alvaro: { shortName: '上尉', role: '炮长' } }}
+        />
+      ) : null}
+    </section>
+  )
+}

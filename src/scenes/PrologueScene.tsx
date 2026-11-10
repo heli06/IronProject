@@ -391,6 +391,7 @@ export function PrologueScene({
           mission={MISSIONS.training1}
           allowMiss={false}
           showCoach
+          autoSelectAmmo
           onFire={() => setStage('afterMission1')}
         />
       ) : null}
@@ -400,6 +401,7 @@ export function PrologueScene({
           mission={MISSIONS.training2}
           allowMiss
           showCoach
+          autoSelectAmmo
           onExitToTitle={onExitToTitle}
           onFire={() => setStage('afterMission2')}
         />
@@ -410,6 +412,7 @@ export function PrologueScene({
           mission={MISSIONS.hospital}
           allowMiss
           showCoach
+          autoSelectAmmo
           interceptDone={interceptDone}
           onIntercept={() => setInterceptOpen(true)}
           onExitToTitle={onExitToTitle}

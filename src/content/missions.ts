@@ -16,6 +16,10 @@ export type MissionId =
   | 'chapter4West'
   | 'chapter4East'
   | 'chapter4Confirmed'
+  | 'chapter5Opening'
+  | 'chapter5Fortress'
+  | 'chapter5Tunnel'
+  | 'chapter5Counterattack'
 
 export type AmmoCode = 'HE' | 'AP' | 'TEAR' | 'STAR'
 
@@ -53,6 +57,13 @@ export interface RedZone {
   label: string
 }
 
+export interface MissionShot {
+  requiredAmmo?: AmmoCode
+  forcedMiss?: boolean
+  line: string
+  wrongAmmoLine?: string
+}
+
 export interface Mission {
   id: MissionId
   title: string
@@ -66,6 +77,9 @@ export interface Mission {
   wrongAmmoLine?: string
   wrongAmmoBadEnding?: boolean
   observerNote?: string
+  observerSignature?: string
+  telegramDate?: string
+  shots?: MissionShot[]
   directCoordinate?: string
   observations: [ObservationSpec, ObservationSpec]
   targetCell: string
@@ -156,6 +170,9 @@ export const MISSIONS: Record<MissionId, Mission> = {
     targetDisplay: '第一目标',
     orderCode: 'A-7 / 201',
     ammo: 'HE',
+    ammoOptions: ['HE', 'AP'],
+    requiredAmmo: 'HE',
+    wrongAmmoLine: '命中，未有效杀伤。目标不是装甲单位。',
     observations: [
       { id: 'A', post: 'A', kind: 'bearing', value: 24, label: '方位 024°' },
       { id: 'B', post: 'B', kind: 'bearing', value: 309, label: '方位 309°' },
@@ -200,6 +217,9 @@ export const MISSIONS: Record<MissionId, Mission> = {
     targetDisplay: '第三目标',
     orderCode: 'A-7 / 203',
     ammo: 'HE',
+    ammoOptions: ['HE', 'AP'],
+    requiredAmmo: 'HE',
+    wrongAmmoLine: '命中，未有效杀伤。目标不是装甲单位。',
     observations: [
       { id: 'A', post: 'A', kind: 'bearing', value: 65, label: '方位 065°' },
       { id: 'B', post: 'B', kind: 'bearing', value: 303, label: '方位 303°' },
@@ -221,7 +241,7 @@ export const MISSIONS: Record<MissionId, Mission> = {
     targetDisplay: '照明弹目标',
     orderCode: 'A-7 / 220',
     ammo: 'STAR',
-    ammoOptions: ['HE', 'STAR'],
+    ammoOptions: ['HE', 'AP', 'STAR'],
     requiredAmmo: 'STAR',
     wrongAmmoBadEnding: true,
     directCoordinate: 'D3',
@@ -246,6 +266,9 @@ export const MISSIONS: Record<MissionId, Mission> = {
     targetDisplay: '第一艘船',
     orderCode: 'A-8 / 301',
     ammo: 'HE',
+    ammoOptions: ['HE', 'AP'],
+    requiredAmmo: 'HE',
+    wrongAmmoLine: '命中，未有效杀伤。商船不是装甲目标。',
     observations: [
       { id: 'A', post: 'A', kind: 'bearing', value: 35, label: '方位 035°' },
       { id: 'B', post: 'B', kind: 'bearing', value: 316, label: '方位 316°' },
@@ -266,6 +289,9 @@ export const MISSIONS: Record<MissionId, Mission> = {
     targetDisplay: '第二艘船',
     orderCode: 'A-8 / 302',
     ammo: 'HE',
+    ammoOptions: ['HE', 'AP'],
+    requiredAmmo: 'HE',
+    wrongAmmoLine: '命中，未有效杀伤。商船不是装甲目标。',
     observations: [
       { id: 'A', post: 'A', kind: 'bearing', value: 70, label: '方位 070°' },
       { id: 'B', post: 'B', kind: 'bearing', value: 317, label: '方位 317°' },
@@ -286,6 +312,9 @@ export const MISSIONS: Record<MissionId, Mission> = {
     targetDisplay: '第一装甲集群',
     orderCode: 'A-9 / 401',
     ammo: 'AP',
+    ammoOptions: ['HE', 'AP'],
+    requiredAmmo: 'AP',
+    wrongAmmoLine: '命中，未有效杀伤。装甲目标需要穿甲弹。',
     observations: [
       { id: 'A', post: 'A', kind: 'bearing', value: 24, label: '方位 024°' },
       { id: 'B', post: 'B', kind: 'bearing', value: 309, label: '方位 309°' },
@@ -329,6 +358,9 @@ export const MISSIONS: Record<MissionId, Mission> = {
     targetDisplay: '候选目标点一',
     orderCode: 'A-9 / 402',
     ammo: 'AP',
+    ammoOptions: ['HE', 'AP'],
+    requiredAmmo: 'AP',
+    wrongAmmoLine: '命中，未有效杀伤。装甲目标需要穿甲弹。',
     observations: [
       { id: 'A', post: 'A', kind: 'bearing', value: 60, label: '方位 060°' },
       { id: 'B', post: 'B', kind: 'distance', value: 3.5, label: '距离 3.5 km' },
@@ -351,8 +383,9 @@ export const MISSIONS: Record<MissionId, Mission> = {
     targetDisplay: '街边建筑区',
     orderCode: 'A-9 / 403',
     ammo: 'TEAR',
-    ammoOptions: ['TEAR'],
-    defaultAmmo: 'TEAR',
+    ammoOptions: ['HE', 'AP', 'TEAR'],
+    requiredAmmo: 'TEAR',
+    wrongAmmoLine: '未有效清除步兵。催泪弹才能把敌军熏出建筑。',
     observations: [
       { id: 'A', post: 'A', kind: 'bearing', value: 60, label: '方位 060°' },
       { id: 'B', post: 'B', kind: 'distance', value: 3.5, label: '距离 3.5 km' },
@@ -368,6 +401,142 @@ export const MISSIONS: Record<MissionId, Mission> = {
     hintLine: '催泪弹应打向 G2 建筑区。',
     firePrompt: '装填催泪弹，标定建筑区，输入方格编号',
   },
+  chapter5Opening: {
+    id: 'chapter5Opening',
+    title: '攻坚 · 堡垒试射',
+    targetName: '山头堡垒',
+    targetDisplay: '山头堡垒',
+    orderCode: 'A-10 / 501',
+    ammo: 'AP',
+    ammoOptions: ['HE', 'AP'],
+    directCoordinate: 'C2',
+    observations: [
+      { id: 'A', post: 'A', kind: 'bearing', value: 24, label: '方位 024°' },
+      { id: 'B', post: 'B', kind: 'bearing', value: 309, label: '方位 309°' },
+    ],
+    targetCell: 'C2',
+    redZone: zone('C2', 82, '山头堡垒'),
+    observerNote: '固定目标，直接报读坐标 C2。',
+    observerSignature: '前沿观察哨 · 值班组',
+    telegramDate: '王历四十七年 十月四日',
+    training: false,
+    coach: [],
+    shots: [
+      { forcedMiss: true, line: '炮弹落在堡垒前方。偏了。' },
+      { forcedMiss: true, line: '第二发仍然偏出。没有命中。' },
+    ],
+    successLine: '',
+    wrongLine: '坐标不对。观察哨报读的是 C2。',
+    hintLine: '观察哨已直接报读 C2。',
+    firePrompt: '输入 C2，选择弹种，连续发射两发',
+  },
+  chapter5Fortress: {
+    id: 'chapter5Fortress',
+    title: '攻坚 · 堡垒摧毁',
+    targetName: '山头堡垒',
+    targetDisplay: '山头堡垒',
+    orderCode: 'A-10 / 502',
+    ammo: 'AP',
+    ammoOptions: ['HE', 'AP'],
+    directCoordinate: 'C2',
+    observations: [
+      { id: 'A', post: 'A', kind: 'bearing', value: 24, label: '方位 024°' },
+      { id: 'B', post: 'B', kind: 'bearing', value: 309, label: '方位 309°' },
+    ],
+    targetCell: 'C2',
+    redZone: zone('C2', 82, '山头堡垒'),
+    observerNote: '炮膛清理完毕。继续对 C2 堡垒进行破坏射击。',
+    observerSignature: '前沿观察哨 · 值班组',
+    telegramDate: '王历四十七年 十月四日',
+    training: false,
+    coach: [],
+    shots: [
+      {
+        requiredAmmo: 'AP',
+        line: '第一发命中。堡垒外壁脱落。',
+        wrongAmmoLine: '弹种选择错误。装甲目标需要使用穿甲弹。',
+      },
+      {
+        requiredAmmo: 'AP',
+        line: '第二发命中。堡垒内部冒出浓烟。',
+        wrongAmmoLine: '弹种选择错误。装甲目标需要使用穿甲弹。',
+      },
+      {
+        requiredAmmo: 'AP',
+        line: '第三发命中。弹药库殉爆。',
+        wrongAmmoLine: '弹种选择错误。装甲目标需要使用穿甲弹。',
+      },
+    ],
+    successLine: '',
+    wrongAmmoLine: '弹种选择错误。装甲目标需要使用穿甲弹。',
+    wrongLine: '坐标不对。观察哨报读的是 C2。',
+    hintLine: '观察哨已直接报读 C2。',
+    firePrompt: '输入 C2，选择 AP，连续发射三发',
+  },
+  chapter5Tunnel: {
+    id: 'chapter5Tunnel',
+    title: '攻坚 · 地道群',
+    targetName: '地道通风口',
+    targetDisplay: '地道群',
+    orderCode: 'A-10 / 503',
+    ammo: 'TEAR',
+    ammoOptions: ['HE', 'AP', 'TEAR'],
+    directCoordinate: 'D2',
+    observations: [
+      { id: 'A', post: 'A', kind: 'bearing', value: 35, label: '方位 035°' },
+      { id: 'B', post: 'B', kind: 'bearing', value: 316, label: '方位 316°' },
+    ],
+    targetCell: 'D2',
+    redZone: zone('D2', 82, '地道群'),
+    observerNote: '固定目标，直接报读坐标 D2。先催泪弹，后高爆弹。',
+    observerSignature: '前沿观察哨 · 值班组',
+    telegramDate: '王历四十七年 十月四日',
+    training: false,
+    coach: [],
+    shots: [
+      {
+        requiredAmmo: 'TEAR',
+        line: '催泪弹落入地道。敌军被迫撤出。',
+        wrongAmmoLine: '弹种选择错误。地道需要催泪弹。',
+      },
+      {
+        requiredAmmo: 'HE',
+        line: '高爆弹覆盖出口。敌军被消灭。',
+        wrongAmmoLine: '弹种选择错误。地道出口需要高爆弹。',
+      },
+    ],
+    successLine: '',
+    wrongAmmoLine: '弹种选择错误。地道目标需要按顺序选择弹种。',
+    wrongLine: '坐标不对。观察哨报读的是 D2。',
+    hintLine: '观察哨已直接报读 D2。',
+    firePrompt: '输入 D2，先选 TEAR 再选 HE',
+  },
+  chapter5Counterattack: {
+    id: 'chapter5Counterattack',
+    title: '攻坚 · 反冲锋补射',
+    targetName: '反冲锋步兵群',
+    targetDisplay: '地道外步兵群',
+    orderCode: 'A-10 / 504',
+    ammo: 'HE',
+    ammoOptions: ['HE', 'AP'],
+    requiredAmmo: 'HE',
+    wrongAmmoLine: '命中，未有效杀伤。步兵群需要高爆弹。',
+    observations: [
+      { id: 'A', post: 'A', kind: 'bearing', value: 20, label: '方位 020°' },
+      { id: 'B', post: 'B', kind: 'bearing', value: 287, label: '方位 287°' },
+    ],
+    targetCell: 'D4',
+    redZone: zone('D4', 82, '反冲锋步兵群'),
+    observerNote: '基础交点算出后，向东修正 2 格，作为步兵群位置。',
+    observerSignature: '前沿观察哨 · 值班组',
+    telegramDate: '王历四十七年 十月四日',
+    training: false,
+    coach: [],
+    successLine: '命中。反冲锋被压制。',
+    wrongLine: '这个格不对。重新核对基础交点和向东修正。',
+    hintLine: '基础交点 B4，向东修正 2 格为 D4。',
+    firePrompt: '标绘目标，按向东 2 格修正，输入方格编号',
+  },
   chapter4Confirmed: {
     id: 'chapter4Confirmed',
     title: '圣安东反冲击 · 城东目标',
@@ -375,6 +544,9 @@ export const MISSIONS: Record<MissionId, Mission> = {
     targetDisplay: '城东目标点',
     orderCode: 'A-9 / 404',
     ammo: 'AP',
+    ammoOptions: ['HE', 'AP'],
+    requiredAmmo: 'AP',
+    wrongAmmoLine: '命中，未有效杀伤。装甲目标需要穿甲弹。',
     observations: [
       { id: 'A', post: 'A', kind: 'bearing', value: 60, label: '方位 060°' },
       { id: 'B', post: 'B', kind: 'distance', value: 3.5, label: '距离 3.5 km' },
@@ -397,6 +569,9 @@ export const MISSIONS: Record<MissionId, Mission> = {
     targetDisplay: '指定坐标',
     orderCode: 'A-7 / 114',
     ammo: 'HE',
+    ammoOptions: ['HE', 'AP'],
+    requiredAmmo: 'HE',
+    wrongAmmoLine: '命中，未有效杀伤。该目标是软目标。',
     observations: [
       { id: 'A', post: 'A', kind: 'bearing', value: 65, label: '方位 065°' },
       { id: 'B', post: 'B', kind: 'bearing', value: 303, label: '方位 303°' },
@@ -429,6 +604,10 @@ export const MISSION_LIST = [
   MISSIONS.chapter4West,
   MISSIONS.chapter4East,
   MISSIONS.chapter4Confirmed,
+  MISSIONS.chapter5Opening,
+  MISSIONS.chapter5Fortress,
+  MISSIONS.chapter5Tunnel,
+  MISSIONS.chapter5Counterattack,
 ]
 
 export const OBSERVATION_POSTS = {

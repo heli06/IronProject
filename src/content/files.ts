@@ -52,7 +52,7 @@ export function observationTelegram(mission: Mission): PaperDoc {
   return {
     id: `observation-${mission.id}`,
     kind: 'telegram',
-    header: '铁巢炮组 · 前沿观察哨 A',
+    header: `铁巢炮组 · ${mission.observerSignature ?? '前沿观察哨 A'}`,
     title: '观察哨电文',
     meta: `任务编号：${mission.orderCode}　接收：埃米利奥`,
     body: [
@@ -70,8 +70,8 @@ export function observationTelegram(mission: Mission): PaperDoc {
         : []),
       '以上。',
     ],
-    signature: '托马斯 · A 哨',
-    footer: '王历 四十七年 九月 十二日',
+    signature: mission.observerSignature ?? '托马斯 · A 哨',
+    footer: mission.telegramDate ?? '王历 四十七年 九月 十二日',
   }
 }
 

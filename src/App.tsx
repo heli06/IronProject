@@ -12,6 +12,7 @@ import { Chapter1Scene } from './scenes/Chapter1Scene'
 import { Chapter2Scene } from './scenes/Chapter2Scene'
 import { Chapter3Scene } from './scenes/Chapter3Scene'
 import { Chapter4Scene } from './scenes/Chapter4Scene'
+import { Chapter5Scene } from './scenes/Chapter5Scene'
 import { EndingScene } from './scenes/EndingScene'
 import { SettingsPanel } from './components/SettingsPanel'
 import { AboutPanel } from './components/AboutPanel'
@@ -99,6 +100,11 @@ export function App() {
       return
     }
     const replay = isReplayRemembered()
+    if (checkpoint.startsWith('chapter5')) {
+      setChapterReplay(replay)
+      setScene('chapter5')
+      return
+    }
     if (checkpoint.startsWith('chapter4')) {
       setChapterReplay(replay)
       setScene('chapter4')
@@ -173,7 +179,15 @@ export function App() {
     setScene('chapter4')
   }, [save.progress?.flags, setProgress])
 
-  const handleChapter4Complete = useCallback(() => {
+  const handleChapter4Complete = useCallback(async () => {
+    setChapterReplay(false)
+    rememberReplay(false)
+    const flags = save.progress?.flags ?? DEFAULT_FLAGS
+    await setProgress({ checkpoint: 'chapter5', flags: { ...flags }, completed: false })
+    setScene('chapter5')
+  }, [save.progress?.flags, setProgress])
+
+  const handleChapter5Complete = useCallback(() => {
     setChapterReplay(false)
     rememberReplay(false)
     setScene('title')
@@ -185,7 +199,8 @@ export function App() {
       checkpoint === 'chapter1_done' ||
       Boolean(checkpoint?.startsWith('chapter2')) ||
       Boolean(checkpoint?.startsWith('chapter3')) ||
-      Boolean(checkpoint?.startsWith('chapter4'))
+      Boolean(checkpoint?.startsWith('chapter4')) ||
+      Boolean(checkpoint?.startsWith('chapter5'))
     setChapterReplay(replay)
     rememberReplay(replay)
     const flags = save.progress?.flags ?? DEFAULT_FLAGS
@@ -198,7 +213,8 @@ export function App() {
     const replay =
       checkpoint === 'chapter2_done' ||
       Boolean(checkpoint?.startsWith('chapter3')) ||
-      Boolean(checkpoint?.startsWith('chapter4'))
+      Boolean(checkpoint?.startsWith('chapter4')) ||
+      Boolean(checkpoint?.startsWith('chapter5'))
     setChapterReplay(replay)
     rememberReplay(replay)
     const flags = save.progress?.flags ?? DEFAULT_FLAGS
@@ -209,7 +225,9 @@ export function App() {
   const handleStartChapter3 = useCallback(async () => {
     const checkpoint = save.progress?.checkpoint
     const replay =
-      checkpoint === 'chapter3_done' || Boolean(checkpoint?.startsWith('chapter4'))
+      checkpoint === 'chapter3_done' ||
+      Boolean(checkpoint?.startsWith('chapter4')) ||
+      Boolean(checkpoint?.startsWith('chapter5'))
     setChapterReplay(replay)
     rememberReplay(replay)
     const flags = save.progress?.flags ?? DEFAULT_FLAGS
@@ -218,12 +236,22 @@ export function App() {
   }, [save.progress?.flags, save.progress?.checkpoint, setProgress])
 
   const handleStartChapter4 = useCallback(async () => {
-    const replay = save.progress?.checkpoint === 'chapter4_done'
+    const checkpoint = save.progress?.checkpoint
+    const replay =
+      checkpoint === 'chapter4_done' || Boolean(checkpoint?.startsWith('chapter5'))
     setChapterReplay(replay)
     rememberReplay(replay)
     const flags = save.progress?.flags ?? DEFAULT_FLAGS
     await setProgress({ checkpoint: 'chapter4', flags: { ...flags }, completed: false })
     setScene('chapter4')
+  }, [save.progress?.flags, save.progress?.checkpoint, setProgress])
+
+  const handleStartChapter5 = useCallback(async () => {
+    setChapterReplay(save.progress?.checkpoint === 'chapter5_done')
+    rememberReplay(save.progress?.checkpoint === 'chapter5_done')
+    const flags = save.progress?.flags ?? DEFAULT_FLAGS
+    await setProgress({ checkpoint: 'chapter5', flags: { ...flags }, completed: false })
+    setScene('chapter5')
   }, [save.progress?.flags, save.progress?.checkpoint, setProgress])
 
   const handlePrologueExit = useCallback(() => {
@@ -285,6 +313,7 @@ export function App() {
           onStartChapter2={handleStartChapter2}
           onStartChapter3={handleStartChapter3}
           onStartChapter4={handleStartChapter4}
+          onStartChapter5={handleStartChapter5}
           onSettings={() => setSettingsOpen(true)}
           onAbout={() => setAboutOpen(true)}
         />
@@ -323,6 +352,13 @@ export function App() {
       {scene === 'chapter4' ? (
         <Chapter4Scene
           onComplete={handleChapter4Complete}
+          onExitToTitle={handlePrologueExit}
+          canSkip={chapterReplay}
+        />
+      ) : null}
+      {scene === 'chapter5' ? (
+        <Chapter5Scene
+          onComplete={handleChapter5Complete}
           onExitToTitle={handlePrologueExit}
           canSkip={chapterReplay}
         />

@@ -47,6 +47,16 @@ export type Checkpoint =
   | 'chapter4_free'
   | 'chapter4_leaflet'
   | 'chapter4_done'
+  | 'chapter5'
+  | 'chapter5_briefing'
+  | 'chapter5_opening'
+  | 'chapter5_bore'
+  | 'chapter5_cleaning'
+  | 'chapter5_fortress'
+  | 'chapter5_tunnel'
+  | 'chapter5_counter'
+  | 'chapter5_free'
+  | 'chapter5_done'
 
 export interface Settings {
   textSpeed: TextSpeed
@@ -88,6 +98,7 @@ export type SceneId =
   | 'chapter2'
   | 'chapter3'
   | 'chapter4'
+  | 'chapter5'
   | 'ending'
 
 export type SpeakerId =

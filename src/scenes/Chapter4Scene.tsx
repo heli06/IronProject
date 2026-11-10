@@ -320,7 +320,7 @@ export function Chapter4Scene({ onComplete, onExitToTitle, canSkip = false }: Ch
         <div className="ending-rule" />
         <div className="ending-sub">完</div>
         <button type="button" className="btn btn-primary" onClick={onComplete}>
-          返回标题
+          进入第5章
         </button>
       </section>
     )

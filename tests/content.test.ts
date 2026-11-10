@@ -55,6 +55,17 @@ import {
   CHAPTER4_TEAR_REQUEST,
 } from '../src/content/chapter4'
 import {
+  CHAPTER5_AFTER_BATTERY,
+  CHAPTER5_AFTER_CLEANING,
+  CHAPTER5_ALVARO_CHAT,
+  CHAPTER5_BETWEEN_TARGETS,
+  CHAPTER5_BORE_CHECK,
+  CHAPTER5_BRIEFING,
+  CHAPTER5_COUNTER_BRIEF,
+  CHAPTER5_EMILIO_CHAT,
+  CHAPTER5_LUCIA_CHAT,
+} from '../src/content/chapter5'
+import {
   CHAPTER3_PAPER,
   CHAPTER4_BOTH_PAPER,
   CHAPTER4_CAREFUL_PAPER,
@@ -128,12 +139,23 @@ const SCRIPTS = [
   CHAPTER4_LEAFLET_INTRO,
   CHAPTER4_LEAFLET_HIDDEN,
   CHAPTER4_LEAFLET_REPORTED,
+  CHAPTER5_BRIEFING,
+  CHAPTER5_BORE_CHECK,
+  CHAPTER5_AFTER_CLEANING,
+  CHAPTER5_BETWEEN_TARGETS,
+  CHAPTER5_COUNTER_BRIEF,
+  CHAPTER5_AFTER_BATTERY,
+  CHAPTER5_ALVARO_CHAT,
+  CHAPTER5_EMILIO_CHAT,
+  CHAPTER5_LUCIA_CHAT,
   ...Object.values(CHAT_SCRIPTS),
 ]
 
 describe('missions', () => {
   it('每个任务的目标方格都由观测数据真实交会得到（提前量任务除外）', () => {
-    for (const mission of MISSION_LIST.filter((item) => item.id !== 'chapter4Round1')) {
+    for (const mission of MISSION_LIST.filter(
+      (item) => item.id !== 'chapter4Round1' && item.id !== 'chapter5Counterattack',
+    )) {
       const points = missionIntersections(mission)
       const correct = correctIntersectionIndex(mission, points)
       expect(points.length, `${mission.id} 应有交点`).toBeGreaterThan(0)
@@ -179,6 +201,10 @@ describe('missions', () => {
       'chapter4West',
       'chapter4East',
       'chapter4Confirmed',
+      'chapter5Opening',
+      'chapter5Fortress',
+      'chapter5Tunnel',
+      'chapter5Counterattack',
     ])
     for (const mission of MISSION_LIST.filter((item) => !multiCandidate.has(item.id))) {
       const points = missionIntersections(mission)
@@ -199,7 +225,7 @@ describe('missions', () => {
     expect(observationTelegram(MISSIONS.stAnton2).body.join('\n')).toContain(
       '该弹药存放点有厚实掩体。建议使用穿甲弹。',
     )
-    expect(MISSIONS.stAntonFlare.ammoOptions).toEqual(['HE', 'STAR'])
+    expect(MISSIONS.stAntonFlare.ammoOptions).toEqual(['HE', 'AP', 'STAR'])
     expect(MISSIONS.stAntonFlare.wrongAmmoBadEnding).toBe(true)
   })
 
@@ -230,7 +256,9 @@ describe('missions', () => {
   })
 
   it('手绘数据与任务观测数据得到相同的正确方格', () => {
-    for (const mission of MISSION_LIST.filter((item) => item.id !== 'chapter4Round1')) {
+    for (const mission of MISSION_LIST.filter(
+      (item) => item.id !== 'chapter4Round1' && item.id !== 'chapter5Counterattack',
+    )) {
       const plots = missionPlots(mission)
       const points = computePlotIntersections(plots)
       const correct = correctPlotIntersectionIndex(mission, points)
@@ -342,6 +370,16 @@ describe('newspapers and files', () => {
       expect(paper.blocks.some((block) => block.title === '圣安东战斗后俘获利伯塔步兵')).toBe(true)
       expect(paper.blocks.some((block) => block.title === '卡冈帝国向利伯塔宣战')).toBe(true)
     }
+  })
+
+  it('第5章包含两发偏弹、三发 AP 堡垒、地道催泪/高爆和补射', () => {
+    expect(MISSIONS.chapter5Opening.shots).toHaveLength(2)
+    expect(MISSIONS.chapter5Opening.shots?.every((shot) => shot.forcedMiss)).toBe(true)
+    expect(MISSIONS.chapter5Fortress.shots).toHaveLength(3)
+    expect(MISSIONS.chapter5Fortress.shots?.every((shot) => shot.requiredAmmo === 'AP')).toBe(true)
+    expect(MISSIONS.chapter5Tunnel.shots?.map((shot) => shot.requiredAmmo)).toEqual(['TEAR', 'HE'])
+    expect(MISSIONS.chapter5Counterattack.targetCell).toBe('D4')
+    expect(MISSIONS.chapter5Counterattack.observerNote).toContain('向东修正 2 格')
   })
 
   it('归档文件都有抬头与正文', () => {

@@ -23,6 +23,9 @@ interface FireControlProps {
   coachName?: string
   showCoach?: boolean
   reconMode?: boolean
+  autoSelectAmmo?: boolean
+  initialAmmo?: AmmoCode
+  onAmmoChange?: (ammo: AmmoCode) => void
   initialPlots?: PlotMap
   reusePlots?: boolean
   onFire?: (cell?: string) => void
@@ -122,6 +125,9 @@ export function FireControl({
   coachName = '卡洛斯',
   showCoach = false,
   reconMode = false,
+  autoSelectAmmo = false,
+  initialAmmo,
+  onAmmoChange,
   initialPlots,
   reusePlots = false,
   onFire,
@@ -145,11 +151,12 @@ export function FireControl({
   const [paused, setPaused] = useState(false)
   const [prefire, setPrefire] = useState(false)
   const [firing, setFiring] = useState(false)
-  const initialAmmo =
-    mission.defaultAmmo ??
-    ((mission.ammoOptions?.length ?? 0) > 1 ? null : mission.ammo)
-  const [selectedAmmo, setSelectedAmmo] = useState<AmmoCode | null>(initialAmmo)
+  const startingAmmo: AmmoCode = autoSelectAmmo
+    ? (mission.defaultAmmo ?? mission.ammo)
+    : (initialAmmo ?? 'HE')
+  const [selectedAmmo, setSelectedAmmo] = useState<AmmoCode | null>(startingAmmo)
   const [shotAmmo, setShotAmmo] = useState<AmmoCode | null>(null)
+  const [shotIndex, setShotIndex] = useState(0)
   const [countdown, setCountdown] = useState<number | null>(null)
   const [confirmed, setConfirmed] = useState<'hit' | 'miss' | 'ineffective' | null>(null)
   const [radioOpen, setRadioOpen] = useState(false)
@@ -167,6 +174,10 @@ export function FireControl({
   const plottedCount = Object.keys(plots).length
   const plotIntersections = computePlotIntersections(plots)
   const reconReady = plotIntersections.length >= 2
+  const sequence = mission.shots ?? []
+  const sequenced = sequence.length > 0
+  const currentShot = sequenced ? sequence[shotIndex] : undefined
+  const requiredAmmo = currentShot?.requiredAmmo ?? mission.requiredAmmo
   const busy =
     paused || prefire || firing || countdown !== null || radioOpen || badEndingKind !== null
   const drawingEnabled = telegramRead && !busy && !directCoordinate
@@ -199,8 +210,8 @@ export function FireControl({
         setRadioOpen(true)
         return
       }
-      if (shotAmmo && mission.requiredAmmo && shotAmmo !== mission.requiredAmmo) {
-        if (mission.wrongAmmoBadEnding) {
+      if (shotAmmo && requiredAmmo && shotAmmo !== requiredAmmo) {
+        if (mission.wrongAmmoBadEnding && !sequenced) {
           setBadEndingKind('ammo')
           return
         }
@@ -216,7 +227,7 @@ export function FireControl({
     return () => window.clearTimeout(timer)
   }, [countdown])
 
-  const resetShot = () => {
+  const resetShot = (keepTarget = false) => {
     setCountdown(null)
     setConfirmed(null)
     setFiredCell(null)
@@ -225,7 +236,7 @@ export function FireControl({
     setImpactCell(null)
     setFiring(false)
     setPrefire(false)
-    setTyped('')
+    if (!keepTarget) setTyped('')
     setMobileGuideOpen(false)
   }
 
@@ -233,11 +244,26 @@ export function FireControl({
     audio.playSfx('button', { volume: 0.5 })
     setRadioOpen(false)
     if (confirmed === 'ineffective') {
-      resetShot()
-      notify(mission.wrongAmmoLine ?? '未有效杀伤。请检查弹种。')
+      resetShot(sequenced)
+      notify(currentShot?.wrongAmmoLine ?? mission.wrongAmmoLine ?? '未有效杀伤。请检查弹种。')
       return
     }
     if (confirmed === 'miss') {
+      if (sequenced) {
+        if (currentShot?.forcedMiss) {
+          const next = shotIndex + 1
+          if (next >= sequence.length) {
+            onFire?.(firedCell ?? mission.targetCell)
+          } else {
+            setShotIndex(next)
+            resetShot(true)
+          }
+          return
+        }
+        resetShot(true)
+        notify('未命中。重新瞄准。')
+        return
+      }
       const next = missStreak + 1
       setMissStreak(next)
       if (next >= 3) {
@@ -248,6 +274,16 @@ export function FireControl({
       notify(`未命中 ${next}/3。重新瞄准。`)
       return
     }
+    if (sequenced) {
+      const next = shotIndex + 1
+      if (next >= sequence.length) {
+        onFire?.(firedCell ?? mission.targetCell)
+        return
+      }
+      setShotIndex(next)
+      resetShot(true)
+      return
+    }
     onFire?.(firedCell ?? mission.targetCell)
   }
 
@@ -255,10 +291,7 @@ export function FireControl({
     if (badEndingKind === 'misses') setMissStreak(2)
     setBadEndingKind(null)
     resetShot()
-    setSelectedAmmo(
-      mission.defaultAmmo ??
-        ((mission.ammoOptions?.length ?? 0) > 1 ? null : mission.ammo),
-    )
+    setSelectedAmmo(startingAmmo)
     notify(
       badEndingKind === 'ammo'
         ? '回到开火之前。先选择正确弹种。'
@@ -291,6 +324,7 @@ export function FireControl({
     const available = (mission.ammoOptions ?? [mission.ammo]).includes(code)
     if (!available) return
     setSelectedAmmo(code)
+    onAmmoChange?.(code)
     setNoticeLine('')
     setCoachLine(`弹种已选：${AMMO_BY_CODE[code].code} / ${AMMO_BY_CODE[code].name}。`)
     audio.playSfx('button', { volume: 0.3 })
@@ -477,7 +511,7 @@ export function FireControl({
       onIntercept?.()
       return
     }
-    startFire(typed, isMiss, selectedAmmo)
+    startFire(typed, isMiss || currentShot?.forcedMiss === true, selectedAmmo)
   }
 
   const canSubmit =
@@ -500,6 +534,11 @@ export function FireControl({
         <div className="fire-header-mission">
           <span>{mission.title}</span>
           <strong>{mission.orderCode}</strong>
+          {sequenced ? (
+            <em className="fire-shot-counter">
+              第 {shotIndex + 1} / {sequence.length} 发
+            </em>
+          ) : null}
         </div>
         <div className="fire-header-ammo">
           <span>当前弹种</span>
@@ -787,23 +826,27 @@ export function FireControl({
         <div className="fire-radio">
           <div className="fire-radio-card">
             <div className="fire-radio-kicker">INCOMING / 前沿观察哨</div>
-            <strong>A 哨 · 托马斯</strong>
+            <strong>{mission.observerSignature ?? 'A 哨 · 托马斯'}</strong>
             <p>
               {confirmed === 'miss'
-                ? '确认未命中。'
+                ? (currentShot?.line ?? '确认未命中。')
                 : confirmed === 'ineffective'
-                  ? (mission.wrongAmmoLine ?? '命中。未有效杀伤。')
-                  : (mission.confirmationLine ?? '确认命中。')}
+                  ? (currentShot?.wrongAmmoLine ?? mission.wrongAmmoLine ?? '命中。未有效杀伤。')
+                  : (currentShot?.line ?? mission.confirmationLine ?? '确认命中。')}
             </p>
             <span>埃米利奥接收</span>
             <button type="button" className="btn btn-primary fire-radio-continue" onClick={finishMission}>
-              {confirmed === 'miss'
-                ? missStreak + 1 >= 3
-                  ? '继续'
-                  : '重新瞄准'
-                : confirmed === 'ineffective'
-                  ? '重新瞄准'
-                  : '继续'}
+              {confirmed === 'ineffective'
+                ? '重新瞄准'
+                : sequenced
+                  ? shotIndex + 1 >= sequence.length
+                    ? '继续'
+                    : '下一发'
+                  : confirmed === 'miss'
+                    ? missStreak + 1 >= 3
+                      ? '继续'
+                      : '重新瞄准'
+                    : '继续'}
             </button>
           </div>
         </div>
