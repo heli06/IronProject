@@ -52,6 +52,10 @@ export function App() {
   const [debugPrologueStage, setDebugPrologueStage] = useState<'afterMission1' | null>(null)
   const [chapterReplay, setChapterReplay] = useState(false)
   const [viewEndingId, setViewEndingId] = useState<EndingId | null>(null)
+  const skipDialogue =
+    chapterReplay ||
+    save.progress?.completed === true ||
+    (save.progress?.endings?.length ?? 0) > 0
 
   useEffect(() => {
     const unlock = () => audio.unlock()
@@ -365,47 +369,49 @@ export function App() {
           onExitToTitle={handlePrologueExit}
           onOpenSettings={() => setSettingsOpen(true)}
           initialStageOverride={debugPrologueStage ?? undefined}
+          canSkip={skipDialogue}
         />
       ) : null}
       {scene === 'chapter1' ? (
         <Chapter1Scene
           onComplete={handleChapter1Complete}
           onExitToTitle={handlePrologueExit}
-          canSkip={chapterReplay}
+          canSkip={skipDialogue}
         />
       ) : null}
       {scene === 'chapter2' ? (
         <Chapter2Scene
           onComplete={handleChapter2Complete}
           onExitToTitle={handlePrologueExit}
-          canSkip={chapterReplay}
+          canSkip={skipDialogue}
         />
       ) : null}
       {scene === 'chapter3' ? (
         <Chapter3Scene
           onComplete={handleChapter3Complete}
           onExitToTitle={handlePrologueExit}
-          canSkip={chapterReplay}
+          canSkip={skipDialogue}
         />
       ) : null}
       {scene === 'chapter4' ? (
         <Chapter4Scene
           onComplete={handleChapter4Complete}
           onExitToTitle={handlePrologueExit}
-          canSkip={chapterReplay}
+          canSkip={skipDialogue}
         />
       ) : null}
       {scene === 'chapter5' ? (
         <Chapter5Scene
           onComplete={handleChapter5Complete}
           onExitToTitle={handlePrologueExit}
-          canSkip={chapterReplay}
+          canSkip={skipDialogue}
         />
       ) : null}
       {scene === 'chapter6' ? (
         <Chapter6Scene
           onComplete={handleChapter6Complete}
           onExitToTitle={handlePrologueExit}
+          canSkip={skipDialogue}
         />
       ) : null}
       {scene === 'ending' ? (

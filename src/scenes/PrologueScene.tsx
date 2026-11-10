@@ -67,6 +67,7 @@ interface PrologueSceneProps {
   onExitToTitle: () => void
   onOpenSettings: () => void
   initialStageOverride?: Stage
+  canSkip?: boolean
 }
 
 export function PrologueScene({
@@ -74,6 +75,7 @@ export function PrologueScene({
   onExitToTitle,
   onOpenSettings,
   initialStageOverride,
+  canSkip = false,
 }: PrologueSceneProps) {
   const { save, setProgress, updateSettings } = useGameSave()
   const initialStage = useMemo<Stage>(() => {
@@ -150,6 +152,31 @@ export function PrologueScene({
     },
     [stageVisible],
   )
+
+  const handleSkip = () => {
+    if (stage === 'opening' || stage === 'tutorialBriefing') {
+      setStage('mission1')
+      return
+    }
+    if (stage === 'afterMission1') {
+      setStage('mission2')
+      return
+    }
+    if (stage === 'afterMission2') {
+      saveCheckpoint('freeroam')
+      setStage('freeRoam')
+      return
+    }
+    if (stage === 'hospitalBriefing') {
+      saveCheckpoint('hospital_ready')
+      setStage('hospitalMission')
+      return
+    }
+    if (stage === 'nightIntro') {
+      saveCheckpoint('newspaper')
+      setStage('nightPaper')
+    }
+  }
 
   const handleDialogueComplete = () => {
     setCurrentSpeaker(null)
@@ -308,6 +335,11 @@ export function PrologueScene({
             <span className="prologue-location">铁巢 · 石桥镇外</span>
           </div>
           <div className="top-actions prologue-top-actions">
+            {canSkip && script ? (
+              <button type="button" className="btn btn-small chapter-skip-btn" onClick={handleSkip}>
+                跳过对话 →
+              </button>
+            ) : null}
             <button
               type="button"
               className="btn btn-small prologue-file-btn"

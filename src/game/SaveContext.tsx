@@ -241,7 +241,9 @@ export function SaveProvider({ children }: { children: ReactNode }) {
   )
 
   const startNewGame = useCallback(async () => {
-    await setProgress(createProgress('letter'))
+    const progress = createProgress('letter')
+    progress.endings = saveRef.current.progress?.endings ?? []
+    await setProgress(progress)
   }, [setProgress])
 
   const clearProgress = useCallback(async () => {

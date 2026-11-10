@@ -53,6 +53,7 @@ type Stage =
 interface Chapter6SceneProps {
   onComplete: () => void
   onExitToTitle: () => void
+  canSkip?: boolean
 }
 
 const ALVARO_RESULT_SCRIPTS = {
@@ -61,7 +62,11 @@ const ALVARO_RESULT_SCRIPTS = {
   witness: CHAPTER6_ALVARO_WITNESS,
 } as const
 
-export function Chapter6Scene({ onComplete, onExitToTitle }: Chapter6SceneProps) {
+export function Chapter6Scene({
+  onComplete,
+  onExitToTitle,
+  canSkip = false,
+}: Chapter6SceneProps) {
   const { save, setProgress } = useGameSave()
   const flags = save.progress?.flags ?? DEFAULT_FLAGS
   const canFullUprising = flags.goodwill >= 3 && !flags.luciaReported
@@ -208,6 +213,52 @@ export function Chapter6Scene({ onComplete, onExitToTitle }: Chapter6SceneProps)
         break
       default:
         break
+    }
+  }
+
+  const handleSkip = () => {
+    if (stage === 'luciaNight' || stage === 'command') {
+      if (canFullUprising) {
+        void saveChapter('chapter6_door')
+        setStage('doorChoice')
+      } else {
+        void saveChapter('chapter6_solo')
+        setStage('soloDecision')
+      }
+      return
+    }
+    if (stage === 'uprising') {
+      void saveChapter('chapter6_judgment')
+      setStage('judgment')
+      return
+    }
+    if (stage === 'alvaroResult' || stage === 'defense') {
+      void saveChapter('chapter6_last_stand')
+      setStage('lastStand')
+      return
+    }
+    if (stage === 'soloOrder') {
+      void saveChapter('chapter6_solo')
+      setStage('soloDecision')
+      return
+    }
+    if (stage === 'soloPistol') {
+      setStage('soloPistolChoice')
+      return
+    }
+    if (stage === 'soloContact') {
+      void saveChapter('chapter6_last_stand')
+      setStage('lastStand')
+      return
+    }
+    if (stage === 'conflict') {
+      void saveChapter('chapter6_conflict')
+      setStage('conflictChoice')
+      return
+    }
+    if (stage === 'noPistol') {
+      setBadReturnStage('soloDecision')
+      setStage('bad')
     }
   }
 
@@ -536,6 +587,11 @@ export function Chapter6Scene({ onComplete, onExitToTitle }: Chapter6SceneProps)
             <span className="prologue-location">王历四十七年 · 十月六日</span>
           </div>
           <div className="top-actions prologue-top-actions">
+            {canSkip && script ? (
+              <button type="button" className="btn btn-small chapter-skip-btn" onClick={handleSkip}>
+                跳过对话 →
+              </button>
+            ) : null}
             <button type="button" className="btn btn-small" onClick={onExitToTitle}>
               返回标题
             </button>
