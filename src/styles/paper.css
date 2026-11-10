@@ -25,6 +25,24 @@
   padding: 6px 4px 12px;
 }
 
+.paper-overlay-close {
+  position: fixed;
+  top: calc(18px + var(--safe-top));
+  right: max(18px, env(safe-area-inset-right, 0px));
+  z-index: 330;
+  width: 34px;
+  height: 34px;
+  border: 1px solid rgba(199, 154, 90, 0.34);
+  background: rgba(13, 11, 9, 0.82);
+  color: var(--brass-bright);
+  cursor: pointer;
+}
+
+.paper-overlay-close:hover {
+  border-color: var(--brass-bright);
+  background: rgba(35, 28, 19, 0.94);
+}
+
 .paper-actions {
   flex: 0 0 auto;
   display: flex;

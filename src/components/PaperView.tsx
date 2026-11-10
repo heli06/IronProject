@@ -32,6 +32,21 @@ export function PaperContent({ doc, className = '' }: { doc: PaperDoc; className
   )
 }
 
+function OverlayClose({ onClose }: { onClose: () => void }) {
+  return (
+    <button
+      type="button"
+      className="icon-btn paper-overlay-close"
+      onClick={onClose}
+      aria-label="关闭"
+    >
+      <svg width="15" height="15" viewBox="0 0 15 15" aria-hidden="true">
+        <path d="M2 2l11 11M13 2L2 13" stroke="currentColor" strokeWidth="1.3" />
+      </svg>
+    </button>
+  )
+}
+
 interface PaperReadOverlayProps {
   doc: PaperDoc
   onClose: () => void
@@ -53,6 +68,7 @@ export function PaperReadOverlay({
 
   return (
     <div className="paper-overlay" role="dialog" aria-modal="true" aria-label={doc.title}>
+      <OverlayClose onClose={onClose} />
       <div className="paper-scroll">
         <PaperContent doc={doc} />
       </div>
@@ -108,6 +124,7 @@ export function NewspaperView({ paper, onClose, closeLabel = '放下报纸' }: N
 
   return (
     <div className="paper-overlay newspaper-overlay" role="dialog" aria-modal="true" aria-label={paper.headline}>
+      <OverlayClose onClose={onClose} />
       <div className="paper-scroll">
         <article className="newspaper">
           {paper.stamp ? <div className="newspaper-stamp">{paper.stamp}</div> : null}

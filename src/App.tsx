@@ -4,6 +4,7 @@ import { audio } from './game/audio'
 import { DEFAULT_FLAGS, flagsForChapterStart } from './game/save'
 import type { EndingId, SceneId } from './game/types'
 import { BootScreen } from './components/BootScreen'
+import { DebugPanel } from './components/DebugPanel'
 import { TitleScene } from './scenes/TitleScene'
 import { LetterScene } from './scenes/LetterScene'
 import { CinematicScene } from './scenes/CinematicScene'
@@ -20,9 +21,7 @@ import { AboutPanel } from './components/AboutPanel'
 import { FireControl } from './components/FireControl'
 import { MISSIONS } from './content/missions'
 
-const DEBUG_ENABLED =
-  import.meta.env.DEV &&
-  new URLSearchParams(window.location.search).get('debug') === '1'
+const DEBUG_ENABLED = new URLSearchParams(window.location.search).get('debug') === '1'
 
 const REPLAY_KEY = 'beneath-the-turret:replay'
 
@@ -49,6 +48,7 @@ export function App() {
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [aboutOpen, setAboutOpen] = useState(false)
   const [debugFireOpen, setDebugFireOpen] = useState(false)
+  const [debugPanelOpen, setDebugPanelOpen] = useState(false)
   const [debugPrologueStage, setDebugPrologueStage] = useState<'afterMission1' | null>(null)
   const [chapterReplay, setChapterReplay] = useState(false)
   const [viewEndingId, setViewEndingId] = useState<EndingId | null>(null)
@@ -437,7 +437,17 @@ export function App() {
           >
             DEBUG · 直接第1章
           </button>
+          <button
+            type="button"
+            className="debug-entry"
+            onClick={() => setDebugPanelOpen(true)}
+          >
+            DEBUG · 旗标调整
+          </button>
         </div>
+      ) : null}
+      {DEBUG_ENABLED ? (
+        <DebugPanel open={debugPanelOpen} onClose={() => setDebugPanelOpen(false)} />
       ) : null}
       <div className="grain" aria-hidden="true" />
     </div>
