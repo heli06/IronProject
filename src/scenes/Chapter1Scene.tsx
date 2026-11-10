@@ -121,6 +121,8 @@ export function Chapter1Scene({
     const nextFlags: StoryFlags = {
       ...flags,
       mariaFate: directHit ? 'killed' : 'injured',
+      mariaSaved: !directHit,
+      goodwill: flags.goodwill + (directHit ? 0 : 1),
     }
     if (directHit) {
       await saveChapter('chapter1_aftermath', nextFlags)

@@ -53,10 +53,13 @@ export function observationTelegram(mission: Mission): PaperDoc {
     byPost.set(observation.post, values)
   }
 
+  const directTargets = mission.shotTargets?.length
+    ? mission.shotTargets.join('、')
+    : mission.directCoordinate
   const body = mission.directCoordinate
     ? [
         '铁巢炮组：',
-        `固定目标在 ${mission.directCoordinate}。`,
+        `固定目标在 ${directTargets}。`,
         `建议弹种：${mission.recommendedAmmoText ?? mission.ammo}。`,
         '以上。',
       ]

@@ -27,6 +27,8 @@ export const DEFAULT_FLAGS: StoryFlags = {
   luciaReported: false,
   mariaFate: 'unknown',
   chapter4FiredBoth: false,
+  chapter6Ending: null,
+  alvaroFate: 'none',
 }
 
 const CHECKPOINTS: Checkpoint[] = [
@@ -86,6 +88,18 @@ const CHECKPOINTS: Checkpoint[] = [
   'chapter5_counter',
   'chapter5_free',
   'chapter5_done',
+  'chapter6',
+  'chapter6_night',
+  'chapter6_command',
+  'chapter6_door',
+  'chapter6_uprising',
+  'chapter6_judgment',
+  'chapter6_last_stand',
+  'chapter6_solo',
+  'chapter6_conflict',
+  'chapter6_general',
+  'chapter6_royal',
+  'chapter6_done',
 ]
 
 const TEXT_SPEEDS: TextSpeed[] = ['slow', 'normal', 'fast']
@@ -114,6 +128,7 @@ export function createProgress(checkpoint: Checkpoint = 'letter'): Progress {
     checkpoint,
     flags: { ...DEFAULT_FLAGS },
     completed: checkpoint === 'completed',
+    endings: [],
   }
 }
 
@@ -176,6 +191,20 @@ function normalizeFlags(input: unknown): StoryFlags {
         ? input.mariaFate
         : 'unknown',
     chapter4FiredBoth: input.chapter4FiredBoth === true,
+    chapter6Ending:
+      input.chapter6Ending === 'celebrated' ||
+      input.chapter6Ending === 'conquered' ||
+      input.chapter6Ending === 'uprising'
+        ? input.chapter6Ending
+        : null,
+    alvaroFate:
+      input.alvaroFate === 'bound' ||
+      input.alvaroFate === 'dead' ||
+      input.alvaroFate === 'witness' ||
+      input.alvaroFate === 'retired' ||
+      input.alvaroFate === 'promoted'
+        ? input.alvaroFate
+        : 'none',
   }
 }
 
@@ -195,10 +224,17 @@ export function normalizeSave(input: unknown): SaveData {
     const checkpoint = isCheckpoint(input.progress.checkpoint)
       ? input.progress.checkpoint
       : 'opening'
+    const endings = Array.isArray(input.progress.endings)
+      ? input.progress.endings.filter(
+          (item): item is 'celebrated' | 'conquered' | 'uprising' =>
+            item === 'celebrated' || item === 'conquered' || item === 'uprising',
+        )
+      : []
     progress = {
       checkpoint,
       flags: normalizeFlags(input.progress.flags),
       completed: input.progress.completed === true || checkpoint === 'completed',
+      endings,
     }
   }
 
@@ -286,6 +322,18 @@ export const checkpointLabels: Record<Checkpoint, string> = {
   chapter5_counter: '第5章 · 反冲锋',
   chapter5_free: '第5章 · 自由活动',
   chapter5_done: '第5章完成',
+  chapter6: '第6章 · 最后一夜',
+  chapter6_night: '第6章 · 露西亚摊牌',
+  chapter6_command: '第6章 · 总攻命令',
+  chapter6_door: '第6章 · 侧门',
+  chapter6_uprising: '第6章 · 控制铁巢',
+  chapter6_judgment: '第6章 · 审判',
+  chapter6_last_stand: '第6章 · 最后三炮',
+  chapter6_solo: '第6章 · 单人起义',
+  chapter6_conflict: '第6章 · 命令冲突',
+  chapter6_general: '第6章 · 最后炮击',
+  chapter6_royal: '第6章 · 白色炮弹',
+  chapter6_done: '第6章完成',
 }
 
 export function checkpointLabel(checkpoint: Checkpoint): string {

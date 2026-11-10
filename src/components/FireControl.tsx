@@ -32,6 +32,7 @@ interface FireControlProps {
   reusePlots?: boolean
   onFire?: (cell?: string) => void
   onReport?: (plots: PlotMap) => void
+  onTimeout?: () => void
   onIntercept?: () => void
   onExitToTitle?: () => void
   interceptDone?: boolean
@@ -135,6 +136,7 @@ export function FireControl({
   reusePlots = false,
   onFire,
   onReport,
+  onTimeout,
   onIntercept,
   onExitToTitle,
   interceptDone = false,
@@ -160,6 +162,8 @@ export function FireControl({
   const [selectedAmmo, setSelectedAmmo] = useState<AmmoCode | null>(startingAmmo)
   const [shotAmmo, setShotAmmo] = useState<AmmoCode | null>(null)
   const [shotIndex, setShotIndex] = useState(0)
+  const [timeLeft, setTimeLeft] = useState<number | null>(mission.timeLimitSeconds ?? null)
+  const timeoutHandledRef = useRef(false)
   const [countdown, setCountdown] = useState<number | null>(null)
   const [confirmed, setConfirmed] = useState<'hit' | 'miss' | 'ineffective' | null>(null)
   const [radioOpen, setRadioOpen] = useState(false)
@@ -189,6 +193,7 @@ export function FireControl({
   const sequence = mission.shots ?? []
   const sequenced = sequence.length > 0
   const currentShot = sequenced ? sequence[shotIndex] : undefined
+  const targetForShot = mission.shotTargets?.[shotIndex] ?? mission.targetCell
   const requiredAmmo = currentShot?.requiredAmmo ?? mission.requiredAmmo
   const busy =
     paused || prefire || firing || countdown !== null || radioOpen || badEndingKind !== null
@@ -212,6 +217,18 @@ export function FireControl({
     setPaused(false)
     setCoachLine('确认无误。开火。')
   }, [interceptDone])
+
+  useEffect(() => {
+    if (!mission.timeLimitSeconds || !telegramRead || timeLeft === null) return
+    if (timeLeft <= 0) {
+      if (timeoutHandledRef.current) return
+      timeoutHandledRef.current = true
+      onTimeout?.()
+      return
+    }
+    const timer = window.setTimeout(() => setTimeLeft((value) => (value === null ? null : value - 1)), 1000)
+    return () => window.clearTimeout(timer)
+  }, [mission.timeLimitSeconds, onTimeout, telegramRead, timeLeft])
 
   useEffect(() => {
     if (countdown === null) return
@@ -265,10 +282,10 @@ export function FireControl({
         if (currentShot?.forcedMiss) {
           const next = shotIndex + 1
           if (next >= sequence.length) {
-            onFire?.(firedCell ?? mission.targetCell)
+            onFire?.(firedCell ?? targetForShot)
           } else {
             setShotIndex(next)
-            resetShot(true)
+            resetShot(!mission.shotTargets)
           }
           return
         }
@@ -289,14 +306,14 @@ export function FireControl({
     if (sequenced) {
       const next = shotIndex + 1
       if (next >= sequence.length) {
-        onFire?.(firedCell ?? mission.targetCell)
+        onFire?.(firedCell ?? targetForShot)
         return
       }
       setShotIndex(next)
-      resetShot(true)
+      resetShot(!mission.shotTargets)
       return
     }
-    onFire?.(firedCell ?? mission.targetCell)
+    onFire?.(firedCell ?? targetForShot)
   }
 
   const rewindBeforeFire = () => {
@@ -434,7 +451,7 @@ export function FireControl({
     if (busy) return
     setPlots(missionPlots(mission))
     setTelegramRead(true)
-    setTyped(mission.targetCell)
+    setTyped(targetForShot)
     setErrors(0)
     setShowHint(false)
     setImpactCell(null)
@@ -485,7 +502,7 @@ export function FireControl({
   }
 
   const startFire = (
-    cell: string = mission.targetCell,
+    cell: string = targetForShot,
     miss = false,
     ammo: AmmoCode | null = selectedAmmo,
   ) => {
@@ -533,7 +550,7 @@ export function FireControl({
       notify('先选择弹种，再提交。')
       return
     }
-    const isMiss = !(mission.acceptedCells ?? [mission.targetCell]).includes(typed)
+    const isMiss = !(mission.acceptedCells ?? [targetForShot]).includes(typed)
     if (isMiss && !allowMiss) {
       const nextErrors = errors + 1
       setErrors(nextErrors)
@@ -572,6 +589,11 @@ export function FireControl({
         <div className="fire-header-mission">
           <span>{mission.title}</span>
           <strong>{mission.orderCode}</strong>
+          {mission.timeLimitSeconds && telegramRead ? (
+            <em className={`fire-shot-counter ${timeLeft !== null && timeLeft <= 15 ? 'is-danger' : ''}`}>
+              {timeLeft ?? 0}s
+            </em>
+          ) : null}
         </div>
         <div className="fire-header-ammo">
           <span>当前弹种</span>
@@ -584,7 +606,9 @@ export function FireControl({
           <div className="fire-report-block">
             <div className="fire-side-label">任务目标</div>
             <strong>{mission.targetDisplay}</strong>
-            <span>{mission.orderCode} · 坐标由观察哨确定</span>
+            <span>
+              {mission.orderCode} · 当前坐标 {telegramRead ? targetForShot : '—'}
+            </span>
           </div>
 
           <button

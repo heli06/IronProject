@@ -14,6 +14,9 @@ import {
   CHAPTER5_COUNTER_BRIEF,
   CHAPTER5_EMILIO_CHAT,
   CHAPTER5_LUCIA_CHAT,
+  CHAPTER5_LUCIA_MARIA_CHAT,
+  CHAPTER5_LUCIA_MARIA_NEUTRAL_CHAT,
+  CHAPTER5_LUCIA_NEUTRAL_CHAT,
 } from '../content/chapter5'
 import { MISSIONS } from '../content/missions'
 import { MOUNTAIN_MAP } from '../content/map'
@@ -50,9 +53,12 @@ const CHAPTER5_CHAT_SCRIPTS = {
   alvaro: CHAPTER5_ALVARO_CHAT,
   emilio: CHAPTER5_EMILIO_CHAT,
   lucia: CHAPTER5_LUCIA_CHAT,
+  luciaMaria: CHAPTER5_LUCIA_MARIA_CHAT,
+  luciaNeutral: CHAPTER5_LUCIA_NEUTRAL_CHAT,
+  luciaMariaNeutral: CHAPTER5_LUCIA_MARIA_NEUTRAL_CHAT,
 } as const
 
-const CHAPTER5_CHAT_IDS: SpeakerId[] = ['alvaro', 'emilio', 'lucia']
+type Chapter5ChatId = keyof typeof CHAPTER5_CHAT_SCRIPTS
 
 const SCRIPTS = {
   briefing: CHAPTER5_BRIEFING,
@@ -104,6 +110,25 @@ export function Chapter5Scene({ onComplete, onExitToTitle, canSkip = false }: Ch
   const [paperOpen, setPaperOpen] = useState(false)
   const flags = save.progress?.flags ?? DEFAULT_FLAGS
   const script = SCRIPTS[stage as keyof typeof SCRIPTS]
+  const canFullUprising = flags.goodwill >= 3 && !flags.luciaReported
+  const mariaAlive = flags.mariaSaved || flags.mariaFate === 'injured'
+  const luciaChatId: Chapter5ChatId = flags.luciaReported
+    ? 'luciaNeutral'
+    : canFullUprising
+      ? mariaAlive
+        ? 'luciaMaria'
+        : 'lucia'
+      : mariaAlive
+        ? 'luciaMariaNeutral'
+        : 'luciaNeutral'
+  const chatIds: SpeakerId[] = flags.luciaReported
+    ? ['alvaro', 'emilio']
+    : ['alvaro', 'emilio', 'lucia']
+  const chatScript = chat
+    ? chat === 'lucia'
+      ? CHAPTER5_CHAT_SCRIPTS[luciaChatId]
+      : CHAPTER5_CHAT_SCRIPTS[chat]
+    : null
 
   useEffect(() => {
     audio.startAmbience('hum')
@@ -182,6 +207,7 @@ export function Chapter5Scene({ onComplete, onExitToTitle, canSkip = false }: Ch
 
   const openChat = (id: SpeakerId) => {
     if (stage !== 'freeRoam' || !(id in CHAPTER5_CHAT_SCRIPTS)) return
+    if (id === 'lucia' && flags.luciaReported) return
     setCurrentSpeaker(null)
     setChat(id as ChatId)
   }
@@ -226,7 +252,7 @@ export function Chapter5Scene({ onComplete, onExitToTitle, canSkip = false }: Ch
         <div className="ending-rule" />
         <div className="ending-sub">完</div>
         <button type="button" className="btn btn-primary" onClick={onComplete}>
-          返回标题
+          进入第6章
         </button>
       </section>
     )
@@ -346,13 +372,19 @@ export function Chapter5Scene({ onComplete, onExitToTitle, canSkip = false }: Ch
           <ul className="objective-list">
             <li>读一读今天的报纸</li>
             <li>和炮组聊聊</li>
-            <li>露西亚似乎有话要说</li>
+            <li>
+              {flags.luciaReported
+                ? '露西亚已被调离炮组'
+                : canFullUprising
+                  ? '露西亚似乎有话要说'
+                  : '补给已经送到'}
+            </li>
           </ul>
         </aside>
 
         <CharacterStrip
           layout="vertical"
-          ids={CHAPTER5_CHAT_IDS}
+          ids={chatIds}
           activeSpeaker={currentSpeaker}
           talkedTo={talkedTo}
           onSelect={openChat}
@@ -370,7 +402,9 @@ export function Chapter5Scene({ onComplete, onExitToTitle, canSkip = false }: Ch
           >
             结束自由活动
           </button>
-          <span className="free-roam-note">露西亚还在炮塔门口</span>
+          <span className="free-roam-note">
+            {flags.luciaReported ? '露西亚已经不在炮组' : '炮塔里还剩几个人'}
+          </span>
         </div>
 
         <FileRack
@@ -388,10 +422,10 @@ export function Chapter5Scene({ onComplete, onExitToTitle, canSkip = false }: Ch
           />
         ) : null}
 
-        {chat ? (
+        {chatScript ? (
           <DialogueBox
             key={`ch5-chat-${chat}`}
-            script={CHAPTER5_CHAT_SCRIPTS[chat]}
+            script={chatScript}
             variant="chat"
             active
             onLine={(line) => setCurrentSpeaker(line.speaker)}

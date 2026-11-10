@@ -1,0 +1,554 @@
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { audio } from '../game/audio'
+import { useGameSave } from '../game/SaveContext'
+import { DEFAULT_FLAGS } from '../game/save'
+import type { AlvaroFate, Checkpoint, EndingId, StoryFlags } from '../game/types'
+import {
+  CHAPTER6_ALVARO_BOUND,
+  CHAPTER6_ALVARO_KILLED,
+  CHAPTER6_ALVARO_WITNESS,
+  CHAPTER6_COMMAND,
+  CHAPTER6_CONFLICT,
+  CHAPTER6_NO_LUCIA_COMMAND,
+  CHAPTER6_NO_PISTOL,
+  CHAPTER6_SOLO_CONTACT,
+  CHAPTER6_SOLO_CONTACT_NO_LUCIA,
+  CHAPTER6_SOLO_ORDER,
+  CHAPTER6_SOLO_PISTOL,
+  CHAPTER6_UPRISING,
+  CHAPTER6_UPRISING_DEFENSE,
+  chapter6LuciaNight,
+} from '../content/chapter6'
+import { MISSIONS } from '../content/missions'
+import { ALTAMIRA_MAP } from '../content/map'
+import { DialogueBox } from '../components/DialogueBox'
+import { FireControl } from '../components/FireControl'
+import { SceneSubtitleTransition } from '../components/SceneSubtitleTransition'
+import { EndingScene } from './EndingScene'
+import bgTurret from '../../assets/images/bg-turret.webp'
+
+type Stage =
+  | 'title'
+  | 'luciaNight'
+  | 'command'
+  | 'doorChoice'
+  | 'uprising'
+  | 'judgment'
+  | 'alvaroResult'
+  | 'defense'
+  | 'lastStand'
+  | 'soloOrder'
+  | 'soloDecision'
+  | 'soloPistol'
+  | 'soloPistolChoice'
+  | 'noPistol'
+  | 'soloContact'
+  | 'conflict'
+  | 'conflictChoice'
+  | 'generalBarrage'
+  | 'royalStrike'
+  | 'bad'
+  | 'ending'
+
+interface Chapter6SceneProps {
+  onComplete: () => void
+  onExitToTitle: () => void
+}
+
+const ALVARO_RESULT_SCRIPTS = {
+  bound: CHAPTER6_ALVARO_BOUND,
+  killed: CHAPTER6_ALVARO_KILLED,
+  witness: CHAPTER6_ALVARO_WITNESS,
+} as const
+
+export function Chapter6Scene({ onComplete, onExitToTitle }: Chapter6SceneProps) {
+  const { save, setProgress } = useGameSave()
+  const flags = save.progress?.flags ?? DEFAULT_FLAGS
+  const canFullUprising = flags.goodwill >= 3 && !flags.luciaReported
+  const mariaAlive = flags.mariaSaved || flags.mariaFate === 'injured'
+  const luciaNight = useMemo(() => chapter6LuciaNight(mariaAlive), [mariaAlive])
+
+  const initialStage = (() => {
+    switch (save.progress?.checkpoint) {
+      case 'chapter6_night':
+        return canFullUprising ? 'luciaNight' : 'command'
+      case 'chapter6_command':
+        return 'command'
+      case 'chapter6_door':
+        return canFullUprising ? 'doorChoice' : 'soloOrder'
+      case 'chapter6_uprising':
+        return 'uprising'
+      case 'chapter6_judgment':
+        return 'judgment'
+      case 'chapter6_last_stand':
+        return 'lastStand'
+      case 'chapter6_solo':
+        return 'soloOrder'
+      case 'chapter6_conflict':
+        return 'conflict'
+      case 'chapter6_general':
+        return 'generalBarrage'
+      case 'chapter6_royal':
+        return 'royalStrike'
+      case 'chapter6_done':
+        return 'ending'
+      default:
+        return 'title'
+    }
+  })()
+
+  const [stage, setStage] = useState<Stage>(initialStage)
+  const [alvaroResult, setAlvaroResult] = useState<keyof typeof ALVARO_RESULT_SCRIPTS>('bound')
+  const [selectedAlvaroFate, setSelectedAlvaroFate] = useState<AlvaroFate>('none')
+  const [endingId, setEndingId] = useState<EndingId>(flags.chapter6Ending ?? 'uprising')
+  const [badReturnStage, setBadReturnStage] = useState<Stage>('lastStand')
+  const [pistolTime, setPistolTime] = useState(3)
+
+  const saveChapter = useCallback(
+    async (checkpoint: Checkpoint, nextFlags: StoryFlags = flags) => {
+      await setProgress({ checkpoint, flags: { ...nextFlags }, completed: false })
+    },
+    [flags, setProgress],
+  )
+
+  useEffect(() => {
+    audio.startAmbience('hum')
+    audio.playBgm('depot', { level: 0.36 })
+  }, [])
+
+  useEffect(() => {
+    if (stage !== 'soloPistolChoice') return
+    setPistolTime(3)
+    const timer = window.setInterval(() => {
+      setPistolTime((value) => Math.max(0, value - 1))
+    }, 1000)
+    return () => window.clearInterval(timer)
+  }, [stage])
+
+  useEffect(() => {
+    if (stage === 'soloPistolChoice' && pistolTime <= 0) {
+      setBadReturnStage('soloPistolChoice')
+      setStage('bad')
+    }
+  }, [pistolTime, stage])
+
+  const script =
+    stage === 'luciaNight'
+      ? luciaNight
+      : stage === 'command'
+        ? canFullUprising
+          ? CHAPTER6_COMMAND
+          : CHAPTER6_NO_LUCIA_COMMAND
+        : stage === 'uprising'
+          ? CHAPTER6_UPRISING
+          : stage === 'alvaroResult'
+            ? ALVARO_RESULT_SCRIPTS[alvaroResult]
+            : stage === 'defense'
+              ? CHAPTER6_UPRISING_DEFENSE
+              : stage === 'soloOrder'
+                ? CHAPTER6_SOLO_ORDER
+                : stage === 'soloPistol'
+                  ? CHAPTER6_SOLO_PISTOL
+                  : stage === 'soloContact'
+                    ? flags.luciaReported
+                      ? CHAPTER6_SOLO_CONTACT_NO_LUCIA
+                      : CHAPTER6_SOLO_CONTACT
+                    : stage === 'conflict'
+                      ? CHAPTER6_CONFLICT
+                      : stage === 'noPistol'
+                        ? CHAPTER6_NO_PISTOL
+                        : null
+
+  const handleDialogueComplete = () => {
+    switch (stage) {
+      case 'luciaNight':
+        void saveChapter('chapter6_command')
+        setStage('command')
+        break
+      case 'command':
+        if (canFullUprising) {
+          void saveChapter('chapter6_door')
+          setStage('doorChoice')
+        } else {
+          void saveChapter('chapter6_solo')
+          setStage('soloOrder')
+        }
+        break
+      case 'uprising':
+        void saveChapter('chapter6_judgment')
+        setStage('judgment')
+        break
+      case 'alvaroResult':
+        void saveChapter('chapter6_last_stand')
+        setStage('defense')
+        break
+      case 'defense':
+        void saveChapter('chapter6_last_stand')
+        setStage('lastStand')
+        break
+      case 'soloOrder':
+        void saveChapter('chapter6_solo')
+        setStage('soloDecision')
+        break
+      case 'soloPistol':
+        setStage('soloPistolChoice')
+        break
+      case 'soloContact':
+        void saveChapter('chapter6_last_stand')
+        setStage('lastStand')
+        break
+      case 'conflict':
+        void saveChapter('chapter6_conflict')
+        setStage('conflictChoice')
+        break
+      case 'noPistol':
+        setBadReturnStage('soloDecision')
+        setStage('bad')
+        break
+      default:
+        break
+    }
+  }
+
+  const handleDoorChoice = async (open: boolean) => {
+    if (open) {
+      await saveChapter('chapter6_uprising')
+      setStage('uprising')
+      return
+    }
+    await saveChapter('chapter6_solo')
+    setStage('soloOrder')
+  }
+
+  const handleSoloDecision = async (obey: boolean) => {
+    if (obey) {
+      await saveChapter('chapter6_conflict')
+      setStage('conflict')
+      return
+    }
+    if (!flags.hasPistol) {
+      await saveChapter('chapter6_solo')
+      setStage('noPistol')
+      return
+    }
+    await saveChapter('chapter6_solo')
+    setStage('soloPistol')
+  }
+
+  const handleJudgment = async (fate: keyof typeof ALVARO_RESULT_SCRIPTS) => {
+    setAlvaroResult(fate)
+    setSelectedAlvaroFate(fate === 'killed' ? 'dead' : fate)
+    const nextFlags: StoryFlags = {
+      ...flags,
+      alvaroFate: fate === 'killed' ? 'dead' : fate,
+    }
+    await saveChapter('chapter6_last_stand', nextFlags)
+    setStage('alvaroResult')
+  }
+
+  const handleSoloShoot = async () => {
+    setSelectedAlvaroFate('dead')
+    const nextFlags: StoryFlags = { ...flags, alvaroFate: 'dead' }
+    await saveChapter('chapter6_last_stand', nextFlags)
+    setStage('soloContact')
+  }
+
+  const handleSoloNoShoot = () => {
+    setBadReturnStage('soloPistolChoice')
+    setStage('bad')
+  }
+
+  const finishEnding = async (id: EndingId, fate?: AlvaroFate) => {
+    const finalFate = fate ?? (selectedAlvaroFate !== 'none' ? selectedAlvaroFate : flags.alvaroFate)
+    const nextFlags: StoryFlags = {
+      ...flags,
+      chapter6Ending: id,
+      ...(finalFate ? { alvaroFate: finalFate } : {}),
+    }
+    const endings = Array.from(new Set([...(save.progress?.endings ?? []), id]))
+    await setProgress({
+      checkpoint: 'chapter6_done',
+      flags: nextFlags,
+      completed: true,
+      endings,
+    })
+    setEndingId(id)
+    setStage('ending')
+  }
+
+  const handleConflictChoice = async (side: 'general' | 'royal') => {
+    if (side === 'general') {
+      await saveChapter('chapter6_general')
+      setStage('generalBarrage')
+    } else {
+      await saveChapter('chapter6_royal')
+      setStage('royalStrike')
+    }
+  }
+
+  const handleBad = (returnStage: Stage) => {
+    setBadReturnStage(returnStage)
+    setStage('bad')
+  }
+
+  if (stage === 'title') {
+    return (
+      <section className="ending-card scene-root chapter6-card">
+        <div className="ending-kicker">CHAPTER 06 / THE LAST NIGHT</div>
+        <div className="ending-title">第6章 · 最后一夜</div>
+        <div className="ending-rule" />
+        <div className="ending-sub">王历四十七年 · 十月五日深夜—十月六日</div>
+        <div className="ending-sub">阿尔塔米拉 · 铁巢炮组</div>
+        <button
+          type="button"
+          className="btn btn-primary"
+          onClick={async () => {
+            if (canFullUprising) {
+              await saveChapter('chapter6_night')
+              setStage('luciaNight')
+            } else {
+              await saveChapter('chapter6_command')
+              setStage('command')
+            }
+          }}
+        >
+          开始
+        </button>
+      </section>
+    )
+  }
+
+  if (stage === 'doorChoice') {
+    return (
+      <section className="chapter6-scene scene-root">
+        <div className="prologue-backdrop with-art" aria-hidden="true">
+          <div className="prologue-bg-art">
+            <img className="is-art-active" src={bgTurret} alt="" draggable={false} />
+          </div>
+        </div>
+        <div className="scene-shade soft" />
+        <div className="lamp-glow" />
+        <div className="vignette" />
+        <div className="chapter6-choice">
+          <div className="chapter6-choice-card">
+            <div className="chapter6-choice-kicker">20:00 / 侧门</div>
+            <h2>今晚八点。侧门。</h2>
+            <p>露西亚和利伯塔渗透小队在等你。</p>
+            <button type="button" className="btn btn-primary" onClick={() => void handleDoorChoice(true)}>
+              去打开侧门
+            </button>
+            <button type="button" className="btn btn-ghost" onClick={() => void handleDoorChoice(false)}>
+              不去
+            </button>
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  if (stage === 'judgment') {
+    return (
+      <section className="chapter6-scene scene-root">
+        <div className="prologue-backdrop with-art" aria-hidden="true">
+          <div className="prologue-bg-art">
+            <img className="is-art-active" src={bgTurret} alt="" draggable={false} />
+          </div>
+        </div>
+        <div className="scene-shade soft" />
+        <div className="lamp-glow" />
+        <div className="vignette" />
+        <div className="chapter6-choice">
+          <div className="chapter6-choice-card">
+            <div className="chapter6-choice-kicker">DECISION / 阿尔瓦罗</div>
+            <h2>由你来审判上尉。</h2>
+            <button type="button" className="btn btn-primary" onClick={() => void handleJudgment('bound')}>
+              绑起来。别伤他。
+            </button>
+            <button type="button" className="btn btn-ghost" onClick={() => void handleJudgment('killed')}>
+              他不该活着。送他上路。
+            </button>
+            <button type="button" className="btn btn-ghost" onClick={() => void handleJudgment('witness')}>
+              我再劝劝他。
+            </button>
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  if (stage === 'soloDecision') {
+    return (
+      <section className="chapter6-scene scene-root">
+        <div className="prologue-backdrop with-art" aria-hidden="true">
+          <div className="prologue-bg-art">
+            <img className="is-art-active" src={bgTurret} alt="" draggable={false} />
+          </div>
+        </div>
+        <div className="scene-shade soft" />
+        <div className="lamp-glow" />
+        <div className="vignette" />
+        <div className="chapter6-choice">
+          <div className="chapter6-choice-card">
+            <div className="chapter6-choice-kicker">11:55 / 最后命令</div>
+            <h2>阿尔瓦罗在等你回答。</h2>
+            <button type="button" className="btn btn-primary" onClick={() => void handleSoloDecision(true)}>
+              服从命令
+            </button>
+            <button type="button" className="btn btn-ghost" onClick={() => void handleSoloDecision(false)}>
+              拒绝命令
+            </button>
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  if (stage === 'soloPistolChoice') {
+    return (
+      <section className="chapter6-scene scene-root chapter6-pistol-scene">
+        <div className="chapter6-pistol-card">
+          <div className="chapter6-choice-kicker">3 SECONDS</div>
+          <h2>{pistolTime} 秒</h2>
+          <p>要么你死，要么我死。</p>
+          <div className="chapter6-pistol-actions">
+            <button type="button" className="btn btn-primary" onClick={() => void handleSoloShoot()}>
+              开枪
+            </button>
+            <button type="button" className="btn btn-ghost" onClick={handleSoloNoShoot}>
+              不开枪
+            </button>
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  if (stage === 'conflictChoice') {
+    return (
+      <section className="chapter6-scene scene-root">
+        <div className="prologue-backdrop with-art" aria-hidden="true">
+          <div className="prologue-bg-art">
+            <img className="is-art-active" src={bgTurret} alt="" draggable={false} />
+          </div>
+        </div>
+        <div className="scene-shade soft" />
+        <div className="lamp-glow" />
+        <div className="vignette" />
+        <div className="chapter6-choice">
+          <div className="chapter6-choice-card">
+            <div className="chapter6-choice-kicker">DECISION / 两封命令</div>
+            <h2>一封让打，一封让停。</h2>
+            <button type="button" className="btn btn-primary" onClick={() => void handleConflictChoice('general')}>
+              执行将军的命令
+            </button>
+            <button type="button" className="btn btn-ghost" onClick={() => void handleConflictChoice('royal')}>
+              执行王室军事监察处的命令
+            </button>
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  if (stage === 'lastStand') {
+    return (
+      <FireControl
+        mission={MISSIONS.chapter6Uprising}
+        mapData={ALTAMIRA_MAP}
+        allowMiss={false}
+        onExitToTitle={onExitToTitle}
+        onTimeout={() => handleBad('lastStand')}
+        onFire={() => void finishEnding('uprising')}
+      />
+    )
+  }
+
+  if (stage === 'generalBarrage') {
+    return (
+      <FireControl
+        mission={MISSIONS.chapter6FinalBarrage}
+        mapData={ALTAMIRA_MAP}
+        allowMiss={false}
+        onExitToTitle={onExitToTitle}
+        onFire={() => void finishEnding('conquered', 'promoted')}
+      />
+    )
+  }
+
+  if (stage === 'royalStrike') {
+    return (
+      <FireControl
+        mission={MISSIONS.chapter6Royal}
+        mapData={ALTAMIRA_MAP}
+        allowMiss={false}
+        onExitToTitle={onExitToTitle}
+        onFire={() => void finishEnding('celebrated', 'retired')}
+      />
+    )
+  }
+
+  if (stage === 'bad') {
+    return (
+      <section className="ending-card scene-root ending-card-bad">
+        <div className="ending-kicker">BAD ENDING / BENEATH THE TURRET</div>
+        <div className="ending-title">你辜负了阿尔登</div>
+        <div className="ending-rule" />
+        <div className="ending-sub">铁巢的炮口停在最后一格。</div>
+        <div className="ending-sub">没有起义，也没有停战。</div>
+        <button
+          type="button"
+          className="btn btn-primary"
+          onClick={() => setStage(badReturnStage)}
+        >
+          回到选择前
+        </button>
+        <button type="button" className="btn btn-ghost" onClick={onExitToTitle}>
+          返回标题
+        </button>
+      </section>
+    )
+  }
+
+  if (stage === 'ending') {
+    return <EndingScene endingId={endingId} onReturn={onComplete} />
+  }
+
+  if (stage === 'command' && canFullUprising && !script) {
+    return <SceneSubtitleTransition text="当晚八点" onDone={() => setStage('doorChoice')} />
+  }
+
+  if (script) {
+    return (
+      <section className="chapter6-scene scene-root">
+        <div className="prologue-backdrop with-art" aria-hidden="true">
+          <div className="prologue-bg-art">
+            <img className="is-art-active" src={bgTurret} alt="" draggable={false} />
+          </div>
+        </div>
+        <div className="scene-shade soft" />
+        <div className="lamp-glow" />
+        <div className="vignette" />
+        <header className="top-bar prologue-top">
+          <div className="chapter-label">
+            <strong>第6章</strong>
+            <span>最后一夜</span>
+            <span className="prologue-location">王历四十七年 · 十月六日</span>
+          </div>
+          <div className="top-actions prologue-top-actions">
+            <button type="button" className="btn btn-small" onClick={onExitToTitle}>
+              返回标题
+            </button>
+          </div>
+        </header>
+        <DialogueBox
+          key={stage}
+          script={script}
+          onComplete={handleDialogueComplete}
+          nameOverrides={{ alvaro: { shortName: '上尉', role: '炮长' } }}
+        />
+      </section>
+    )
+  }
+
+  return null
+}

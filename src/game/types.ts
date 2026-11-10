@@ -57,6 +57,18 @@ export type Checkpoint =
   | 'chapter5_counter'
   | 'chapter5_free'
   | 'chapter5_done'
+  | 'chapter6'
+  | 'chapter6_night'
+  | 'chapter6_command'
+  | 'chapter6_door'
+  | 'chapter6_uprising'
+  | 'chapter6_judgment'
+  | 'chapter6_last_stand'
+  | 'chapter6_solo'
+  | 'chapter6_conflict'
+  | 'chapter6_general'
+  | 'chapter6_royal'
+  | 'chapter6_done'
 
 export interface Settings {
   textSpeed: TextSpeed
@@ -66,6 +78,10 @@ export interface Settings {
   reduceMotion: boolean
 }
 
+export type EndingId = 'celebrated' | 'conquered' | 'uprising'
+
+export type AlvaroFate = 'none' | 'bound' | 'dead' | 'witness' | 'retired' | 'promoted'
+
 export interface StoryFlags {
   goodwill: number
   mariaSaved: boolean
@@ -73,12 +89,15 @@ export interface StoryFlags {
   luciaReported: boolean
   mariaFate: 'unknown' | 'injured' | 'killed'
   chapter4FiredBoth: boolean
+  chapter6Ending?: EndingId | null
+  alvaroFate?: AlvaroFate
 }
 
 export interface Progress {
   checkpoint: Checkpoint
   flags: StoryFlags
   completed: boolean
+  endings?: EndingId[]
 }
 
 export interface SaveData {
@@ -99,6 +118,7 @@ export type SceneId =
   | 'chapter3'
   | 'chapter4'
   | 'chapter5'
+  | 'chapter6'
   | 'ending'
 
 export type SpeakerId =

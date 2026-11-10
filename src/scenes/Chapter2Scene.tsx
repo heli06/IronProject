@@ -180,7 +180,7 @@ export function Chapter2Scene({
   const choose = async (truth: boolean) => {
     const nextFlags: StoryFlags = {
       ...flags,
-      goodwill: flags.goodwill + (truth ? 1 : -1),
+      goodwill: flags.goodwill + (truth ? 1 : 0),
     }
     await saveChapter('chapter2_lucia', nextFlags)
     setStage(truth ? 'truth' : 'cover')

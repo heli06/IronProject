@@ -64,7 +64,27 @@ import {
   CHAPTER5_COUNTER_BRIEF,
   CHAPTER5_EMILIO_CHAT,
   CHAPTER5_LUCIA_CHAT,
+  CHAPTER5_LUCIA_MARIA_CHAT,
+  CHAPTER5_LUCIA_MARIA_NEUTRAL_CHAT,
+  CHAPTER5_LUCIA_NEUTRAL_CHAT,
 } from '../src/content/chapter5'
+import {
+  CHAPTER6_ALVARO_BOUND,
+  CHAPTER6_ALVARO_KILLED,
+  CHAPTER6_ALVARO_WITNESS,
+  CHAPTER6_COMMAND,
+  CHAPTER6_CONFLICT,
+  CHAPTER6_NO_LUCIA_COMMAND,
+  CHAPTER6_NO_PISTOL,
+  CHAPTER6_SOLO_CONTACT,
+  CHAPTER6_SOLO_CONTACT_NO_LUCIA,
+  CHAPTER6_SOLO_ORDER,
+  CHAPTER6_SOLO_PISTOL,
+  CHAPTER6_UPRISING,
+  CHAPTER6_UPRISING_DEFENSE,
+  chapter6LuciaNight,
+} from '../src/content/chapter6'
+import { buildEnding, ENDING_META } from '../src/content/endings'
 import {
   CHAPTER3_PAPER,
   CHAPTER4_BOTH_PAPER,
@@ -86,6 +106,7 @@ import {
   missionPlots,
 } from '../src/game/plotting'
 import {
+  DEFAULT_FLAGS,
   createSaveWithProgress,
   decodeSaveCode,
   encodeSaveCode,
@@ -149,7 +170,25 @@ const SCRIPTS = [
   CHAPTER5_ALVARO_CHAT,
   CHAPTER5_EMILIO_CHAT,
   CHAPTER5_LUCIA_CHAT,
+  CHAPTER5_LUCIA_MARIA_CHAT,
+  CHAPTER5_LUCIA_NEUTRAL_CHAT,
+  CHAPTER5_LUCIA_MARIA_NEUTRAL_CHAT,
   ...Object.values(CHAT_SCRIPTS),
+  chapter6LuciaNight(true),
+  chapter6LuciaNight(false),
+  CHAPTER6_COMMAND,
+  CHAPTER6_NO_LUCIA_COMMAND,
+  CHAPTER6_UPRISING,
+  CHAPTER6_UPRISING_DEFENSE,
+  CHAPTER6_SOLO_ORDER,
+  CHAPTER6_SOLO_PISTOL,
+  CHAPTER6_NO_PISTOL,
+  CHAPTER6_SOLO_CONTACT,
+  CHAPTER6_SOLO_CONTACT_NO_LUCIA,
+  CHAPTER6_CONFLICT,
+  CHAPTER6_ALVARO_BOUND,
+  CHAPTER6_ALVARO_KILLED,
+  CHAPTER6_ALVARO_WITNESS,
 ]
 
 describe('missions', () => {
@@ -158,7 +197,9 @@ describe('missions', () => {
       (item) =>
         item.id !== 'chapter4Round1' &&
         item.id !== 'chapter5Tunnel' &&
-        item.id !== 'chapter5Counterattack',
+        item.id !== 'chapter5Counterattack' &&
+        item.id !== 'chapter6Uprising' &&
+        item.id !== 'chapter6Royal',
     )) {
       const points = missionIntersections(mission)
       const correct = correctIntersectionIndex(mission, points)
@@ -218,6 +259,9 @@ describe('missions', () => {
       'chapter5Fortress',
       'chapter5Tunnel',
       'chapter5Counterattack',
+      'chapter6Uprising',
+      'chapter6FinalBarrage',
+      'chapter6Royal',
     ])
     for (const mission of MISSION_LIST.filter((item) => !multiCandidate.has(item.id))) {
       const points = missionIntersections(mission)
@@ -273,7 +317,9 @@ describe('missions', () => {
       (item) =>
         item.id !== 'chapter4Round1' &&
         item.id !== 'chapter5Tunnel' &&
-        item.id !== 'chapter5Counterattack',
+        item.id !== 'chapter5Counterattack' &&
+        item.id !== 'chapter6Uprising' &&
+        item.id !== 'chapter6Royal',
     )) {
       const plots = missionPlots(mission)
       const points = computePlotIntersections(plots)
@@ -399,6 +445,29 @@ describe('newspapers and files', () => {
     expect(MISSIONS.chapter5Counterattack.observerNote).toContain('向东修正 2 格')
     expect(CHAPTER5_PAPER.headline).toBe('我军攻克利伯塔外围炮兵阵地')
     expect(CHAPTER5_PAPER.blocks.some((block) => block.title === '卡冈帝国军队继续向西推进')).toBe(true)
+  })
+
+  it('第6章包含三个催泪弹目标、十发总攻和三个主结局', () => {
+    expect(MISSIONS.chapter6Uprising.shotTargets).toEqual(['G5', 'H5', 'G4'])
+    expect(MISSIONS.chapter6Uprising.timeLimitSeconds).toBe(90)
+    expect(MISSIONS.chapter6FinalBarrage.shotTargets).toHaveLength(10)
+    expect(MISSIONS.chapter6Royal.targetCell).toBe('G5')
+    const flags = {
+      ...DEFAULT_FLAGS,
+      mariaSaved: true,
+      mariaFate: 'injured' as const,
+      alvaroFate: 'witness' as const,
+      chapter4FiredBoth: true,
+    }
+    for (const id of ['celebrated', 'conquered', 'uprising'] as const) {
+      const ending = buildEnding(id, flags)
+      expect(ending.title).toBe(ENDING_META[id].title)
+      expect(ending.fates.some((fate) => fate.includes('玛丽亚'))).toBe(true)
+      expect(ending.fates.some((fate) => fate.includes('托马斯父亲') || fate.includes('老校长'))).toBe(true)
+      expect(ending.fates.some((fate) => fate.includes('卡冈'))).toBe(true)
+    }
+    expect(buildEnding('conquered', flags).fates.some((fate) => fate.includes('升官'))).toBe(true)
+    expect(buildEnding('uprising', flags).fates.some((fate) => fate.includes('证人'))).toBe(true)
   })
 
   it('第三观察哨只发一个距离，并让玩家排除候选点', () => {

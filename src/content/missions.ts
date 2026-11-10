@@ -20,6 +20,9 @@ export type MissionId =
   | 'chapter5Fortress'
   | 'chapter5Tunnel'
   | 'chapter5Counterattack'
+  | 'chapter6Uprising'
+  | 'chapter6FinalBarrage'
+  | 'chapter6Royal'
 
 export type AmmoCode = 'HE' | 'AP' | 'TEAR' | 'STAR'
 
@@ -83,6 +86,8 @@ export interface Mission {
   candidateCells?: string[]
   verificationObservation?: ObservationSpec
   shots?: MissionShot[]
+  shotTargets?: string[]
+  timeLimitSeconds?: number
   directCoordinate?: string
   observations: [ObservationSpec, ObservationSpec]
   targetCell: string
@@ -541,6 +546,107 @@ export const MISSIONS: Record<MissionId, Mission> = {
     hintLine: '基础交点 B4，向东修正 2 格为 D4。',
     firePrompt: '标绘目标，按向东 2 格修正，输入方格编号',
   },
+  chapter6Uprising: {
+    id: 'chapter6Uprising',
+    title: '最后一夜 · 指挥所压制',
+    targetName: '将军指挥所',
+    targetDisplay: '指挥所建筑群',
+    orderCode: 'A-11 / 601',
+    ammo: 'TEAR',
+    ammoOptions: ['HE', 'AP', 'TEAR'],
+    requiredAmmo: 'TEAR',
+    wrongAmmoLine: '弹种错误，指挥所没有被覆盖。',
+    directCoordinate: 'G5',
+    observations: [
+      { id: 'A', post: 'A', kind: 'bearing', value: 60, label: '方位 060°' },
+      { id: 'B', post: 'B', kind: 'distance', value: 3.8, label: '距离 3.8 km' },
+    ],
+    targetCell: 'G5',
+    redZone: zone('G5', 82, '指挥所'),
+    observerSignature: 'B 哨 · 费尔南',
+    telegramDate: '王历四十七年 十月六日',
+    recommendedAmmoText: 'TEAR',
+    training: false,
+    coach: [],
+    shots: [
+      { requiredAmmo: 'TEAR', line: '第一发催泪弹命中指挥所东侧。' },
+      { requiredAmmo: 'TEAR', line: '第二发催泪弹覆盖指挥所正面。' },
+      { requiredAmmo: 'TEAR', line: '第三发催泪弹封住指挥所出口。' },
+    ],
+    shotTargets: ['G5', 'H5', 'G4'],
+    timeLimitSeconds: 90,
+    successLine: '',
+    wrongLine: '坐标不对。指挥所不在这个格。',
+    hintLine: '指挥所建筑群在 G5、H5、G4。',
+    firePrompt: '依次输入指挥所坐标，选择 TEAR',
+  },
+  chapter6FinalBarrage: {
+    id: 'chapter6FinalBarrage',
+    title: '最后一夜 · 总攻',
+    targetName: '阿尔塔米拉城区',
+    targetDisplay: '首府建筑群',
+    orderCode: 'A-11 / 602',
+    ammo: 'HE',
+    ammoOptions: ['HE', 'AP'],
+    requiredAmmo: 'HE',
+    wrongAmmoLine: '弹种错误，建筑群没有被摧毁。',
+    directCoordinate: 'C2',
+    observations: [
+      { id: 'A', post: 'A', kind: 'bearing', value: 24, label: '方位 024°' },
+      { id: 'B', post: 'B', kind: 'bearing', value: 309, label: '方位 309°' },
+    ],
+    targetCell: 'C2',
+    redZone: zone('C2', 82, '首府城区'),
+    observerSignature: 'B 哨 · 费尔南',
+    telegramDate: '王历四十七年 十月六日',
+    recommendedAmmoText: 'HE',
+    training: false,
+    coach: [],
+    shots: [
+      { requiredAmmo: 'HE', line: '第一处建筑群被摧毁。' },
+      { requiredAmmo: 'HE', line: '第二处建筑群倒塌。' },
+      { requiredAmmo: 'HE', line: '主干道被瓦砾封死。' },
+      { requiredAmmo: 'HE', line: '第四处目标被覆盖。' },
+      { requiredAmmo: 'HE', line: '第五处目标起火。' },
+      { requiredAmmo: 'HE', line: '第六处目标被摧毁。' },
+      { requiredAmmo: 'HE', line: '第七处目标倒塌。' },
+      { requiredAmmo: 'HE', line: '第八处目标被覆盖。' },
+      { requiredAmmo: 'HE', line: '第九处目标起火。' },
+      { requiredAmmo: 'HE', line: '第十处目标被摧毁。' },
+    ],
+    shotTargets: ['C2', 'D2', 'E2', 'F2', 'C4', 'D4', 'E4', 'F4', 'G4', 'G5'],
+    successLine: '',
+    wrongLine: '坐标不对。按清单输入下一个建筑群。',
+    hintLine: '按总攻清单逐格输入。',
+    firePrompt: '按清单逐格输入，选择 HE',
+  },
+  chapter6Royal: {
+    id: 'chapter6Royal',
+    title: '最后一夜 · 白色炮弹',
+    targetName: '首府城区',
+    targetDisplay: '指定城区',
+    orderCode: 'A-11 / 603',
+    ammo: 'TEAR',
+    ammoOptions: ['HE', 'AP', 'TEAR'],
+    requiredAmmo: 'TEAR',
+    wrongAmmoLine: '弹种错误。监察处要求的是催泪弹。',
+    directCoordinate: 'G5',
+    observations: [
+      { id: 'A', post: 'A', kind: 'bearing', value: 60, label: '方位 060°' },
+      { id: 'B', post: 'B', kind: 'distance', value: 3.8, label: '距离 3.8 km' },
+    ],
+    targetCell: 'G5',
+    redZone: zone('G5', 82, '指定城区'),
+    observerSignature: '王室军事监察处',
+    telegramDate: '王历四十七年 十月六日',
+    recommendedAmmoText: 'TEAR',
+    training: false,
+    coach: [],
+    successLine: '催泪弹落在指定位置。',
+    wrongLine: '坐标不对。电文指定的是 G5。',
+    hintLine: '电文指定 G5。',
+    firePrompt: '输入 G5，选择 TEAR',
+  },
   chapter4Confirmed: {
     id: 'chapter4Confirmed',
     title: '圣安东反冲击 · 第三哨核实',
@@ -621,6 +727,9 @@ export const MISSION_LIST = [
   MISSIONS.chapter5Fortress,
   MISSIONS.chapter5Tunnel,
   MISSIONS.chapter5Counterattack,
+  MISSIONS.chapter6Uprising,
+  MISSIONS.chapter6FinalBarrage,
+  MISSIONS.chapter6Royal,
 ]
 
 export const OBSERVATION_POSTS = {

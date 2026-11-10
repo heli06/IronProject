@@ -180,7 +180,6 @@ export function Chapter3Scene({
     const nextFlags: StoryFlags = {
       ...flags,
       goodwill: flags.goodwill + (truth ? 1 : 0),
-      luciaReported: truth || flags.luciaReported,
     }
     await saveChapter('chapter3_paper', nextFlags)
     setStage(truth ? 'truth' : 'silence')

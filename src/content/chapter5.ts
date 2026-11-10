@@ -108,3 +108,32 @@ export const CHAPTER5_LUCIA_CHAT: Script = {
     line('lucia', '过会儿有话和你说。先别走远。'),
   ],
 }
+
+export const CHAPTER5_LUCIA_MARIA_CHAT: Script = {
+  id: 'chapter5-lucia-maria-chat',
+  lines: [
+    line('lucia', '今天的补给都在这里了。'),
+    line('lucia', '我姨妈那边接了一批从圣安东撤出来的人。'),
+    line('lucia', '其中一个叫玛丽亚·鲁伊斯。她还活着。'),
+    line('lucia', '过会儿有话和你说。先别走远。'),
+  ],
+}
+
+export const CHAPTER5_LUCIA_NEUTRAL_CHAT: Script = {
+  id: 'chapter5-lucia-neutral-chat',
+  lines: [
+    line('lucia', '今天的补给都在这里了。'),
+    line('lucia', '清单你收好，别又弄丢。'),
+    line('lucia', '……就这样。'),
+  ],
+}
+
+export const CHAPTER5_LUCIA_MARIA_NEUTRAL_CHAT: Script = {
+  id: 'chapter5-lucia-maria-neutral-chat',
+  lines: [
+    line('lucia', '今天的补给都在这里了。'),
+    line('lucia', '我姨妈那边接了一批从圣安东撤出来的人。'),
+    line('lucia', '其中一个叫玛丽亚·鲁伊斯。她还活着。'),
+    line('lucia', '清单你收好，别又弄丢。'),
+  ],
+}

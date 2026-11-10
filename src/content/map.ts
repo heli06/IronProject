@@ -133,6 +133,42 @@ export const STRAIT_MAP: TacticalMapData = {
   ],
 }
 
+export const ALTAMIRA_MAP: TacticalMapData = {
+  roads: [
+    { id: 'altamira-main', d: 'M 0 390 C 180 380, 330 360, 480 365 S 760 390, 960 370' },
+    { id: 'altamira-north', d: 'M 90 0 C 180 130, 270 220, 420 270 S 690 320, 900 360' },
+    { id: 'altamira-east', d: 'M 760 0 C 740 140, 700 250, 650 360 S 610 540, 650 720' },
+  ],
+  townBlocks: [
+    { x: 70, y: 70, w: 130, h: 70, r: 4 },
+    { x: 240, y: 60, w: 120, h: 64, r: 4 },
+    { x: 400, y: 80, w: 150, h: 80, r: 4 },
+    { x: 620, y: 60, w: 130, h: 70, r: 4 },
+    { x: 790, y: 80, w: 100, h: 60, r: 4 },
+    { x: 90, y: 220, w: 140, h: 72, r: 4 },
+    { x: 280, y: 210, w: 160, h: 82, r: 4 },
+    { x: 500, y: 220, w: 140, h: 70, r: 4 },
+    { x: 690, y: 210, w: 170, h: 78, r: 4 },
+    { x: 80, y: 410, w: 160, h: 80, r: 4 },
+    { x: 290, y: 420, w: 130, h: 66, r: 4 },
+    { x: 500, y: 410, w: 150, h: 84, r: 4 },
+    { x: 710, y: 420, w: 150, h: 72, r: 4 },
+    { x: 120, y: 560, w: 130, h: 70, r: 4 },
+    { x: 330, y: 550, w: 140, h: 74, r: 4 },
+    { x: 540, y: 560, w: 150, h: 68, r: 4 },
+    { x: 760, y: 550, w: 120, h: 70, r: 4 },
+  ],
+  labels: [
+    { x: 480, y: 340, text: '阿尔塔米拉', kind: 'town', anchor: 'middle' },
+    { x: 480, y: 680, text: '利伯塔首府', kind: 'terrain', anchor: 'middle' },
+    { x: 780, y: 520, text: '指挥所', kind: 'target', anchor: 'middle' },
+    { x: 660, y: 470, text: '阿尔塔米拉小学', kind: 'town', anchor: 'middle' },
+    { x: 235, y: 500, text: '避难所', kind: 'terrain', anchor: 'middle' },
+    { x: 160, y: 400, text: '中央大道', kind: 'road', anchor: 'middle' },
+  ],
+  friendlyZone: { x: 110, y: 620, r: 82, label: '铁巢' },
+}
+
 export const MOUNTAIN_MAP: TacticalMapData = {
   contours: [
     'M -40 210 C 120 170, 220 120, 390 130 S 570 230, 980 180',

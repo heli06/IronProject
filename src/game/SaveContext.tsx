@@ -222,9 +222,16 @@ export function SaveProvider({ children }: { children: ReactNode }) {
 
   const setProgress = useCallback(
     async (progress: Progress | null, options: { persist?: boolean } = {}) => {
+      const nextProgress =
+        progress === null
+          ? null
+          : {
+              ...progress,
+              endings: progress.endings ?? saveRef.current.progress?.endings ?? [],
+            }
       const next: SaveData = {
         ...saveRef.current,
-        progress,
+        progress: nextProgress,
         savedAt: Date.now(),
       }
       commit(next)

@@ -15,6 +15,7 @@ import './styles/debug.css'
 import './styles/chapter2.css'
 import './styles/chapter3.css'
 import './styles/chapter4.css'
+import './styles/chapter6.css'
 
 markNetlifyHost()
 

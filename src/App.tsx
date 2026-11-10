@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState, type MouseEvent } from 'react'
 import { useGameSave } from './game/SaveContext'
 import { audio } from './game/audio'
 import { DEFAULT_FLAGS } from './game/save'
-import type { SceneId } from './game/types'
+import type { EndingId, SceneId } from './game/types'
 import { BootScreen } from './components/BootScreen'
 import { TitleScene } from './scenes/TitleScene'
 import { LetterScene } from './scenes/LetterScene'
@@ -13,6 +13,7 @@ import { Chapter2Scene } from './scenes/Chapter2Scene'
 import { Chapter3Scene } from './scenes/Chapter3Scene'
 import { Chapter4Scene } from './scenes/Chapter4Scene'
 import { Chapter5Scene } from './scenes/Chapter5Scene'
+import { Chapter6Scene } from './scenes/Chapter6Scene'
 import { EndingScene } from './scenes/EndingScene'
 import { SettingsPanel } from './components/SettingsPanel'
 import { AboutPanel } from './components/AboutPanel'
@@ -50,6 +51,7 @@ export function App() {
   const [debugFireOpen, setDebugFireOpen] = useState(false)
   const [debugPrologueStage, setDebugPrologueStage] = useState<'afterMission1' | null>(null)
   const [chapterReplay, setChapterReplay] = useState(false)
+  const [viewEndingId, setViewEndingId] = useState<EndingId | null>(null)
 
   useEffect(() => {
     const unlock = () => audio.unlock()
@@ -100,6 +102,11 @@ export function App() {
       return
     }
     const replay = isReplayRemembered()
+    if (checkpoint.startsWith('chapter6')) {
+      setChapterReplay(replay)
+      setScene('chapter6')
+      return
+    }
     if (checkpoint.startsWith('chapter5')) {
       setChapterReplay(replay)
       setScene('chapter5')
@@ -187,9 +194,18 @@ export function App() {
     setScene('chapter5')
   }, [save.progress?.flags, setProgress])
 
-  const handleChapter5Complete = useCallback(() => {
+  const handleChapter5Complete = useCallback(async () => {
     setChapterReplay(false)
     rememberReplay(false)
+    const flags = save.progress?.flags ?? DEFAULT_FLAGS
+    await setProgress({ checkpoint: 'chapter6', flags: { ...flags }, completed: false })
+    setScene('chapter6')
+  }, [save.progress?.flags, setProgress])
+
+  const handleChapter6Complete = useCallback(() => {
+    setChapterReplay(false)
+    rememberReplay(false)
+    setViewEndingId(null)
     setScene('title')
   }, [])
 
@@ -247,12 +263,22 @@ export function App() {
   }, [save.progress?.flags, save.progress?.checkpoint, setProgress])
 
   const handleStartChapter5 = useCallback(async () => {
-    setChapterReplay(save.progress?.checkpoint === 'chapter5_done')
-    rememberReplay(save.progress?.checkpoint === 'chapter5_done')
+    const checkpoint = save.progress?.checkpoint
+    const replay = checkpoint === 'chapter5_done' || Boolean(checkpoint?.startsWith('chapter6'))
+    setChapterReplay(replay)
+    rememberReplay(replay)
     const flags = save.progress?.flags ?? DEFAULT_FLAGS
     await setProgress({ checkpoint: 'chapter5', flags: { ...flags }, completed: false })
     setScene('chapter5')
   }, [save.progress?.flags, save.progress?.checkpoint, setProgress])
+
+  const handleStartChapter6 = useCallback(async () => {
+    setChapterReplay(false)
+    rememberReplay(false)
+    const flags = save.progress?.flags ?? DEFAULT_FLAGS
+    await setProgress({ checkpoint: 'chapter6', flags: { ...flags }, completed: false })
+    setScene('chapter6')
+  }, [save.progress?.flags, setProgress])
 
   const handlePrologueExit = useCallback(() => {
     setScene('title')
@@ -265,7 +291,13 @@ export function App() {
   }, [])
 
   const handleEndingReturn = useCallback(() => {
+    setViewEndingId(null)
     setScene('title')
+  }, [])
+
+  const handleViewEnding = useCallback((ending: EndingId) => {
+    setViewEndingId(ending)
+    setScene('ending')
   }, [])
 
   const handleContextMenu = useCallback((event: MouseEvent<HTMLDivElement>) => {
@@ -314,6 +346,8 @@ export function App() {
           onStartChapter3={handleStartChapter3}
           onStartChapter4={handleStartChapter4}
           onStartChapter5={handleStartChapter5}
+          onStartChapter6={handleStartChapter6}
+          onViewEnding={handleViewEnding}
           onSettings={() => setSettingsOpen(true)}
           onAbout={() => setAboutOpen(true)}
         />
@@ -363,7 +397,18 @@ export function App() {
           canSkip={chapterReplay}
         />
       ) : null}
-      {scene === 'ending' ? <EndingScene onReturn={handleEndingReturn} /> : null}
+      {scene === 'chapter6' ? (
+        <Chapter6Scene
+          onComplete={handleChapter6Complete}
+          onExitToTitle={handlePrologueExit}
+        />
+      ) : null}
+      {scene === 'ending' ? (
+        <EndingScene
+          endingId={viewEndingId ?? save.progress?.flags.chapter6Ending ?? 'uprising'}
+          onReturn={handleEndingReturn}
+        />
+      ) : null}
 
       <SettingsPanel
         open={settingsOpen}
