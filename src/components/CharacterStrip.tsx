@@ -9,6 +9,8 @@ interface CharacterStripProps {
   onSelect?: (id: SpeakerId) => void
   disabled?: boolean
   layout?: 'vertical' | 'horizontal'
+  ids?: SpeakerId[]
+  nameOverrides?: Partial<Record<SpeakerId, { shortName?: string; role?: string }>>
 }
 
 export function CharacterStrip({
@@ -17,13 +19,18 @@ export function CharacterStrip({
   onSelect,
   disabled = false,
   layout = 'vertical',
+  ids = CREW_ORDER,
+  nameOverrides,
 }: CharacterStripProps) {
   const talked = talkedTo instanceof Set ? talkedTo : new Set(talkedTo)
 
   return (
     <div className={`character-strip ${layout}`}>
-      {CREW_ORDER.map((id) => {
+      {ids.map((id) => {
         const character = CHARACTERS[id]
+        const override = nameOverrides?.[id]
+        const displayName = override?.shortName ?? character.shortName
+        const displayRole = override?.role ?? character.role
         const active = activeSpeaker === id
         return (
           <button
@@ -32,13 +39,13 @@ export function CharacterStrip({
             className={`character-chip ${active ? 'is-active' : ''} ${talked.has(id) ? 'is-talked' : ''}`}
             onClick={() => onSelect?.(id)}
             disabled={disabled || !onSelect}
-            title={`${character.name} · ${character.role}`}
+            title={`${character.name} · ${displayRole}`}
             style={{ '--speaker': character.color } as CSSProperties}
           >
             <CharacterPortrait id={id} size="small" />
             <span className="character-chip-copy">
-              <span className="character-chip-name">{character.shortName}</span>
-              <span className="character-chip-role">{character.role}</span>
+              <span className="character-chip-name">{displayName}</span>
+              <span className="character-chip-role">{displayRole}</span>
             </span>
             {talked.has(id) ? <span className="character-chip-check" aria-label="已交谈" /> : null}
           </button>

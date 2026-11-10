@@ -2,9 +2,10 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { audio } from '../game/audio'
 import { useGameSave } from '../game/SaveContext'
 import { DEFAULT_FLAGS } from '../game/save'
-import type { Checkpoint, StoryFlags } from '../game/types'
+import type { Checkpoint, SpeakerId, StoryFlags } from '../game/types'
 import {
   CHAPTER2_AFTER_SHIP1,
+  CHAPTER2_ALVARO_CHAT,
   CHAPTER2_BRIEFING,
   CHAPTER2_CARLOS_CHAT,
   CHAPTER2_DISTRESS,
@@ -14,15 +15,20 @@ import {
   CHAPTER2_LUCIA_KILLED,
   CHAPTER2_LUCIA_TRUTH,
 } from '../content/chapter2'
+import { CHAPTER2_AFTERMATH_PAPER_ITEM, type PaperDoc } from '../content/files'
 import { MISSIONS } from '../content/missions'
 import { STRAIT_MAP } from '../content/map'
 import {
   ST_ANTON_AFTERMATH_PAPER,
   STRAIT_INCIDENT_PAPER,
 } from '../content/newspapers'
+import { CharacterStrip } from '../components/CharacterStrip'
 import { DialogueBox } from '../components/DialogueBox'
+import { FileRack } from '../components/FileRack'
 import { FireControl } from '../components/FireControl'
+import { Modal } from '../components/Modal'
 import { NewspaperView } from '../components/PaperView'
+import { FileIcon, PeopleIcon } from '../components/Icons'
 import bgTurret from '../../assets/images/bg-turret.webp'
 
 type Stage =
@@ -33,6 +39,7 @@ type Stage =
   | 'afterShip1'
   | 'mission2'
   | 'distress'
+  | 'transition'
   | 'lucia'
   | 'choice'
   | 'truth'
@@ -40,7 +47,15 @@ type Stage =
   | 'paper'
   | 'done'
 
-type ChatId = 'carlos' | 'emilio'
+type ChatId = 'carlos' | 'alvaro' | 'emilio'
+
+const CHAPTER2_CHAT_SCRIPTS = {
+  carlos: CHAPTER2_CARLOS_CHAT,
+  alvaro: CHAPTER2_ALVARO_CHAT,
+  emilio: CHAPTER2_EMILIO_CHAT,
+} as const
+
+const CHAPTER2_CHAT_IDS: SpeakerId[] = ['alvaro', 'carlos', 'emilio']
 
 const SCRIPTS = {
   briefing: CHAPTER2_BRIEFING,
@@ -53,6 +68,21 @@ const SCRIPTS = {
 interface Chapter2SceneProps {
   onComplete: () => void
   onExitToTitle: () => void
+}
+
+function Chapter2Transition({ onDone }: { onDone: () => void }) {
+  useEffect(() => {
+    const timer = window.setTimeout(onDone, 2200)
+    return () => window.clearTimeout(timer)
+  }, [onDone])
+
+  return (
+    <section className="chapter-transition" onClick={onDone}>
+      <div className="chapter-transition-kicker">LATER THAT DAY</div>
+      <div className="chapter-transition-title">当天更晚的时候</div>
+      <div className="chapter-transition-sub">铁巢炮组 · 圣安东</div>
+    </section>
+  )
 }
 
 export function Chapter2Scene({ onComplete, onExitToTitle }: Chapter2SceneProps) {
@@ -70,7 +100,7 @@ export function Chapter2Scene({ onComplete, onExitToTitle }: Chapter2SceneProps)
       case 'chapter2_distress':
         return 'distress'
       case 'chapter2_lucia':
-        return 'lucia'
+        return 'transition'
       case 'chapter2_done':
         return 'done'
       default:
@@ -78,8 +108,12 @@ export function Chapter2Scene({ onComplete, onExitToTitle }: Chapter2SceneProps)
     }
   }, [])
   const [stage, setStage] = useState<Stage>(initialStage)
+  const [fileRackOpen, setFileRackOpen] = useState(false)
   const [paperOpen, setPaperOpen] = useState(false)
+  const [peopleOpen, setPeopleOpen] = useState(false)
   const [chat, setChat] = useState<ChatId | null>(null)
+  const [talkedTo, setTalkedTo] = useState<Set<SpeakerId>>(() => new Set())
+  const [currentSpeaker, setCurrentSpeaker] = useState<SpeakerId | null>(null)
   const flags = save.progress?.flags ?? DEFAULT_FLAGS
   const luciaScript = flags.mariaFate === 'killed' ? CHAPTER2_LUCIA_KILLED : CHAPTER2_LUCIA_INJURED
   const script = stage === 'lucia' ? luciaScript : SCRIPTS[stage as keyof typeof SCRIPTS]
@@ -108,7 +142,7 @@ export function Chapter2Scene({ onComplete, onExitToTitle }: Chapter2SceneProps)
         break
       case 'distress':
         void saveChapter('chapter2_lucia')
-        setStage('lucia')
+        setStage('transition')
         break
       case 'lucia':
         setStage('choice')
@@ -122,11 +156,34 @@ export function Chapter2Scene({ onComplete, onExitToTitle }: Chapter2SceneProps)
     }
   }
 
+  const openChat = (id: SpeakerId) => {
+    if (stage !== 'freeRoam') return
+    if (!(id in CHAPTER2_CHAT_SCRIPTS)) return
+    setPeopleOpen(false)
+    setCurrentSpeaker(null)
+    setChat(id as ChatId)
+  }
+
   const handleChatComplete = () => {
     if (chat === 'emilio') {
       audio.playFolkInterlude()
     }
+    if (chat) {
+      setTalkedTo((current) => {
+        const next = new Set(current)
+        next.add(chat)
+        return next
+      })
+    }
+    setCurrentSpeaker(null)
     setChat(null)
+  }
+
+  const handleDocSelect = (doc: PaperDoc) => {
+    setFileRackOpen(false)
+    if (doc.newspaperId === 'stAntonAftermath') {
+      setPaperOpen(true)
+    }
   }
 
   const choose = async (truth: boolean) => {
@@ -204,6 +261,10 @@ export function Chapter2Scene({ onComplete, onExitToTitle }: Chapter2SceneProps)
     )
   }
 
+  if (stage === 'transition') {
+    return <Chapter2Transition onDone={() => setStage('lucia')} />
+  }
+
   if (stage === 'paper') {
     return <NewspaperView paper={STRAIT_INCIDENT_PAPER} onClose={handlePaperClose} closeLabel="放下报纸" />
   }
@@ -250,6 +311,22 @@ export function Chapter2Scene({ onComplete, onExitToTitle }: Chapter2SceneProps)
             <span className="prologue-location">王历四十七年 · 九月十五日</span>
           </div>
           <div className="top-actions prologue-top-actions">
+            <button
+              type="button"
+              className="btn btn-small prologue-file-btn"
+              onClick={() => setFileRackOpen(true)}
+            >
+              <FileIcon width={13} height={13} />
+              <span>文件</span>
+            </button>
+            <button
+              type="button"
+              className="btn btn-small mobile-only"
+              onClick={() => setPeopleOpen(true)}
+            >
+              <PeopleIcon width={13} height={13} />
+              <span>人员</span>
+            </button>
             <button type="button" className="btn btn-small" onClick={onExitToTitle}>
               返回标题
             </button>
@@ -257,20 +334,24 @@ export function Chapter2Scene({ onComplete, onExitToTitle }: Chapter2SceneProps)
         </header>
 
         {!paperOpen && !chat ? (
-          <div className="chapter2-free-panel">
-            <div className="chapter2-free-kicker">FREE TIME / 11:08 之前</div>
-            <h2>自由活动</h2>
-            <p>距离 11:08 还有一个小时。可以看报纸，也可以和炮组的人聊聊。</p>
-            <div className="chapter2-free-actions">
-              <button type="button" className="btn btn-ghost" onClick={() => setPaperOpen(true)}>
-                读当日报纸
-              </button>
-              <button type="button" className="btn btn-ghost" onClick={() => setChat('carlos')}>
-                和卡洛斯谈谈
-              </button>
-              <button type="button" className="btn btn-ghost" onClick={() => setChat('emilio')}>
-                和埃米利奥谈谈
-              </button>
+          <>
+            <aside className="objective-card">
+              <div className="objective-kicker">FREE TIME / 11:08 之前</div>
+              <div className="objective-title">等海峡的炮击命令</div>
+              <ul className="objective-list">
+                <li>读一读今天的报纸</li>
+                <li>和炮组聊聊</li>
+              </ul>
+            </aside>
+            <CharacterStrip
+              layout="vertical"
+              ids={CHAPTER2_CHAT_IDS}
+              activeSpeaker={currentSpeaker}
+              talkedTo={talkedTo}
+              onSelect={openChat}
+              nameOverrides={{ alvaro: { shortName: '上尉', role: '炮长' } }}
+            />
+            <div className="free-roam-actions">
               <button
                 type="button"
                 className="btn btn-primary"
@@ -279,11 +360,19 @@ export function Chapter2Scene({ onComplete, onExitToTitle }: Chapter2SceneProps)
                   setStage('mission1')
                 }}
               >
-                继续
+                等待 11:08
               </button>
+              <span className="free-roam-note">距离炮击命令还有一小时</span>
             </div>
-          </div>
+          </>
         ) : null}
+
+        <FileRack
+          docs={[CHAPTER2_AFTERMATH_PAPER_ITEM]}
+          open={fileRackOpen}
+          onClose={() => setFileRackOpen(false)}
+          onSelect={handleDocSelect}
+        />
 
         {paperOpen ? (
           <NewspaperView
@@ -296,13 +385,33 @@ export function Chapter2Scene({ onComplete, onExitToTitle }: Chapter2SceneProps)
         {chat ? (
           <DialogueBox
             key={`ch2-chat-${chat}`}
-            script={chat === 'carlos' ? CHAPTER2_CARLOS_CHAT : CHAPTER2_EMILIO_CHAT}
+            script={CHAPTER2_CHAT_SCRIPTS[chat]}
             variant="chat"
             active
+            onLine={(line) => setCurrentSpeaker(line.speaker)}
             onComplete={handleChatComplete}
-            nameOverrides={{ alvaro: { role: '上尉 / 炮长' } }}
+            nameOverrides={{ alvaro: { shortName: '上尉', role: '上尉 / 炮长' } }}
           />
         ) : null}
+
+        <Modal
+          open={peopleOpen}
+          title="自由活动"
+          subtitle="点一名角色交谈"
+          onClose={() => setPeopleOpen(false)}
+        >
+          <CharacterStrip
+            layout="horizontal"
+            ids={CHAPTER2_CHAT_IDS}
+            activeSpeaker={currentSpeaker}
+            talkedTo={talkedTo}
+            onSelect={openChat}
+            nameOverrides={{ alvaro: { shortName: '上尉', role: '炮长' } }}
+          />
+          <p className="modal-copy muted">
+            可以聊几句，也可以打开文件架看今天的报纸。
+          </p>
+        </Modal>
       </section>
     )
   }

@@ -389,9 +389,9 @@ export function TacticalMap({
               y1={0}
               x2={index * CELL_SIZE}
               y2={MAP_HEIGHT}
-              stroke="#5c4a33"
-              strokeOpacity={index === 0 || index === GRID_COLS ? 0.3 : 0.13}
-              strokeWidth={index === 0 || index === GRID_COLS ? 1.2 : 0.8}
+              stroke="#5f7882"
+              strokeOpacity={index === 0 || index === GRID_COLS ? 0.62 : 0.38}
+              strokeWidth={index === 0 || index === GRID_COLS ? 1.9 : 1.35}
             />
           ))}
           {Array.from({ length: GRID_ROWS + 1 }, (_, index) => (
@@ -401,9 +401,9 @@ export function TacticalMap({
               y1={index * CELL_SIZE}
               x2={MAP_WIDTH}
               y2={index * CELL_SIZE}
-              stroke="#5c4a33"
-              strokeOpacity={index === 0 || index === GRID_ROWS ? 0.3 : 0.13}
-              strokeWidth={index === 0 || index === GRID_ROWS ? 1.2 : 0.8}
+              stroke="#5f7882"
+              strokeOpacity={index === 0 || index === GRID_ROWS ? 0.62 : 0.38}
+              strokeWidth={index === 0 || index === GRID_ROWS ? 1.9 : 1.35}
             />
           ))}
           {Array.from({ length: GRID_COLS }, (_, col) => (

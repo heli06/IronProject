@@ -12,7 +12,7 @@ export interface PaperDoc {
   signature?: string
   stamp?: string
   footer?: string
-  newspaperId?: 'daily' | 'night'
+  newspaperId?: 'daily' | 'night' | 'stAnton' | 'stAntonAftermath' | 'straitIncident'
 }
 
 export const ASSIGNMENT_LETTER: PaperDoc = {
@@ -125,4 +125,14 @@ export const DAILY_PAPER_ITEM: PaperDoc = {
   meta: '前线版 · 第 114 期',
   body: [],
   newspaperId: 'daily',
+}
+
+export const CHAPTER2_AFTERMATH_PAPER_ITEM: PaperDoc = {
+  id: 'ch2-aftermath-paper',
+  kind: 'newspaper',
+  header: '阿尔登日报',
+  title: '圣安东外围战事暂歇',
+  meta: '圣安东版 · 第 117 期',
+  body: [],
+  newspaperId: 'stAntonAftermath',
 }

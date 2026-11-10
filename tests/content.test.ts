@@ -21,6 +21,7 @@ import {
 } from '../src/content/chapter1'
 import {
   CHAPTER2_AFTER_SHIP1,
+  CHAPTER2_ALVARO_CHAT,
   CHAPTER2_BRIEFING,
   CHAPTER2_CARLOS_CHAT,
   CHAPTER2_DISTRESS,
@@ -68,6 +69,7 @@ const SCRIPTS = [
   CHAPTER1_DEVIATION,
   CHAPTER1_AFTERMATH,
   CHAPTER1_FLARE_BRIEF,
+  CHAPTER2_ALVARO_CHAT,
   CHAPTER2_BRIEFING,
   CHAPTER2_CARLOS_CHAT,
   CHAPTER2_EMILIO_CHAT,
@@ -226,7 +228,7 @@ describe('newspapers and files', () => {
   })
 
   it('第2章报纸记录商船遇袭与卡冈抗议', () => {
-    expect(STRAIT_INCIDENT_PAPER.headline).toBe('卡冈帝国就商船遇袭提出严正抗议')
+    expect(STRAIT_INCIDENT_PAPER.headline).toBe('卡冈帝国就商船遇袭提出正式抗议')
     expect(STRAIT_INCIDENT_PAPER.deck).toContain('利伯塔炮击卡冈商船')
     expect(NEWSPAPERS.stAntonAftermath.headline).toBe('圣安东外围战事暂歇')
   })

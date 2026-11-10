@@ -16,7 +16,7 @@ export const CHAPTER2_BRIEFING: Script = {
     line('emilio', '铁巢炮组于今日11:08，对海峡两艘停泊船只实施炮击。坐标由观察哨报告确定。弹种：HE。不得在11:08之前开火。重复，不得在11:08之前开火。'),
     narrator('（炮塔里安静了几秒。）'),
     line('carlos', '船只？什么船？'),
-    line('emilio', '电文没写。只写了‘两艘船只’。'),
+    line('emilio', '电文没写。只写了“两艘船只”。'),
     line('carlos', '军舰？运输船？还是什么？'),
     line('alvaro', '埃米利奥，给观察哨发报。让他们看看那两艘船是什么。'),
     line('emilio', '是。'),
@@ -30,7 +30,7 @@ export const CHAPTER2_BRIEFING: Script = {
     line('carlos', '可这——'),
     line('alvaro', '卡洛斯。'),
     narrator('（阿尔瓦罗的声音不大，但炮塔里一下安静了。）'),
-    line('alvaro', '命令写的是‘两艘船只’。11:08开火。这是最高统帅部的命令。别的信息我们都应当不知道。你听清楚了吗？'),
+    line('alvaro', '命令写的是“两艘船只”。11:08开火。这是最高统帅部的命令。别的信息我们都应当不知道。你听清楚了吗？'),
     line('carlos', '……听清楚了。'),
     line('alvaro', '回到你的位置。'),
     narrator('（卡洛斯回到装填位，没再说话。阿尔瓦罗把电传纸折好，放在台面上。）'),
@@ -43,7 +43,14 @@ export const CHAPTER2_CARLOS_CHAT: Script = {
   lines: [
     line('carlos', '眼镜。我刚才是不是说得太多了。'),
     line('carlos', '我知道上尉不爱听。可我说的哪句是假的？卡冈还没参战。我们打它的船，不管能不能嫁祸成功，它就会参战。仗越打越大，死的人越来越多。我曾经认为参军是很光荣的，可是现在，可是现在……'),
+  ],
+}
+
+export const CHAPTER2_ALVARO_CHAT: Script = {
+  id: 'chapter2-alvaro-chat',
+  lines: [
     line('alvaro', '如果没有要事汇报，就回到你的战斗位置。'),
+    line('alvaro', '距离11:08还有一个小时。各自检查装备，等着。'),
   ],
 }
 
@@ -76,7 +83,7 @@ export const CHAPTER2_AFTER_SHIP1: Script = {
     line('carlos', '上尉……？'),
     line('alvaro', '去休息吧。执行命令。'),
     narrator('（卡洛斯没再说话，慢慢走到炮塔后部坐下，头靠着舱壁，闭上了眼睛。）'),
-    narrator('（阿尔瓦罗走到火炮状态面板前，扫了一眼，然后转向阿德里安。）'),
+    narrator('（阿尔瓦罗走到火炮状态面板前，扫了一眼，然后转向你。）'),
     line('alvaro', '火炮状态正常。标绘手，确认第二艘船的坐标。'),
   ],
 }
@@ -89,19 +96,19 @@ export const CHAPTER2_DISTRESS: Script = {
     line('alvaro', '任务完成。各自归位。'),
     narrator('（话音刚落，埃米利奥面前的电台响了，夹杂着杂音。）'),
     line('emilio', '收到求救信号。民用频段。卡冈话。是那两艘船发出来的。'),
-    line('emilio', '‘SOS！SOS！卡冈商船红隼号、海雀号遭不明袭击，请求救援，请求救援！’'),
+    line('emilio', '“SOS！SOS！卡冈商船红隼号、海雀号遭不明袭击，请求救援，请求救援！”'),
     line('emilio', '信号在重复。他们还在发。'),
     line('alvaro', '向上级发报。铁巢炮组报告：已完成预定任务，收到幸存者求救信号，商请派出救援队。'),
     line('emilio', '是。'),
     narrator('（他切换频道，发报。过了一会儿。）'),
-    line('emilio', '上级回电。‘已第一时间派出救援队前往救援。’'),
+    line('emilio', '上级回电。“已第一时间派出救援队前往救援。”'),
     line('alvaro', '知道了。任务结束。'),
     narrator('（炮塔里没人说话。明明是一次成功的任务，但无人有庆功的兴致。空气中飘散着上尉煮的咖啡味。）'),
   ],
 }
 
 const luciaIntro = (): ScriptLine[] => [
-  narrator('（转场。当天更晚的时候。露西亚推车进来。）'),
+  narrator('（露西亚推车进来。）'),
   line('lucia', '最近一批补给。新鲜蔬菜和水果供应紧张，这次送的基本是罐头。'),
   narrator('（她把东西放下，走到卡洛斯旁边，压低声音。）'),
   line('lucia', '卡洛斯。我托姨妈打听了。你妹妹……'),
@@ -110,11 +117,11 @@ const luciaIntro = (): ScriptLine[] => [
 ]
 
 const luciaPaper = (): ScriptLine[] => [
-  narrator('（她走到阿德里安旁边，把一份报纸放在台面上，用手指点了点其中一篇文章。）'),
+  narrator('（她走到你旁边，把一份报纸放在台面上，用手指点了点其中一篇文章。）'),
   line('lucia', '今天的报纸。你看看这篇。'),
   narrator('（报纸上写着：“利伯塔炮击卡冈商船，海峡局势骤然紧张”。）'),
   line('lucia', '报纸上说，是利伯塔的炮打的。是真的吗？'),
-  narrator('（她看着阿德里安。）'),
+  narrator('（她看着你。）'),
 ]
 
 export const CHAPTER2_LUCIA_INJURED: Script = {
