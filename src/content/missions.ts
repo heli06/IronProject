@@ -704,7 +704,7 @@ export const MISSIONS: Record<MissionId, Mission> = {
     wrongLine: '这个格不对。重新核对方位线。',
     hintLine: 'A 哨 065° 与 B 哨 303°，交点在 E 列第 4 行。',
     firePrompt: '标绘目标，输入方格编号，选 HE，长按提交',
-    postFireLine: '卡洛斯的手在发射按钮上停了一会儿。最终，他按了下去。',
+    postFireLine: '卡洛斯的手在复核确认按钮上停了一会儿。最终，他按了下去。',
   },
 }
 

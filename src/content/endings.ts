@@ -18,7 +18,7 @@ export const ENDING_META: Record<EndingId, EndingMeta> = {
     kicker: 'ENDING 01 / SUBMITTED CITY',
     title: '归顺之城',
     subtitle: '首府归顺王室，蒙特罗将军被解职',
-    date: '王历四十七年 · 十月七日',
+    date: '王历四十七年 · 十月二十八日',
     summary: '城市未受重大破坏，国王重新掌控最高统帅部，但战争留下的账还没有算清。',
   },
   conquered: {
@@ -50,26 +50,27 @@ const endingNewspaper = (id: EndingId): NewspaperData => {
     return {
       id: 'endingCelebrated',
       masthead: '阿尔登日报',
-      edition: '首府版 · 号外',
-      date: '王历四十七年 十月 七日',
+      edition: '前线版',
+      date: '王历四十七年 十月 二十八日',
       headline: '首府归顺王室，蒙特罗将军被解职',
       deck: '守军在王室军事监察处协调下开城，铁巢只向守军指挥所发射了一发催泪弹。',
       photo: pressKing,
-      stamp: '号外',
+      stamp: '前线版',
       credit: '王室公报 · 号外',
       footer: '本报由阿尔塔米拉临时印刷所承印。停战后的消息以王室公报为准。',
       blocks: [
         {
           kind: 'lead',
           paragraphs: [
-            '昨日，首府守军在王室军事监察处的协调下打开城门，向国王陛下任命的代表投降。此前，铁巢炮组向利伯塔守军指挥所发射催泪弹。守军受到震动后最终选择投降。国王陛下随后发布诏令，召蒙特罗将军回国述职；数周后，他被解除前线指挥权。首府城区未受重大破坏。国王陛下已返回首都，亲自主持最高统帅部事务。',
+            '数周前，首府守军在王室军事监察处的协调下打开城门，向国王陛下任命的代表投降。此前，铁巢炮组向利伯塔守军指挥所发射催泪弹。守军受到震动后最终选择投降。首府城区未受重大破坏。',
+            '国王陛下随后发布诏令，召蒙特罗将军回国述职。昨日，国王陛下解除其前线指挥权，并返回首都，亲自主持最高统帅部事务。',
           ],
         },
         {
           kind: 'body',
           title: '国王返回首都',
           paragraphs: [
-            '国王陛下已返回首都，并亲自主持最高统帅部事务。蒙特罗将军被召回国述职，随后被解除前线指挥权。军方没有说明具体原因。',
+            '国王陛下已返回首都，并亲自主持最高统帅部事务。蒙特罗将军被召回国述职后，于昨日被解除前线指挥权。军方没有说明具体原因。',
             '首府城区的战斗已经停止。王室军事监察处表示，守军放下武器后，城内平民和投降人员都得到了安置。',
           ],
         },
@@ -108,12 +109,12 @@ const endingNewspaper = (id: EndingId): NewspaperData => {
     return {
       id: 'endingConquered',
       masthead: '阿尔登日报',
-      edition: '前线版 · 号外',
+      edition: '前线版',
       date: '王历四十七年 十月 七日',
       headline: '首府被攻占，蒙特罗将军称伤亡“保持在最低限度”',
       deck: '铁巢炮组摧毁守军用作工事的建筑群，为装甲部队打开突击通道。',
       photo: pressIronNest,
-      stamp: '号外',
+      stamp: '前线版',
       credit: '最高统帅部核准 · 号外',
       footer: '本报由前线印刷所承印。伤亡统计以军方发布为准。',
       blocks: [
@@ -156,12 +157,12 @@ const endingNewspaper = (id: EndingId): NewspaperData => {
   return {
     id: 'endingUprising',
     masthead: '阿尔登日报',
-    edition: '首府版 · 号外',
+    edition: '前线版',
     date: '王历四十七年 十月 七日',
     headline: '蒙特罗将军被俘，国王陛下宣布停战',
     deck: '利伯塔突击小队突入指挥所，铁巢炮组拒绝执行最终命令。',
     photo: pressKing,
-    stamp: '号外',
+    stamp: '前线版',
     credit: '王室公报 · 号外',
     footer: '本报由阿尔塔米拉临时印刷所承印。停战后的消息以王室公报为准。',
     blocks: [

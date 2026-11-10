@@ -76,6 +76,8 @@ export const TOWN_BLOCKS: TownBlock[] = [
   { x: 546, y: 522, w: 72, h: 30, r: 4 },
   { x: 628, y: 524, w: 50, h: 28, r: 4 },
   { x: 700, y: 580, w: 34, h: 28, r: 3 },
+  // E4 医院主楼，序章医院任务的目标点
+  { x: 506, y: 392, w: 68, h: 52, r: 4, filled: true },
 ]
 
 export const BARN_BLOCK: TownBlock = { x: 392, y: 238, w: 58, h: 32, r: 3, filled: true }
@@ -157,6 +159,8 @@ export const ALTAMIRA_MAP: TacticalMapData = {
     { x: 330, y: 550, w: 140, h: 74, r: 4 },
     { x: 540, y: 560, w: 150, h: 68, r: 4 },
     { x: 760, y: 550, w: 120, h: 70, r: 4 },
+    // 避难所本身的建筑，避免只有地名没有实体
+    { x: 198, y: 470, w: 74, h: 38, r: 4, filled: true },
   ],
   labels: [
     { x: 480, y: 340, text: '阿尔塔米拉', kind: 'town', anchor: 'middle' },
@@ -228,16 +232,21 @@ export const ST_ANTON_MAP: TacticalMapData = {
     { x: 620, y: 230, w: 150, h: 42, r: 4 },
     { x: 760, y: 230, w: 120, h: 42, r: 4 },
     { x: 70, y: 420, w: 130, h: 42, r: 4 },
-    { x: 260, y: 410, w: 150, h: 44, r: 4, filled: true },
-    { x: 650, y: 410, w: 100, h: 42, r: 4 },
     { x: 780, y: 420, w: 110, h: 42, r: 4 },
     { x: 120, y: 540, w: 120, h: 40, r: 4 },
     { x: 300, y: 540, w: 140, h: 40, r: 4 },
-    { x: 520, y: 540, w: 150, h: 40, r: 4 },
     { x: 700, y: 540, w: 110, h: 40, r: 4 },
+    // E4 卡洛斯妹妹家，周围保持空旷
+    { x: 506, y: 400, w: 72, h: 52, r: 4, filled: true },
+  ],
+  woods: [
+    { x: 370, y: 380, w: 90, h: 70, r: 6 },
+    { x: 620, y: 390, w: 90, h: 60, r: 6 },
+    { x: 470, y: 500, w: 130, h: 55, r: 6 },
   ],
   labels: [
     { x: 480, y: 350, text: '圣安东', kind: 'town', anchor: 'middle' },
+    { x: 145, y: 465, text: '居民区', kind: 'terrain', anchor: 'middle' },
     { x: 480, y: 680, text: '利伯塔控制区', kind: 'terrain', anchor: 'middle' },
   ],
 }

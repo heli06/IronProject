@@ -13,8 +13,7 @@ export const CHAPTER2_BRIEFING: Script = {
   lines: [
     line('emilio', '新命令。最高统帅部签发。'),
     line('alvaro', '念。'),
-    line('emilio', '铁巢炮组于今日11:08，对海峡两艘停泊船只实施炮击。坐标由观察哨报告确定。弹种：HE。不得在11:08之前开火。重复，不得在11:08之前开火。'),
-    narrator('（炮塔里安静了几秒。）'),
+    line('emilio', '铁巢炮组于今日11:08，对海峡两艘停泊船只实施炮击。坐标由观察哨报告确定。弹种：HE。'),
     line('carlos', '船只？什么船？'),
     line('emilio', '电文没写。只写了“两艘船只”。'),
     line('carlos', '军舰？运输船？还是什么？'),
@@ -58,9 +57,9 @@ export const CHAPTER2_EMILIO_CHAT: Script = {
   id: 'chapter2-emilio-chat',
   lines: [
     line('emilio', '有时候我会收听民间的通讯解闷，很有意思的。'),
-    line('emilio', '特别是卡冈的商船，最有意思，他们频道上话特别多。'),
-    line('emilio', '他们等泊位的时候唱歌，过海峡的时候也唱歌。唱的卡冈民谣，听不懂，调子倒是挺欢。'),
-    line('emilio', '他们又开始唱了。你也来听听吧。'),
+    line('emilio', '特别是卡冈的商船，最有意思，他们喜欢在频道上演奏。'),
+    line('emilio', '他们等泊位的时候演奏，过海峡的时候也演奏。卡冈民谣，听不懂，调子倒是挺欢。'),
+    line('emilio', '他们又开始了。你也来听听吧。'),
   ],
 }
 
@@ -78,7 +77,7 @@ export const CHAPTER2_AFTER_SHIP1: Script = {
     line('carlos', '早上就开始了。本来还不严重，但现在突然有点厉害。'),
     line('alvaro', '给你三分钟时间，可以恢复过来吗？'),
     line('carlos', '可能不太够，上尉。除非你能给我上次被你扣下的止痛药。'),
-    narrator('（阿尔瓦罗沉默了几秒。）'),
+    narrator('（阿尔瓦罗来回踱步。）'),
     line('alvaro', '去坐着休息吧。辛苦了。接下来的工作，我来。'),
     line('carlos', '上尉……？'),
     line('alvaro', '去休息吧。执行命令。'),
@@ -92,7 +91,7 @@ export const CHAPTER2_DISTRESS: Script = {
   id: 'chapter2-distress',
   lines: [
     line('emilio', '观察哨汇报。第二艘商船被命中水线，快速侧倾。判断目标将在一小时内沉没。无需补射。'),
-    narrator('（炮塔里安静了一会儿。）'),
+    narrator('（一阵沉默。）'),
     line('alvaro', '任务完成。各自归位。'),
     narrator('（话音刚落，埃米利奥面前的电台响了，夹杂着杂音。）'),
     line('emilio', '收到求救信号。民用频段。卡冈话。是那两艘船发出来的。'),

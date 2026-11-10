@@ -33,7 +33,6 @@ import {
   type PlotPost,
   type PlotTool,
 } from '../game/plotting'
-import { audio } from '../game/audio'
 
 interface TacticalMapProps {
   mission: Mission
@@ -171,7 +170,6 @@ export function TacticalMap({
     event.currentTarget.setPointerCapture(event.pointerId)
     const value = valueAt(post, tool, point)
     setDrag({ post, kind: tool, value, point })
-    audio.synthClick()
   }
 
   const handlePointerMove = (event: ReactPointerEvent<SVGSVGElement>) => {
@@ -196,7 +194,6 @@ export function TacticalMap({
     }
     onPlot(current.post, { kind: current.kind, value: current.value })
     setDrag(null)
-    audio.playSfx('button', { volume: 0.24 })
   }
 
   const handlePointerCancel = (event: ReactPointerEvent<SVGSVGElement>) => {

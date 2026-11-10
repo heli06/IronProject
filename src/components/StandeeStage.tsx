@@ -21,7 +21,7 @@ const SLOT_X: Record<number, number[]> = {
 
 // 各原图取景不同，按头部占比单独校准；不做整体高度拉伸
 const STANDEE_SCALE: Partial<Record<SpeakerId, number>> = {
-  alvaro: 1,
+  alvaro: 0.86,
   lucia: 0.94,
   carlos: 1,
   emilio: 1,

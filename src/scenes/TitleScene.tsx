@@ -524,7 +524,7 @@ export function TitleScene({
           <div className="chapter-card">
             <div>
               <div className="chapter-card-kicker">第3章</div>
-              <div className="chapter-card-title">处决</div>
+              <div className="chapter-card-title">别离</div>
               <div className="chapter-card-meta">圣安东 · 王历四十七年九月</div>
             </div>
             <div className="chapter-card-side">

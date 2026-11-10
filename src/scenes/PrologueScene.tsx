@@ -279,7 +279,7 @@ export function PrologueScene({
   const handleWaitForOrders = () => {
     if (!dailyPaperRead) return
     setStage('hospitalBriefing')
-    audio.playSfx('telegraph', { volume: 0.65 })
+    audio.playSfx('telegraph', { volume: 0.65, duration: 2.5 })
   }
 
   const handleNightPaperClose = async () => {

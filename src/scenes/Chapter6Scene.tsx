@@ -20,6 +20,7 @@ import {
   CHAPTER6_UPRISING,
   CHAPTER6_UPRISING_DEFENSE,
   chapter6LuciaNight,
+  chapter6UprisingAftermath,
 } from '../content/chapter6'
 import { MISSIONS } from '../content/missions'
 import { ALTAMIRA_MAP } from '../content/map'
@@ -32,6 +33,7 @@ import bgTurret from '../../assets/images/bg-turret.webp'
 type Stage =
   | 'title'
   | 'luciaNight'
+  | 'commandTransition'
   | 'command'
   | 'doorChoice'
   | 'uprising'
@@ -51,6 +53,8 @@ type Stage =
   | 'generalBarrage'
   | 'royalStrike'
   | 'royalAftermath'
+  | 'uprisingAftermath'
+  | 'endingTransition'
   | 'bad'
   | 'ending'
 
@@ -82,7 +86,7 @@ export function Chapter6Scene({
       case 'chapter6_night':
         return canFullUprising ? 'luciaNight' : 'command'
       case 'chapter6_command':
-        return 'command'
+        return 'commandTransition'
       case 'chapter6_door':
         return canFullUprising ? 'doorChoice' : 'soloOrder'
       case 'chapter6_uprising':
@@ -103,6 +107,8 @@ export function Chapter6Scene({
         return 'royalStrike'
       case 'chapter6_royal_aftermath':
         return 'royalAftermath'
+      case 'chapter6_uprising_aftermath':
+        return 'uprisingAftermath'
       case 'chapter6_done':
         return 'ending'
       default:
@@ -116,6 +122,8 @@ export function Chapter6Scene({
   const [endingId, setEndingId] = useState<EndingId>(flags.chapter6Ending ?? 'uprising')
   const [badReturnStage, setBadReturnStage] = useState<Stage>('lastStand')
   const [pistolTime, setPistolTime] = useState(3)
+  const [underAttack, setUnderAttack] = useState(false)
+  const [endingTransitionText, setEndingTransitionText] = useState('十月七日 · 清晨')
 
   const saveChapter = useCallback(
     async (checkpoint: Checkpoint, nextFlags: StoryFlags = flags) => {
@@ -172,7 +180,9 @@ export function Chapter6Scene({
                       ? CHAPTER6_CONFLICT
                       : stage === 'royalAftermath'
                         ? CHAPTER6_ROYAL_AFTERMATH
-                        : stage === 'noPistol'
+                        : stage === 'uprisingAftermath'
+                          ? chapter6UprisingAftermath(canFullUprising)
+                          : stage === 'noPistol'
                           ? CHAPTER6_NO_PISTOL
                           : null
 
@@ -180,7 +190,7 @@ export function Chapter6Scene({
     switch (stage) {
       case 'luciaNight':
         void saveChapter('chapter6_command')
-        setStage('command')
+        setStage('commandTransition')
         break
       case 'command':
         if (canFullUprising) {
@@ -227,6 +237,9 @@ export function Chapter6Scene({
         break
       case 'royalAftermath':
         void finishEnding('celebrated', 'retired')
+        break
+      case 'uprisingAftermath':
+        void finishEnding('uprising')
         break
       case 'noPistol':
         setBadReturnStage('soloDecision')
@@ -287,6 +300,10 @@ export function Chapter6Scene({
     }
     if (stage === 'royalAftermath') {
       void finishEnding('celebrated', 'retired')
+      return
+    }
+    if (stage === 'uprisingAftermath') {
+      void finishEnding('uprising')
       return
     }
     if (stage === 'noPistol') {
@@ -353,7 +370,8 @@ export function Chapter6Scene({
       endings,
     })
     setEndingId(id)
-    setStage('ending')
+    setEndingTransitionText(id === 'celebrated' ? '数周后' : '十月七日 · 清晨')
+    setStage('endingTransition')
   }
 
   const handleConflictChoice = async (side: 'general' | 'royal') => {
@@ -377,7 +395,7 @@ export function Chapter6Scene({
         <div className="ending-kicker">CHAPTER 06 / THE LAST NIGHT</div>
         <div className="ending-title">第6章 · 最后一夜</div>
         <div className="ending-rule" />
-        <div className="ending-sub">王历四十七年 · 十月五日深夜—十月六日</div>
+        <div className="ending-sub">王历四十七年 · 十月五日深夜—十月七日</div>
         <div className="ending-sub">阿尔塔米拉 · 铁巢炮组</div>
         <button
           type="button"
@@ -536,9 +554,15 @@ export function Chapter6Scene({
         mission={MISSIONS.chapter6Uprising}
         mapData={ALTAMIRA_MAP}
         allowMiss={false}
+        underAttack
         onExitToTitle={onExitToTitle}
         onTimeout={() => handleBad('lastStand')}
-        onFire={() => void finishEnding('uprising')}
+        onFire={() => {
+          void (async () => {
+            await saveChapter('chapter6_uprising_aftermath')
+            setStage('uprisingAftermath')
+          })()
+        }}
       />
     )
   }
@@ -594,8 +618,16 @@ export function Chapter6Scene({
     )
   }
 
+  if (stage === 'endingTransition') {
+    return <SceneSubtitleTransition text={endingTransitionText} onDone={() => setStage('ending')} />
+  }
+
   if (stage === 'ending') {
     return <EndingScene endingId={endingId} onReturn={onComplete} />
+  }
+
+  if (stage === 'commandTransition') {
+    return <SceneSubtitleTransition text="第二天" onDone={() => setStage('command')} />
   }
 
   if (stage === 'command' && canFullUprising && !script) {
@@ -604,7 +636,9 @@ export function Chapter6Scene({
 
   if (script) {
     return (
-      <section className="chapter6-scene scene-root">
+      <section
+        className={`chapter6-scene scene-root ${stage === 'defense' && underAttack ? 'is-under-attack' : ''}`}
+      >
         <div className="prologue-backdrop with-art" aria-hidden="true">
           <div className="prologue-bg-art">
             <img className="is-art-active" src={bgTurret} alt="" draggable={false} />
@@ -613,11 +647,17 @@ export function Chapter6Scene({
         <div className="scene-shade soft" />
         <div className="lamp-glow" />
         <div className="vignette" />
+        {stage === 'defense' && underAttack ? (
+          <div className="chapter6-attack-overlay" aria-hidden="true" />
+        ) : null}
         <header className="top-bar prologue-top">
           <div className="chapter-label">
             <strong>第6章</strong>
             <span>最后一夜</span>
-            <span className="prologue-location">王历四十七年 · 十月六日</span>
+            <span className="prologue-location">
+              王历四十七年 ·{' '}
+              {stage === 'uprisingAftermath' || stage === 'royalAftermath' ? '十月七日' : '十月六日'}
+            </span>
           </div>
           <div className="top-actions prologue-top-actions">
             {canSkip && script ? (
@@ -634,6 +674,9 @@ export function Chapter6Scene({
           key={stage}
           script={script}
           onComplete={handleDialogueComplete}
+          onLine={(line) => {
+            if (line.text.includes('向铁巢开火')) setUnderAttack(true)
+          }}
           nameOverrides={{ alvaro: { shortName: '上尉', role: '炮长' } }}
         />
       </section>

@@ -44,7 +44,7 @@ export const ASSIGNMENT_LETTER: PaperDoc = {
 
 export function observationTelegram(mission: Mission): PaperDoc {
   const observations = mission.verificationObservation
-    ? [mission.verificationObservation]
+    ? [...mission.observations, mission.verificationObservation]
     : mission.observations
   const byPost = new Map<string, string[]>()
   for (const observation of observations) {
@@ -66,7 +66,7 @@ export function observationTelegram(mission: Mission): PaperDoc {
     : mission.verificationObservation
       ? [
           '铁巢炮组：',
-          `C 哨：${mission.verificationObservation.label}。`,
+          ...[...byPost.entries()].map(([post, values]) => `${post} 哨：${values.join('，')}。`),
           '以上。',
         ]
       : [

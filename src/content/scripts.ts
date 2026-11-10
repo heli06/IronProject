@@ -72,7 +72,7 @@ export const TUTORIAL_BRIEFING: Script = {
   id: 'tutorialBriefing',
   lines: [
     l('emilio', '观察哨报告接收中……接收完毕。'),
-    l('carlos', '你输入完了我复核，复核完我按按钮。我会帮你把控的。'),
+    l('carlos', '你输入完了我复核。我会帮你把控的。'),
     l('alvaro', '第一发。开始标绘目标坐标。'),
     l('carlos', '别紧张。第一次都这样。'),
     l('lucia', '我竟然有点为你们感到紧张……'),

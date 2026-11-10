@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { CHARACTERS } from '../content/characters'
 import { useGameSave } from '../game/SaveContext'
-import { audio } from '../game/audio'
 import type { Script, ScriptLine, SpeakerId } from '../game/types'
 import { StandeeStage } from './StandeeStage'
 
@@ -37,7 +36,6 @@ export function DialogueBox({
   const [shown, setShown] = useState(0)
   const [typing, setTyping] = useState(true)
   const frameRef = useRef<number | null>(null)
-  const clickCountRef = useRef(0)
   const textRef = useRef<HTMLParagraphElement>(null)
   const line = script.lines[index]
   const chars = useMemo(() => (line ? Array.from(line.text) : []), [line])
@@ -90,7 +88,6 @@ export function DialogueBox({
     if (!line) return
     setShown(0)
     setTyping(true)
-    clickCountRef.current = 0
     onLine?.(line, index)
     if (textRef.current) textRef.current.scrollTop = 0
 
@@ -101,10 +98,6 @@ export function DialogueBox({
     const step = (now: number) => {
       const count = Math.min(total, Math.max(0, Math.floor((now - start) / speed)))
       setShown(count)
-      if (Math.floor(count / 3) > clickCountRef.current) {
-        clickCountRef.current = Math.floor(count / 3)
-        audio.synthClick()
-      }
       if (count < total) {
         frameRef.current = requestAnimationFrame(step)
       } else {
@@ -135,7 +128,6 @@ export function DialogueBox({
       setTyping(false)
       return
     }
-    audio.playSfx('button', { volume: 0.22 })
     if (index + 1 < script.lines.length) {
       setIndex((value) => value + 1)
     } else {

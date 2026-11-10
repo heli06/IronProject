@@ -209,8 +209,8 @@ export function Chapter3Scene({
   if (stage === 'title') {
     return (
       <section className="ending-card scene-root chapter3-card">
-        <div className="ending-kicker">CHAPTER 03 / EXECUTION</div>
-        <div className="ending-title">第3章 · 处决</div>
+        <div className="ending-kicker">CHAPTER 03 / PARTING</div>
+        <div className="ending-title">第3章 · 别离</div>
         <div className="ending-rule" />
         <div className="ending-sub">王历四十七年 · 九月二十三日</div>
         <div className="ending-sub">圣安东 · 铁巢炮组</div>
@@ -224,8 +224,8 @@ export function Chapter3Scene({
   if (stage === 'done') {
     return (
       <section className="ending-card scene-root chapter3-card">
-        <div className="ending-kicker">CHAPTER 03 / EXECUTION</div>
-        <div className="ending-title">第3章 · 处决</div>
+        <div className="ending-kicker">CHAPTER 03 / PARTING</div>
+        <div className="ending-title">第3章 · 别离</div>
         <div className="ending-rule" />
         <div className="ending-sub">完</div>
         <button type="button" className="btn btn-primary" onClick={onComplete}>
@@ -329,7 +329,7 @@ export function Chapter3Scene({
       <header className="top-bar prologue-top">
         <div className="chapter-label">
           <strong>第3章</strong>
-          <span>处决</span>
+          <span>别离</span>
           <span className="prologue-location">王历四十七年 · 九月二十三日</span>
         </div>
         <div className="top-actions prologue-top-actions">

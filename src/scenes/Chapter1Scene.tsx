@@ -17,6 +17,7 @@ import { ST_ANTON_PAPER } from '../content/newspapers'
 import { DialogueBox } from '../components/DialogueBox'
 import { FireControl } from '../components/FireControl'
 import { NewspaperView } from '../components/PaperView'
+import { SceneSubtitleTransition } from '../components/SceneSubtitleTransition'
 import bgTurret from '../../assets/images/bg-turret.webp'
 
 type Stage =
@@ -29,6 +30,7 @@ type Stage =
   | 'mission3'
   | 'deviation'
   | 'aftermath'
+  | 'flareTransition'
   | 'flareBrief'
   | 'flare'
   | 'paper'
@@ -64,7 +66,7 @@ export function Chapter1Scene({
       case 'chapter1_aftermath':
         return 'aftermath'
       case 'chapter1_flare':
-        return 'flareBrief'
+        return 'flareTransition'
       case 'chapter1_done':
         return 'done'
       default:
@@ -106,7 +108,7 @@ export function Chapter1Scene({
         break
       case 'aftermath':
         void saveChapter('chapter1_flare')
-        setStage('flareBrief')
+        setStage('flareTransition')
         break
       case 'flareBrief':
         setStage('flare')
@@ -220,6 +222,10 @@ export function Chapter1Scene({
         onFire={handleThirdTargetFire}
       />
     )
+  }
+
+  if (stage === 'flareTransition') {
+    return <SceneSubtitleTransition text="当天晚些时候" onDone={() => setStage('flareBrief')} />
   }
 
   if (stage === 'flare') {

@@ -407,6 +407,7 @@ export function Chapter4Scene({ onComplete, onExitToTitle, canSkip = false }: Ch
           reconPoints ??
           computePlotIntersections(missionPlots(MISSIONS.chapter4West))
         }
+        initialPlots={reconPlots ?? missionPlots(MISSIONS.chapter4West)}
         onExitToTitle={onExitToTitle}
         onFire={async () => {
           await saveChapter('chapter4_tear_request')

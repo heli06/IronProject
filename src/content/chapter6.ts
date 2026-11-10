@@ -29,11 +29,9 @@ export function chapter6LuciaNight(mariaAlive: boolean): Script {
       ...(mariaAlive
         ? [
             line('lucia', '卡洛斯的妹妹现在在安全的地方。是我们的人接应的。'),
-            narrator('（她看着你，没有把这句话说成感谢。）'),
           ]
         : [
             line('lucia', '卡洛斯死了。他妹妹也没能活下来。'),
-            narrator('（她说完，低下头，像是把这句话咽了回去。）'),
           ]),
       line('lucia', '我知道这是要命的事。所以我不强迫你。'),
       line('lucia', '救人还是杀人，都在你一念之间。愿神指引你我都做出正确的选择。'),
@@ -45,7 +43,6 @@ export function chapter6LuciaNight(mariaAlive: boolean): Script {
 export const CHAPTER6_COMMAND: Script = {
   id: 'chapter6-command',
   lines: [
-    narrator('（黑屏转场：第二天。）'),
     line('emilio', '最高统帅部命令。'),
     line('alvaro', '念。'),
     line('emilio', '总攻定于今夜十二时。铁巢炮组配合卡冈帝国部队及我军地面部队，对利伯塔首府阿尔塔米拉发起最终攻击。'),
@@ -63,7 +60,7 @@ export const CHAPTER6_COMMAND: Script = {
 export const CHAPTER6_NO_LUCIA_COMMAND: Script = {
   id: 'chapter6-no-lucia-command',
   lines: [
-    narrator('（第二天。炮塔里没有多余的谈话。）'),
+    narrator('（炮塔里没有多余的谈话。）'),
     line('emilio', '最高统帅部命令。'),
     line('alvaro', '念。'),
     line('emilio', '总攻定于今夜十二时。铁巢炮组配合卡冈帝国部队及我军地面部队，对利伯塔首府阿尔塔米拉发起最终攻击。'),
@@ -103,12 +100,35 @@ export const CHAPTER6_UPRISING_DEFENSE: Script = {
   id: 'chapter6-uprising-defense',
   lines: [
     narrator('（控制室里短暂地安静下来。随后，远处的炮声压过了电台的杂音。）'),
+    line('emilio', '我们这里的情况似乎被王国军队察觉了。'),
     line('emilio', '王国军炮兵阵地和步兵单位开始向铁巢开火。'),
     line('lucia', '铁巢装甲厚，短时间内撑得住。但不能一直挨打。'),
-    line('emilio', '利伯塔观察哨联络上了。他们锁定了将军的指挥所。'),
+    line('player', '可是附近王国军队太多，我们也不可能都消灭他们。'),
+    line('lucia', '只要能捉住将军，一切都解决了。'),
+    line('lucia', '埃米利奥，用这个频段联络利伯塔观察哨。他们会锁定将军指挥所的。'),
+    line('emilio', '正在调整频段，稍等。'),
+    line('emilio', '利伯塔观察哨联络上了。他们锁定了将军的指挥所。但是指挥所的防守兵力很强大。'),
     line('lucia', '三发催泪弹。把指挥所里的人逼出来。利伯塔突击小队会趁乱突入。'),
     line('lucia', '快。我们没有多少时间。'),
   ],
+}
+
+export function chapter6UprisingAftermath(luciaPresent: boolean): Script {
+  const responder = luciaPresent ? 'lucia' : 'player'
+  return {
+    id: 'chapter6-uprising-aftermath',
+    lines: [
+      narrator('（打完催泪弹后，你们在炮塔内坐等突击小队行动结果。）'),
+      line('emilio', '收到利伯塔突击小队通讯。'),
+      line(responder, '结果如何？'),
+      line('emilio', '他们成功控制将军及指挥部主要成员。在他们胁迫下，将军已经下令所有王国军队停止开火。'),
+      narrator('（炮塔外的炮声稀疏下来，然后停了。）'),
+      line('emilio', '又收到一封。是王室军事监察处的。'),
+      line('emilio', '王室军事监察处即日起临时接管前线指挥权。所有部队原地待命，不得主动开火。等待国王陛下进一步指示。'),
+      line(responder, '将军被俘，国王的人顶上来了。这也在预料之中。'),
+      line(responder, '无论最终结果如何，阿尔塔米拉可以度过一个安稳的夜晚了。'),
+    ],
+  }
 }
 
 export const CHAPTER6_SOLO_ORDER: Script = {
@@ -153,26 +173,29 @@ export const CHAPTER6_SOLO_PISTOL: Script = {
 export const CHAPTER6_NO_PISTOL: Script = {
   id: 'chapter6-no-pistol',
   lines: [
-    narrator('（你伸手去摸口袋。空的。卡洛斯的枪不在这里。）'),
-    line('alvaro', '……你连枪都没有。'),
-    narrator('（阿尔瓦罗拔出手枪。你听见的最后一句话，是他说“对不起”。）'),
+    narrator('（你试图制服阿尔瓦罗，但他掏枪的速度更快。）'),
+    narrator('（伴随几声枪响，你的身体不受控制地瘫软下去。）'),
+    narrator('（黑暗和血色很快就充斥了你的视野……）'),
   ],
 }
 
 export const CHAPTER6_SOLO_CONTACT: Script = {
   id: 'chapter6-solo-contact',
   lines: [
-    narrator('（枪声在铁壳子里回荡。阿尔瓦罗倒在座位旁，手还伸向自己的枪。）'),
+    narrator('（枪声在铁壳子里回荡。阿尔瓦罗倒在座位旁，手还摸着自己的枪。）'),
     line('emilio', '……阿德里安？'),
-    line('player', '联络利伯塔人。告诉他们，铁巢拒绝执行总攻命令。'),
-    line('emilio', '……你要我发这个？'),
+    line('player', '联络利伯塔人。告诉他们，铁巢不会成为将军的刽子手。'),
+    line('emilio', '……让我搜索以下利伯塔人的频段……搜索到了，你真要发？'),
     line('player', '发。'),
     narrator('（埃米利奥沉默了几秒，然后开始发报。）'),
-    line('emilio', '利伯塔观察哨回应了。他们锁定了将军的指挥所。'),
-    line('emilio', '三发催泪弹。他们需要铁巢把指挥所的人逼出来。'),
-    line('lucia', '（无线电）阿德里安？是你吗？'),
-    line('player', '是我。'),
-    line('lucia', '……把炮口转过去。快。'),
+    narrator('（控制室里短暂地安静下来。随后，远处的炮声压过了电台的杂音。）'),
+    line('emilio', '我们这里的情况似乎被王国军队察觉了。'),
+    line('emilio', '王国军炮兵阵地和步兵单位开始向铁巢开火。'),
+    line('emilio', '铁巢装甲很厚，但也不能一直挨打。'),
+    line('player', '再等等。看看利伯塔人有没有办法。'),
+    line('emilio', '利伯塔观察哨联络上了。他们锁定了将军的指挥所。但是指挥所的防守兵力很强大。'),
+    line('emilio', '他们要求我们往指定坐标发射3发催泪弹，把指挥所里的人逼出来。利伯塔突击小队会趁乱突入。'),
+    line('emilio', '接下来就看你了。在铁巢被击毁前，把催泪弹打出去。'),
   ],
 }
 
@@ -180,13 +203,18 @@ export const CHAPTER6_SOLO_CONTACT_NO_LUCIA: Script = {
   id: 'chapter6-solo-contact-no-lucia',
   lines: [
     narrator('（枪声在铁壳子里回荡。阿尔瓦罗倒在座位旁，手还伸向自己的枪。）'),
-    line('emilio', '……阿德里安？'),
-    line('player', '联络利伯塔人。告诉他们，铁巢拒绝执行总攻命令。'),
-    line('emilio', '……你要我发这个？'),
+    line('player', '联络利伯塔人。告诉他们，铁巢不会成为将军的刽子手。'),
+    line('emilio', '……让我搜索以下利伯塔人的频段……搜索到了，你真要发？'),
     line('player', '发。'),
     narrator('（埃米利奥沉默了几秒，然后开始发报。）'),
-    line('emilio', '利伯塔观察哨回应了。他们锁定了将军的指挥所。'),
-    line('emilio', '三发催泪弹。他们需要铁巢把指挥所的人逼出来。'),
+    narrator('（控制室里短暂地安静下来。随后，远处的炮声压过了电台的杂音。）'),
+    line('emilio', '我们这里的情况似乎被王国军队察觉了。'),
+    line('emilio', '王国军炮兵阵地和步兵单位开始向铁巢开火。'),
+    line('emilio', '铁巢装甲很厚，但也不能一直挨打。'),
+    line('player', '再等等。看看利伯塔人有没有办法。'),
+    line('emilio', '利伯塔观察哨联络上了。他们锁定了将军的指挥所。但是指挥所的防守兵力很强大。'),
+    line('emilio', '他们要求我们往指定坐标发射3发催泪弹，把指挥所里的人逼出来。利伯塔突击小队会趁乱突入。'),
+    line('emilio', '接下来就看你了。在铁巢被击毁前，把催泪弹打出去。'),
   ],
 }
 
@@ -226,7 +254,7 @@ export const CHAPTER6_CONFLICT: Script = {
     line('emilio', '电报。王室军事监察处。'),
     line('alvaro', '念。'),
     line('emilio', '“铁巢炮组立即停止执行最高统帅部关于炮击首府建筑群的命令。改为向首府城区 G5 位置——利伯塔守军指挥所——发射催泪弹一发。重复，停止执行原命令，改为发射催泪弹。王室军事监察处。”'),
-    narrator('（炮塔里安静了一下。）'),
+    narrator('（大家都愣了下神。）'),
     line('alvaro', '王室军事监察处。'),
     line('emilio', '是。'),
     narrator('（阿尔瓦罗还没开口，电台又响了，这次更急。）'),

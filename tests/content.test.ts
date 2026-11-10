@@ -85,6 +85,7 @@ import {
   CHAPTER6_UPRISING,
   CHAPTER6_UPRISING_DEFENSE,
   chapter6LuciaNight,
+  chapter6UprisingAftermath,
 } from '../src/content/chapter6'
 import { buildEnding, ENDING_META } from '../src/content/endings'
 import {
@@ -179,6 +180,8 @@ const SCRIPTS = [
   ...Object.values(CHAT_SCRIPTS),
   chapter6LuciaNight(true),
   chapter6LuciaNight(false),
+  chapter6UprisingAftermath(true),
+  chapter6UprisingAftermath(false),
   CHAPTER6_COMMAND,
   CHAPTER6_NO_LUCIA_COMMAND,
   CHAPTER6_UPRISING,
@@ -463,6 +466,11 @@ describe('newspapers and files', () => {
     expect(CHAPTER6_SOLO_ORDER.lines.some((line) => line.text.includes('不，长官'))).toBe(false)
     expect(CHAPTER6_SOLO_REFUSAL.lines.some((line) => line.text.includes('不，长官'))).toBe(true)
     expect(CHAPTER6_ROYAL_AFTERMATH.lines.some((line) => line.text.includes('召回国述职'))).toBe(true)
+    const uprisingAftermathWithLucia = chapter6UprisingAftermath(true)
+    const uprisingAftermathWithoutLucia = chapter6UprisingAftermath(false)
+    expect(uprisingAftermathWithLucia.lines.some((line) => line.speaker === 'lucia')).toBe(true)
+    expect(uprisingAftermathWithoutLucia.lines.some((line) => line.speaker === 'lucia')).toBe(false)
+    expect(uprisingAftermathWithoutLucia.lines.some((line) => line.speaker === 'player')).toBe(true)
     const flags = {
       ...DEFAULT_FLAGS,
       mariaSaved: true,
@@ -537,13 +545,14 @@ describe('newspapers and files', () => {
     expect(chapter6.alvaroFate).toBe('none')
   })
 
-  it('第三观察哨只发一个距离，并让玩家排除候选点', () => {
+  it('第三观察哨补充距离，并保留前两条观测', () => {
     expect(MISSIONS.chapter4Confirmed.verificationObservation?.post).toBe('C')
     expect(MISSIONS.chapter4Confirmed.verificationObservation?.kind).toBe('distance')
     expect(MISSIONS.chapter4Confirmed.verificationObservation?.label).toBe('距离 0.6 km')
     const body = observationTelegram(MISSIONS.chapter4Confirmed).body.join('\n')
+    expect(body).toContain('A 哨：方位 060°。')
+    expect(body).toContain('B 哨：距离 3.8 km。')
     expect(body).toContain('C 哨：距离 0.6 km。')
-    expect(body).not.toContain('方位')
     expect(body).not.toContain('无线电干扰')
   })
 

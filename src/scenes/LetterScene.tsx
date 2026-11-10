@@ -12,7 +12,7 @@ export function LetterScene({ onContinue }: { onContinue: () => void }) {
 
   const handleContinue = () => {
     if (leaving) return
-    audio.playSfx('button', { volume: 0.7 })
+    audio.synthClick()
     setLeaving(true)
     window.setTimeout(onContinue, 420)
   }

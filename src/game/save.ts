@@ -157,6 +157,7 @@ const CHECKPOINTS: Checkpoint[] = [
   'chapter6_general',
   'chapter6_royal',
   'chapter6_royal_aftermath',
+  'chapter6_uprising_aftermath',
   'chapter6_done',
 ]
 
@@ -349,10 +350,10 @@ export const checkpointLabels: Record<Checkpoint, string> = {
   chapter2_distress: '第2章 · 求救信号',
   chapter2_lucia: '第2章 · 露西亚',
   chapter2_done: '第2章完成',
-  chapter3: '第3章 · 处决',
+  chapter3: '第3章 · 别离',
   chapter3_wake: '第3章 · 深夜',
   chapter3_confrontation: '第3章 · 对峙',
-  chapter3_execution: '第3章 · 枪决',
+  chapter3_execution: '第3章 · 别离',
   chapter3_aftermath: '第3章 · 善后',
   chapter3_pistol: '第3章 · 手枪',
   chapter3_day: '第3章 · 第二天',
@@ -397,6 +398,7 @@ export const checkpointLabels: Record<Checkpoint, string> = {
   chapter6_general: '第6章 · 最后炮击',
   chapter6_royal: '第6章 · 白色炮弹',
   chapter6_royal_aftermath: '第6章 · 归顺前夜',
+  chapter6_uprising_aftermath: '第6章 · 起义之后',
   chapter6_done: '第6章完成',
 }
 

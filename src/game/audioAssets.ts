@@ -1,5 +1,6 @@
 import bgmCity from '../../assets/bgm/灰暗的城市.mp3'
 import bgmDepot from '../../assets/bgm/废旧仓库.mp3'
+import bgmKaganFolk from '../../assets/bgm/卡冈民谣.mp3'
 import bgmSad from '../../assets/bgm/沉重的忧伤.mp3'
 
 import seBlast from '../../assets/se/强力爆破声.mp3'
@@ -23,6 +24,7 @@ import seWind from '../../assets/se/幽灵般的风声.mp3'
 export const BGM_TRACKS = {
   city: bgmCity,
   depot: bgmDepot,
+  kaganFolk: bgmKaganFolk,
   sad: bgmSad,
 } as const
 

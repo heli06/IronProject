@@ -70,6 +70,7 @@ export type Checkpoint =
   | 'chapter6_general'
   | 'chapter6_royal'
   | 'chapter6_royal_aftermath'
+  | 'chapter6_uprising_aftermath'
   | 'chapter6_done'
 
 export interface Settings {

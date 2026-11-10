@@ -102,40 +102,19 @@ class AudioEngine {
   }
 
   playFolkInterlude(): void {
-    if (!this.ctx || !this.synthGain) return
-    if (this.settings.muted || this.settings.sfxVolume <= 0) return
+    if (this.settings.muted) return
     const previousKey = this.bgmKey
     const previousLevel = this.bgmLevel
-    this.stopBgm(600)
+    this.playBgm('kaganFolk', { level: 0.52, fade: 350 })
+    this.playSfx('static', { volume: 0.12, duration: 1.8 })
 
-    const ctx = this.ctx
-    const start = ctx.currentTime + 0.08
-    const step = 0.43
-    const notes = [
-      293.66, 349.23, 440, 523.25, 440, 349.23, 392, 293.66,
-      349.23, 392, 523.25, 587.33, 523.25, 440, 392, 349.23,
-      293.66, 349.23, 440, 493.88, 440, 392, 349.23, 293.66,
-    ]
-    notes.forEach((frequency, index) => {
-      const noteStart = start + index * step
-      const osc = ctx.createOscillator()
-      const gain = ctx.createGain()
-      osc.type = index % 4 === 0 ? 'sine' : 'triangle'
-      osc.frequency.value = frequency
-      gain.gain.setValueAtTime(0.0001, noteStart)
-      gain.gain.exponentialRampToValueAtTime(0.045, noteStart + 0.035)
-      gain.gain.exponentialRampToValueAtTime(0.0001, noteStart + 0.34)
-      osc.connect(gain)
-      gain.connect(this.synthGain!)
-      osc.start(noteStart)
-      osc.stop(noteStart + 0.4)
-    })
-
-    if (previousKey) {
-      window.setTimeout(() => {
-        this.playBgm(previousKey, { level: previousLevel, fade: 1400 })
-      }, notes.length * step * 1000 + 500)
-    }
+    window.setTimeout(() => {
+      if (previousKey) {
+        this.playBgm(previousKey, { level: previousLevel, fade: 1200 })
+      } else {
+        this.stopBgm(1200)
+      }
+    }, 12000)
   }
 
   stopBgm(fade = 800): void {
@@ -145,6 +124,13 @@ class AudioEngine {
     this.bgm = null
     this.bgmKey = null
     this.fadeElement(element, 0, fade, () => element.pause())
+  }
+
+  setBgmLevel(level: number): number {
+    const previous = this.bgmLevel
+    this.bgmLevel = level
+    if (this.bgm) this.bgm.volume = this.bgmVolume(level)
+    return previous
   }
 
   startAmbience(key: AmbienceKey): void {
@@ -199,17 +185,17 @@ class AudioEngine {
     source.buffer = this.noiseBuffer
     const filter = ctx.createBiquadFilter()
     filter.type = 'bandpass'
-    filter.frequency.value = 1500 + Math.random() * 500
-    filter.Q.value = 1.4
+    filter.frequency.value = 1900 + Math.random() * 500
+    filter.Q.value = 1.6
     const gain = ctx.createGain()
     gain.gain.setValueAtTime(0.0001, now)
-    gain.gain.exponentialRampToValueAtTime(0.045, now + 0.004)
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.055)
+    gain.gain.exponentialRampToValueAtTime(0.075, now + 0.003)
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.032)
     source.connect(filter)
     filter.connect(gain)
     gain.connect(this.synthGain)
     source.start(now)
-    source.stop(now + 0.07)
+    source.stop(now + 0.045)
   }
 
   synthGunshot(): void {
@@ -224,7 +210,7 @@ class AudioEngine {
     filter.frequency.setValueAtTime(1800, now)
     filter.frequency.exponentialRampToValueAtTime(280, now + 0.16)
     const gain = ctx.createGain()
-    gain.gain.setValueAtTime(0.34, now)
+    gain.gain.setValueAtTime(0.78, now)
     gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.24)
     source.connect(filter)
     filter.connect(gain)
@@ -237,7 +223,7 @@ class AudioEngine {
     thump.type = 'sine'
     thump.frequency.setValueAtTime(92, now)
     thump.frequency.exponentialRampToValueAtTime(42, now + 0.14)
-    thumpGain.gain.setValueAtTime(0.24, now)
+    thumpGain.gain.setValueAtTime(0.52, now)
     thumpGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.22)
     thump.connect(thumpGain)
     thumpGain.connect(this.synthGain)
@@ -271,14 +257,14 @@ class AudioEngine {
   }
 
   telephoneCall(): void {
-    this.playSfx('dial', { volume: 0.65, duration: 0.8 })
+    this.playSfx('dial', { volume: 0.65, duration: 0.55 })
     window.setTimeout(
-      () => this.playSfx('static', { volume: 0.17, duration: 0.7 }),
-      250,
+      () => this.playSfx('static', { volume: 0.17, duration: 0.6 }),
+      200,
     )
     window.setTimeout(
-      () => this.playSfx('hangup', { volume: 0.6, duration: 0.7 }),
-      1700,
+      () => this.playSfx('hangup', { volume: 0.6, duration: 0.6 }),
+      1450,
     )
   }
 
@@ -315,7 +301,7 @@ class AudioEngine {
 
   private bgmVolume(level: number): number {
     if (this.settings.muted) return 0
-    return clamp(this.settings.musicVolume * 0.52 * level, 0, 1)
+    return clamp(this.settings.musicVolume * 0.35 * level, 0, 1)
   }
 
   private ambienceVolume(key: AmbienceKey): number {

@@ -40,7 +40,7 @@ export interface NewspaperData {
 export const DAILY_PAPER: NewspaperData = {
   id: 'daily',
   masthead: '阿尔登日报',
-  edition: '前线版 · 第 114 期',
+  edition: '前线版',
   date: '王历四十七年 九月 十二日',
   headline: '国王陛下巡视南方边境 称和平仍是王国最宝贵的财富',
   deck: '陛下在石桥镇停留半日，参观集市与地方学校，未就边境局势发表进一步评论。',
@@ -51,7 +51,7 @@ export const DAILY_PAPER: NewspaperData = {
       kind: 'lead',
       paragraphs: [
         '石桥镇，九月十一日——国王陛下昨日抵达石桥镇，开始对南方边境为期三日的巡视。这是陛下今年第二次离开首都。',
-        '上午，陛下在地方官员陪同下参观了石桥镇集市，并向聚集在街道两侧的民众挥手致意。随行人员称，陛下“精神矍铄”，在集市上停留了约半小时，询问了今年小麦与腌菜的收成。',
+        '上午，陛下在地方官员陪同下参观了石桥镇集市，并向聚集在街道两侧的民众挥手致意。随行人员说，陛下在集市上停留了约半小时，询问了今年小麦与腌菜的收成。',
         '下午，陛下前往镇外的一所地方学校，旁听了半节课。离开前，陛下对随行记者说：“和平仍是王国最宝贵的财富。”除此之外，陛下未就边境局势发表进一步评论。',
         '据宫务处消息，陛下将在巡视结束后返回首都，并主持秋季的宫廷会议。',
       ],
@@ -106,12 +106,12 @@ export const DAILY_PAPER: NewspaperData = {
 export const NIGHT_PAPER: NewspaperData = {
   id: 'night',
   masthead: '阿尔登日报',
-  edition: '晚间版 · 第 115 期',
+  edition: '前线版',
   date: '王历四十七年 九月 十二日',
   headline: '利伯塔武装分子炮击石桥镇医院，王国提出正式抗议',
   deck: '陆军部称袭击“严重违反停火协议精神”，伤亡情况正在统计中。',
   photo: pressIronNest,
-  stamp: '号外',
+  stamp: '前线版',
   blocks: [
     {
       kind: 'lead',
@@ -167,11 +167,11 @@ export const NIGHT_PAPER: NewspaperData = {
 export const ST_ANTON_PAPER: NewspaperData = {
   id: 'stAnton',
   masthead: '阿尔登日报',
-  edition: '圣安东版 · 第 116 期',
+  edition: '前线版',
   date: '王历四十七年 九月 十七日',
   headline: '圣安东恢复秩序',
   deck: '阿尔登军队推进顺利，利伯塔势力向南撤离',
-  stamp: '圣安东版',
+  stamp: '前线版',
   blocks: [
     {
       kind: 'lead',
@@ -201,11 +201,11 @@ export const ST_ANTON_PAPER: NewspaperData = {
 export const ST_ANTON_AFTERMATH_PAPER: NewspaperData = {
   id: 'stAntonAftermath',
   masthead: '阿尔登日报',
-  edition: '圣安东版 · 第 117 期',
+  edition: '前线版',
   date: '王历四十七年 九月 二十二日',
   headline: '圣安东外围战事暂歇',
   deck: '陆军部称部队进行休整与补给，将按计划继续南进',
-  stamp: '圣安东版',
+  stamp: '前线版',
   blocks: [
     {
       kind: 'lead',
@@ -255,11 +255,11 @@ export const ST_ANTON_AFTERMATH_PAPER: NewspaperData = {
 export const STRAIT_INCIDENT_PAPER: NewspaperData = {
   id: 'straitIncident',
   masthead: '阿尔登日报',
-  edition: '海峡版 · 第 118 期',
+  edition: '前线版',
   date: '王历四十七年 九月 二十三日',
   headline: '卡冈帝国就商船遇袭提出正式抗议',
   deck: '利伯塔炮击卡冈商船，海峡局势骤然紧张',
-  stamp: '海峡版',
+  stamp: '前线版',
   blocks: [
     {
       kind: 'lead',
@@ -299,23 +299,23 @@ export const STRAIT_INCIDENT_PAPER: NewspaperData = {
 export const CHAPTER3_PAPER: NewspaperData = {
   id: 'chapter3',
   masthead: '阿尔登日报',
-  edition: '圣安东版 · 第 119 期',
+  edition: '前线版',
   date: '王历四十七年 九月 二十四日',
   headline: '王国军队在圣安东外围完成休整',
-  deck: '军方称部队状态良好，将继续按计划向南推进',
-  stamp: '圣安东版',
+  deck: '前线司令部公报称，休整完毕，补给正常',
+  stamp: '前线版',
   blocks: [
     {
       kind: 'lead',
       paragraphs: [
-        '圣安东，九月二十四日——王国军队在圣安东外围的休整与补给工作已于昨日完成。军方发言人表示，各部队“状态良好，士气高昂”，将继续按计划向南推进。发言人未透露下一步行动的具体时间与方向。',
+        '圣安东，九月二十四日——王国军队在圣安东外围的休整与补给工作已于昨日完成。前线司令部公报称，各部队已完成休整，伤员后送与弹药补充均在按计划进行，下一步行动将按统帅部命令展开。',
       ],
     },
     {
       kind: 'body',
       title: '陆军部重申战场纪律',
       paragraphs: [
-        '据陆军部发布的命令，各前线部队须严格执行战场纪律，确保作战效率。命令强调，任何违反纪律的行为“都将按战时条例处理，绝不姑息”。',
+        '据陆军部发布的通报，各前线部队已完成武器清点与驻地检查。通报要求部队不得擅自征用民居，不得干扰地方行政，违者按战时条例处理。',
       ],
     },
     {
@@ -381,16 +381,16 @@ const CHAPTER4_BRIEFS: PaperBlock[] = [
 export const CHAPTER4_BOTH_PAPER: NewspaperData = {
   id: 'chapter4Both',
   masthead: '阿尔登日报',
-  edition: '圣安东版 · 第 120 期',
+  edition: '前线版',
   date: '王历四十七年 九月 二十九日',
   headline: '王国军队击退利伯塔装甲反冲击',
   deck: '铁巢炮组实施火力压制，摧毁多个目标',
-  stamp: '圣安东版',
+  stamp: '前线版',
   blocks: [
     {
       kind: 'lead',
       paragraphs: [
-        '圣安东，九月二十九日——王国军队昨日成功击退利伯塔装甲部队在圣安东外围的反冲击。铁巢炮组对敌方集结点实施火力压制，摧毁多个目标。军方发言人称，此次行动“展现了王国炮兵的高效与果断”。',
+        '圣安东，九月二十九日——王国军队昨日成功击退利伯塔装甲部队在圣安东外围的反冲击。铁巢炮组对敌方集结点实施火力压制，摧毁多个目标。前线司令部在战报中特别提到铁巢炮组的射击纪律，并向炮组表示嘉奖。',
       ],
     },
     {
@@ -407,16 +407,16 @@ export const CHAPTER4_BOTH_PAPER: NewspaperData = {
 export const CHAPTER4_CAREFUL_PAPER: NewspaperData = {
   id: 'chapter4Careful',
   masthead: '阿尔登日报',
-  edition: '圣安东版 · 第 120 期',
+  edition: '前线版',
   date: '王历四十七年 九月 二十九日',
   headline: '王国军队击退利伯塔装甲反冲击',
   deck: '铁巢炮组实施精确打击，军方称行动专业与克制',
-  stamp: '圣安东版',
+  stamp: '前线版',
   blocks: [
     {
       kind: 'lead',
       paragraphs: [
-        '圣安东，九月二十九日——王国军队昨日成功击退利伯塔装甲部队在圣安东外围的反冲击。铁巢炮组对敌方集结点实施精确打击。军方发言人称，此次行动“展现了王国炮兵的专业与克制”。',
+        '圣安东，九月二十九日——王国军队昨日成功击退利伯塔装甲部队在圣安东外围的反冲击。铁巢炮组对敌方集结点实施精确打击。前线司令部称，此次射击严格限定在军事目标范围内，炮组已完成战果确认。',
       ],
     },
     ...CHAPTER4_BRIEFS,
@@ -426,7 +426,7 @@ export const CHAPTER4_CAREFUL_PAPER: NewspaperData = {
 export const CHAPTER5_PAPER: NewspaperData = {
   id: 'chapter5',
   masthead: '阿尔登日报',
-  edition: '前线版 · 第 121 期',
+  edition: '前线版',
   date: '王历四十七年 十月 五日',
   headline: '我军攻克利伯塔外围炮兵阵地',
   deck: '铁巢炮组摧毁山体堡垒与地道群',
@@ -435,7 +435,7 @@ export const CHAPTER5_PAPER: NewspaperData = {
     {
       kind: 'lead',
       paragraphs: [
-        '利伯塔外围，十月五日——我军昨日在铁巢炮组支援下，摧毁利伯塔军队位于外围山地的炮兵阵地。军方发言人表示，此次行动“有效消除了敌军对我军推进路线的火力威胁”。',
+        '利伯塔外围，十月五日——我军昨日在铁巢炮组支援下，摧毁利伯塔军队位于外围山地的炮兵阵地。前线司令部公报称，外围炮兵阵地已被摧毁，推进路线上的火力威胁已经解除。',
       ],
     },
     {
@@ -473,8 +473,9 @@ export const CHAPTER5_PAPER: NewspaperData = {
     },
     {
       kind: 'brief',
+      title: '后方慰问物资运抵前线',
       paragraphs: [
-        '本报征稿：欢迎前线官兵来信讲述战斗故事，稿件一经采用即付稿酬。来信请注明所属部队及军衔。',
+        '一批由后方妇女团体募集的冬衣和烟草已运抵前线，由陆军部军需处按部队人数分配。随车信件将在检查后转交收件部队。',
       ],
     },
   ],

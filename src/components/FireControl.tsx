@@ -36,6 +36,7 @@ interface FireControlProps {
   onIntercept?: () => void
   onExitToTitle?: () => void
   interceptDone?: boolean
+  underAttack?: boolean
 }
 
 interface HoldButtonProps {
@@ -140,13 +141,14 @@ export function FireControl({
   onIntercept,
   onExitToTitle,
   interceptDone = false,
+  underAttack = false,
 }: FireControlProps) {
   const [plots, setPlots] = useState<PlotMap>(
     () => initialPlots ?? (reusePlots ? missionPlots(mission) : {}),
   )
   const [tool, setTool] = useState<PlotTool | null>(null)
   const [telegramOpen, setTelegramOpen] = useState(false)
-  const [telegramRead, setTelegramRead] = useState(Boolean(initialPlots) || reusePlots)
+  const [telegramRead, setTelegramRead] = useState(reusePlots)
   const [typed, setTyped] = useState('')
   const [errors, setErrors] = useState(0)
   const [showHint, setShowHint] = useState(false)
@@ -172,6 +174,13 @@ export function FireControl({
   const [missStreak, setMissStreak] = useState(0)
   const [badEndingKind, setBadEndingKind] = useState<'misses' | 'ammo' | null>(null)
   const [flash, setFlash] = useState(false)
+
+  useEffect(() => {
+    const previous = audio.setBgmLevel(0.14)
+    return () => {
+      audio.setBgmLevel(previous)
+    }
+  }, [])
   const [impactCell, setImpactCell] = useState<string | null>(null)
   const [reconRevealed, setReconRevealed] = useState(false)
   const sidePanelRef = useRef<HTMLElement>(null)
@@ -197,7 +206,8 @@ export function FireControl({
   const requiredAmmo = currentShot?.requiredAmmo ?? mission.requiredAmmo
   const busy =
     paused || prefire || firing || countdown !== null || radioOpen || badEndingKind !== null
-  const drawingEnabled = telegramRead && !busy && !directCoordinate
+  const drawingEnabled =
+    telegramRead && !busy && !directCoordinate && !(reconMode && reconRevealed)
   const notify = (text: string) => {
     setNoticeLine(text)
     if (showCoach) setCoachLine(text)
@@ -219,7 +229,7 @@ export function FireControl({
   }, [interceptDone])
 
   useEffect(() => {
-    if (!mission.timeLimitSeconds || !telegramRead || timeLeft === null) return
+    if (!mission.timeLimitSeconds || timeLeft === null) return
     if (timeLeft <= 0) {
       if (timeoutHandledRef.current) return
       timeoutHandledRef.current = true
@@ -228,7 +238,7 @@ export function FireControl({
     }
     const timer = window.setTimeout(() => setTimeLeft((value) => (value === null ? null : value - 1)), 1000)
     return () => window.clearTimeout(timer)
-  }, [mission.timeLimitSeconds, onTimeout, telegramRead, timeLeft])
+  }, [mission.timeLimitSeconds, onTimeout, timeLeft])
 
   useEffect(() => {
     if (countdown === null) return
@@ -270,7 +280,6 @@ export function FireControl({
   }
 
   const finishMission = () => {
-    audio.playSfx('button', { volume: 0.5 })
     setRadioOpen(false)
     if (confirmed === 'ineffective') {
       resetShot(sequenced)
@@ -359,7 +368,7 @@ export function FireControl({
     onAmmoChange?.(code)
     setNoticeLine('')
     setCoachLine(`弹种已选：${AMMO_BY_CODE[code].code} / ${AMMO_BY_CODE[code].name}。`)
-    audio.playSfx('button', { volume: 0.3 })
+    audio.synthClick()
   }
 
   const selectTool = (next: PlotTool) => {
@@ -376,7 +385,6 @@ export function FireControl({
         ? '方位线已选。从 A / B 哨位按住，拖出报告上的角度。'
         : '距离圆已选。从 A / B 哨位按住，拖出报告上的距离。',
     )
-    audio.playSfx('button', { volume: 0.25 })
   }
 
   const handlePlot = (post: PlotPost, plot: Plot) => {
@@ -404,7 +412,6 @@ export function FireControl({
       return
     }
     if (nextIntersections.length !== 2) {
-      notify('与观察哨记录不一致')
       return
     }
     setCoachLine('两条观测都落图了。自己读出交点在哪一格，输入右侧。')
@@ -418,7 +425,7 @@ export function FireControl({
 
   const reviewPlots = () => {
     if (!reconReady) {
-      notify('与观察哨记录不一致')
+      setReconRevealed(false)
       return
     }
     const expected = [...(mission.candidateCells ?? [])].sort()
@@ -427,10 +434,19 @@ export function FireControl({
       .sort()
     if (expected.length > 0 && actual.join('|') !== expected.join('|')) {
       setReconRevealed(false)
-      notify('与观察哨记录不一致')
       return
     }
     setReconRevealed(true)
+  }
+
+  const autoReview = () => {
+    if (!reconMode || busy) return
+    setPlots(missionPlots(mission))
+    setTool(null)
+    setTyped('')
+    setNoticeLine('')
+    setReconRevealed(true)
+    setCoachLine('已按观察哨数据自动装订并复核。')
   }
 
   const clearPlots = () => {
@@ -444,7 +460,6 @@ export function FireControl({
     setReconRevealed(false)
     setNoticeLine('')
     setCoachLine(verificationMode ? '标绘已清除。重新从 C 哨画距离圆。' : '标绘已清除。重新从 A / B 哨位开始。')
-    audio.playSfx('button', { volume: 0.2 })
   }
 
   const skipPlotting = () => {
@@ -459,7 +474,6 @@ export function FireControl({
     setReconRevealed(false)
     setNoticeLine('')
     setCoachLine('标绘已自动装订。检查方格，长按提交复核。')
-    audio.playSfx('button', { volume: 0.3 })
   }
 
   const scrollToInput = () => {
@@ -492,13 +506,11 @@ export function FireControl({
   const backspace = () => {
     if (busy) return
     setTyped((value) => value.slice(0, -1))
-    audio.playSfx('button', { volume: 0.18 })
   }
 
   const clearInput = () => {
     if (busy) return
     setTyped('')
-    audio.playSfx('button', { volume: 0.18 })
   }
 
   const startFire = (
@@ -562,7 +574,7 @@ export function FireControl({
     }
     if (!isMiss && mission.interceptFirstSubmit && !interceptDone) {
       setPaused(true)
-      notify('卡洛斯按住了发射按钮。')
+      notify('卡洛斯按住了复核确认按钮。')
       onIntercept?.()
       return
     }
@@ -579,7 +591,11 @@ export function FireControl({
   const ammo = selectedAmmo ? AMMO_BY_CODE[selectedAmmo] : null
 
   return (
-    <section className={`fire-control scene-root ${firing ? 'is-firing' : ''} ${busy ? 'is-busy' : ''}`}>
+    <section
+      className={`fire-control scene-root ${firing ? 'is-firing' : ''} ${busy ? 'is-busy' : ''} ${
+        underAttack ? 'is-under-attack' : ''
+      }`}
+    >
       <div className="fire-metal" aria-hidden="true" />
       <header className="fire-header">
         <div className="fire-header-left">
@@ -589,12 +605,31 @@ export function FireControl({
         <div className="fire-header-mission">
           <span>{mission.title}</span>
           <strong>{mission.orderCode}</strong>
-          {mission.timeLimitSeconds && telegramRead ? (
-            <em className={`fire-shot-counter ${timeLeft !== null && timeLeft <= 15 ? 'is-danger' : ''}`}>
-              {timeLeft ?? 0}s
-            </em>
-          ) : null}
         </div>
+        {mission.timeLimitSeconds ? (
+          <div
+            className={`fire-timer ${timeLeft !== null && timeLeft <= 15 ? 'is-danger' : ''} ${
+              timeLeft !== null && timeLeft <= 10 ? 'is-critical' : ''
+            }`}
+            role="timer"
+            aria-live="polite"
+          >
+            <div className="fire-timer-heading">
+              <span>压制倒计时</span>
+              <strong>{timeLeft ?? 0}s</strong>
+            </div>
+            <div className="fire-timer-track">
+              <span
+                style={{
+                  width: `${Math.max(
+                    0,
+                    Math.min(100, ((timeLeft ?? 0) / mission.timeLimitSeconds) * 100),
+                  )}%`,
+                }}
+              />
+            </div>
+          </div>
+        ) : null}
         <div className="fire-header-ammo">
           <span>当前弹种</span>
           <strong>{ammo ? `${ammo.code} / ${ammo.name}` : '未选择'}</strong>
@@ -758,6 +793,14 @@ export function FireControl({
                 onClick={reviewPlots}
               >
                 {reconRevealed ? '已复核交点' : '复核交点'}
+              </button>
+              <button
+                type="button"
+                className="btn btn-ghost fire-recon-button"
+                disabled={busy || reconRevealed}
+                onClick={autoReview}
+              >
+                自动复核
               </button>
               <button
                 type="button"
