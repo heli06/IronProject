@@ -3,7 +3,7 @@
   "slug": "beneath-the-turret",
   "version": "0.1.0",
   "data_ver": "1",
-  "description": "柴油朋克叙事游戏《炮塔之下》序章",
+  "description": "《炮塔之下》完整六章开源工程，含标绘、火控、多结局与幻光存档接入。",
   "private": true,
   "type": "module",
   "engines": {
