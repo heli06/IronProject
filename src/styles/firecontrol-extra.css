@@ -1014,7 +1014,7 @@
   .mobile-input-jump {
     position: fixed;
     right: 10px;
-    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px) + var(--platform-badge-safe));
     z-index: 120;
     display: inline-flex;
     align-items: center;

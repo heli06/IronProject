@@ -208,7 +208,7 @@
 .standee {
   position: absolute;
   left: var(--slot-x);
-  bottom: 0;
+  bottom: var(--platform-badge-safe);
   height: clamp(320px, 56vh, 680px);
   transform: translateX(-50%) scale(var(--standee-scale, 1));
   transform-origin: 50% 100%;
