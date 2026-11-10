@@ -149,6 +149,14 @@ describe('missions', () => {
     expect(MISSIONS.stAntonFlare.wrongAmmoBadEnding).toBe(true)
   })
 
+  it('照明弹任务由观察哨直接报读坐标，电文不再列方位', () => {
+    expect(MISSIONS.stAntonFlare.directCoordinate).toBe('D3')
+    const body = observationTelegram(MISSIONS.stAntonFlare).body.join('\n')
+    expect(body).toContain('观察哨直接报读坐标：D3。')
+    expect(body).not.toContain('方位 044°')
+    expect(body).not.toContain('方位 307°')
+  })
+
   it('方位读数只使用整数度', () => {
     for (const mission of MISSION_LIST) {
       for (const observation of mission.observations) {

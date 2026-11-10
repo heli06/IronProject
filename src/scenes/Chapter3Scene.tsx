@@ -93,7 +93,7 @@ function Chapter3Execution({ onDone }: { onDone: () => void }) {
   }, [onDone])
 
   return (
-    <section className="chapter3-execution" onClick={onDone}>
+    <section className="chapter3-execution">
       <div className="chapter3-execution-copy">三声枪响。</div>
       <div className={`chapter3-flash ${flash > 0 ? 'is-on' : ''}`} aria-hidden="true" />
     </section>

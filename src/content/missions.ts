@@ -61,6 +61,7 @@ export interface Mission {
   wrongAmmoLine?: string
   wrongAmmoBadEnding?: boolean
   observerNote?: string
+  directCoordinate?: string
   observations: [ObservationSpec, ObservationSpec]
   targetCell: string
   acceptedCells?: string[]
@@ -218,6 +219,7 @@ export const MISSIONS: Record<MissionId, Mission> = {
     ammoOptions: ['HE', 'STAR'],
     requiredAmmo: 'STAR',
     wrongAmmoBadEnding: true,
+    directCoordinate: 'D3',
     observations: [
       { id: 'A', post: 'A', kind: 'bearing', value: 44, label: '方位 044°' },
       { id: 'B', post: 'B', kind: 'bearing', value: 307, label: '方位 307°' },
@@ -228,9 +230,9 @@ export const MISSIONS: Record<MissionId, Mission> = {
     training: false,
     coach: [],
     successLine: '礼花已升空。',
-    wrongLine: '格号不对。重新核对广场位置。',
-    hintLine: '广场方位交会点在 D 列第 3 行。',
-    firePrompt: '标定广场，选择 HE 或 STAR，输入方格编号，长按发射',
+    wrongLine: '坐标不对。观察哨报读的是 D3。',
+    hintLine: '观察哨已直接报读 D3，无需方位交会。',
+    firePrompt: '观察哨已给出坐标。选择 HE 或 STAR，输入方格编号，长按发射',
   },
   chapter2Ship1: {
     id: 'chapter2Ship1',

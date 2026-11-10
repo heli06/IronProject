@@ -14,7 +14,8 @@
   place-items: center;
   overflow: hidden;
   background: #020202;
-  cursor: pointer;
+  cursor: default;
+  pointer-events: none;
 }
 
 .chapter3-execution-copy {

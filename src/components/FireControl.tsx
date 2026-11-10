@@ -147,10 +147,11 @@ export function FireControl({
   const sidePanelRef = useRef<HTMLElement>(null)
 
   const telegramDoc = useMemo(() => observationTelegram(mission), [mission])
+  const directCoordinate = mission.directCoordinate
   const plottedCount = Object.keys(plots).length
   const busy =
     paused || prefire || firing || countdown !== null || radioOpen || badEndingKind !== null
-  const drawingEnabled = telegramRead && !busy
+  const drawingEnabled = telegramRead && !busy && !directCoordinate
   const currentStep = !telegramRead
     ? 0
     : plottedCount === 0
@@ -253,8 +254,12 @@ export function FireControl({
     setTelegramOpen(false)
     if (!telegramRead) {
       setTelegramRead(true)
-      setTool('bearing')
-      setCoachLine('电文读完了。选方位线或距离圆，从 A / B 哨位按住拖出。')
+      if (directCoordinate) {
+        setCoachLine(`观察哨直接报读坐标 ${directCoordinate}。选择弹种，输入方格编号。`)
+      } else {
+        setTool('bearing')
+        setCoachLine('电文读完了。选方位线或距离圆，从 A / B 哨位按住拖出。')
+      }
     }
   }
 
@@ -411,7 +416,7 @@ export function FireControl({
 
   const submit = () => {
     if (busy) return
-    if (plottedCount < 2) {
+    if (!directCoordinate && plottedCount < 2) {
       setCoachLine('先把两条观测都画到图上，再输入方格。')
       return
     }
@@ -443,7 +448,11 @@ export function FireControl({
   }
 
   const canSubmit =
-    plottedCount === 2 && typed.length === 2 && selectedAmmo !== null && !busy
+    telegramRead &&
+    (directCoordinate ? true : plottedCount === 2) &&
+    typed.length === 2 &&
+    selectedAmmo !== null &&
+    !busy
   const ammo = selectedAmmo ? AMMO_BY_CODE[selectedAmmo] : null
 
   return (
@@ -485,32 +494,40 @@ export function FireControl({
             </span>
           </button>
 
-          <div className="fire-tools">
-            <div className="fire-side-label">标绘工具</div>
-            <div className="tool-grid">
-              <button
-                type="button"
-                className={`tool-button ${tool === 'bearing' ? 'is-active' : ''}`}
-                onClick={() => selectTool('bearing')}
-                disabled={!telegramRead || busy}
-              >
-                方位线
-                <span>从哨位拖出角度</span>
-              </button>
-              <button
-                type="button"
-                className={`tool-button ${tool === 'distance' ? 'is-active' : ''}`}
-                onClick={() => selectTool('distance')}
-                disabled={!telegramRead || busy}
-              >
-                距离圆
-                <span>从哨位拖出半径</span>
+          {directCoordinate ? (
+            <div className="fire-direct-coordinate">
+              <div className="fire-side-label">观察哨报读</div>
+              <strong>{telegramRead ? directCoordinate : '读取电文后显示'}</strong>
+              <span>无需方位交会，直接输入方格编号</span>
+            </div>
+          ) : (
+            <div className="fire-tools">
+              <div className="fire-side-label">标绘工具</div>
+              <div className="tool-grid">
+                <button
+                  type="button"
+                  className={`tool-button ${tool === 'bearing' ? 'is-active' : ''}`}
+                  onClick={() => selectTool('bearing')}
+                  disabled={!telegramRead || busy}
+                >
+                  方位线
+                  <span>从哨位拖出角度</span>
+                </button>
+                <button
+                  type="button"
+                  className={`tool-button ${tool === 'distance' ? 'is-active' : ''}`}
+                  onClick={() => selectTool('distance')}
+                  disabled={!telegramRead || busy}
+                >
+                  距离圆
+                  <span>从哨位拖出半径</span>
+                </button>
+              </div>
+              <button type="button" className="text-btn" onClick={clearPlots} disabled={busy || plottedCount === 0}>
+                清除标绘
               </button>
             </div>
-            <button type="button" className="text-btn" onClick={clearPlots} disabled={busy || plottedCount === 0}>
-              清除标绘
-            </button>
-          </div>
+          )}
 
           {mission.training ? (
             <div className="coach-steps">
@@ -526,10 +543,12 @@ export function FireControl({
             </div>
           ) : null}
 
-          <button type="button" className="skip-plot" onClick={skipPlotting} disabled={busy}>
-            跳过标绘
-            <span>自动画线并填入方格</span>
-          </button>
+          {!directCoordinate ? (
+            <button type="button" className="skip-plot" onClick={skipPlotting} disabled={busy}>
+              跳过标绘
+              <span>自动画线并填入方格</span>
+            </button>
+          ) : null}
         </aside>
 
         <div className="fire-map-panel">
@@ -648,7 +667,9 @@ export function FireControl({
                 ? '已确认。再长按一次，发射。'
                 : canSubmit
                   ? '按住约 1 秒提交复核'
-                  : '先读电文、标绘并输入方格'}
+                  : directCoordinate
+                    ? '先读电文、选择弹种并输入坐标'
+                    : '先读电文、标绘并输入方格'}
             </div>
           </div>
         </aside>
@@ -659,7 +680,11 @@ export function FireControl({
           doc={telegramDoc}
           onClose={closeTelegram}
           closeLabel="收起电文"
-          hint="记下方位与距离，回到地图自己标绘"
+          hint={
+            directCoordinate
+              ? '记下观察哨报读的坐标，回到地图输入'
+              : '记下方位与距离，回到地图自己标绘'
+          }
         />
       ) : null}
 
@@ -682,6 +707,13 @@ export function FireControl({
           <div className="fire-countdown-kicker">DAMAGE ASSESSMENT</div>
           <div className="fire-countdown-number">{countdown}</div>
           <p>落点观测中……</p>
+          <button
+            type="button"
+            className="text-btn fire-countdown-skip"
+            onClick={() => setCountdown(0)}
+          >
+            跳过观测
+          </button>
         </div>
       ) : null}
 

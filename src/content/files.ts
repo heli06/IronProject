@@ -49,8 +49,10 @@ export function observationTelegram(mission: Mission): PaperDoc {
     meta: `任务编号：${mission.orderCode}　接收：埃米利奥`,
     body: [
       '铁巢炮组：',
-      ...[...byPost.entries()].map(([post, values]) => `${post} 哨：${values.join('，')}。`),
-      '读数已按风向与天线偏差修正。',
+      ...(mission.directCoordinate
+        ? [`观察哨直接报读坐标：${mission.directCoordinate}。`]
+        : [...byPost.entries()].map(([post, values]) => `${post} 哨：${values.join('，')}。`)),
+      ...(mission.directCoordinate ? [] : ['读数已按风向与天线偏差修正。']),
       ...(mission.observerNote ? [mission.observerNote] : []),
       ...(mission.thomasChatter
         ? [

@@ -167,6 +167,29 @@
   gap: 6px;
 }
 
+.fire-direct-coordinate {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px;
+  border: 1px solid rgba(199, 154, 90, 0.24);
+  background: rgba(199, 154, 90, 0.06);
+}
+
+.fire-direct-coordinate strong {
+  color: var(--brass-bright);
+  font-family: var(--font-mono);
+  font-size: 20px;
+  letter-spacing: 0.12em;
+}
+
+.fire-direct-coordinate span {
+  color: var(--text-dim);
+  font-family: var(--font-ui);
+  font-size: 11px;
+  line-height: 1.6;
+}
+
 .tool-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -533,6 +556,21 @@
   font-family: var(--font-ui);
   font-size: 13px;
   letter-spacing: 0.2em;
+}
+
+.fire-countdown-skip {
+  margin-top: 20px;
+  color: var(--brass-bright) !important;
+  font-family: var(--font-ui) !important;
+  font-size: 12px !important;
+  letter-spacing: 0.12em;
+  padding: 7px 14px !important;
+  border: 1px solid rgba(199, 154, 90, 0.38);
+  background: rgba(20, 16, 12, 0.75);
+}
+
+.fire-countdown-skip:hover {
+  border-color: var(--brass-bright);
 }
 
 .fire-radio-card {

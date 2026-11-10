@@ -38,6 +38,7 @@ export function DialogueBox({
   const [typing, setTyping] = useState(true)
   const frameRef = useRef<number | null>(null)
   const clickCountRef = useRef(0)
+  const textRef = useRef<HTMLParagraphElement>(null)
   const line = script.lines[index]
   const chars = useMemo(() => (line ? Array.from(line.text) : []), [line])
   const character = line ? CHARACTERS[line.speaker] : CHARACTERS.narrator
@@ -91,6 +92,7 @@ export function DialogueBox({
     setTyping(true)
     clickCountRef.current = 0
     onLine?.(line, index)
+    if (textRef.current) textRef.current.scrollTop = 0
 
     const speed = SPEED_MS[save.settings.textSpeed] ?? SPEED_MS.normal
     const start = performance.now()
@@ -117,6 +119,12 @@ export function DialogueBox({
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [index, line, save.settings.textSpeed])
+
+  useEffect(() => {
+    const element = textRef.current
+    if (!element) return
+    element.scrollTop = element.scrollHeight
+  }, [shown])
 
   const advance = useCallback(() => {
     if (!line) return
@@ -193,7 +201,7 @@ export function DialogueBox({
                 {isRadio ? <span className="radio-tag">无线电</span> : null}
               </div>
             ) : null}
-            <p className={`dialogue-text ${isRadio ? 'radio-text' : ''}`}>
+            <p ref={textRef} className={`dialogue-text ${isRadio ? 'radio-text' : ''}`}>
               {displayed}
               {typing ? <span className="type-caret" /> : null}
             </p>

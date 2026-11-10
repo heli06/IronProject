@@ -1530,14 +1530,31 @@
 
   .dialogue-box {
     width: 100%;
-    min-height: 138px;
+    height: 156px;
+    min-height: 156px;
+    max-height: 156px;
     gap: 12px;
     padding: 14px 14px 10px;
   }
 
   .dialogue-box.narration {
-    min-height: 138px;
+    height: 156px;
+    min-height: 156px;
+    max-height: 156px;
     padding-left: 18px;
+  }
+
+  .dialogue-main {
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .dialogue-text {
+    min-height: 0;
+    overflow-y: auto;
+    padding-right: 2px;
+    scrollbar-width: thin;
   }
 
   .standee-stage {
