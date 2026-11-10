@@ -91,6 +91,7 @@ export interface StoryFlags {
   chapter4FiredBoth: boolean
   chapter6Ending?: EndingId | null
   alvaroFate?: AlvaroFate
+  fileHintSeen?: boolean
 }
 
 export interface Progress {

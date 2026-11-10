@@ -29,6 +29,7 @@ export const DEFAULT_FLAGS: StoryFlags = {
   chapter4FiredBoth: false,
   chapter6Ending: null,
   alvaroFate: 'none',
+  fileHintSeen: false,
 }
 
 const CHECKPOINTS: Checkpoint[] = [
@@ -191,6 +192,7 @@ function normalizeFlags(input: unknown): StoryFlags {
         ? input.mariaFate
         : 'unknown',
     chapter4FiredBoth: input.chapter4FiredBoth === true,
+    fileHintSeen: input.fileHintSeen === true,
     chapter6Ending:
       input.chapter6Ending === 'celebrated' ||
       input.chapter6Ending === 'conquered' ||

@@ -97,13 +97,7 @@ export function PrologueScene({
   const [interceptOpen, setInterceptOpen] = useState(false)
   const [interceptDone, setInterceptDone] = useState(false)
   const [currentSpeaker, setCurrentSpeaker] = useState<SpeakerId | null>(null)
-  const [fileHintSeen, setFileHintSeen] = useState(() => {
-    try {
-      return localStorage.getItem('beneath-the-turret:file-hint') === '1'
-    } catch {
-      return false
-    }
-  })
+  const fileHintSeen = save.progress?.flags.fileHintSeen === true
 
   const isFireStage = FIRE_STAGES.includes(stage)
   const script = STAGE_SCRIPTS[stage]
@@ -318,12 +312,20 @@ export function PrologueScene({
               className="btn btn-small prologue-file-btn"
               onClick={() => {
                 setFileRackOpen(true)
-                setFileHintSeen(true)
-                try {
-                  localStorage.setItem('beneath-the-turret:file-hint', '1')
-                } catch {
-                  // 忽略隐私模式下不可用的存储
+                if (fileHintSeen) return
+                const currentFlags = save.progress?.flags ?? {
+                  goodwill: 0,
+                  mariaSaved: false,
+                  hasPistol: false,
+                  luciaReported: false,
+                  mariaFate: 'unknown' as const,
+                  chapter4FiredBoth: false,
                 }
+                void setProgress({
+                  checkpoint: save.progress?.checkpoint ?? 'freeroam',
+                  flags: { ...currentFlags, fileHintSeen: true },
+                  completed: save.progress?.completed ?? false,
+                })
               }}
             >
               <FileIcon width={13} height={13} />
