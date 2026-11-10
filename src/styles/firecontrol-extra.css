@@ -198,6 +198,40 @@
   line-height: 1.6;
 }
 
+.fire-target-list {
+  padding: 12px;
+  border: 1px solid rgba(199, 154, 90, 0.2);
+  background: rgba(8, 7, 6, 0.5);
+}
+
+.fire-target-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.fire-target-item {
+  min-width: 32px;
+  padding: 4px 5px;
+  border: 1px solid rgba(199, 154, 90, 0.2);
+  color: var(--text-faint);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  text-align: center;
+}
+
+.fire-target-item.is-done {
+  border-color: rgba(126, 151, 126, 0.34);
+  color: rgba(169, 191, 160, 0.48);
+  text-decoration: line-through;
+}
+
+.fire-target-item.is-current {
+  border-color: var(--brass-bright);
+  background: rgba(199, 154, 90, 0.16);
+  color: var(--brass-bright);
+}
+
 .tool-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -321,38 +355,38 @@
 }
 
 .map-label {
-  font-size: 26px;
-  stroke-width: 4px;
+  font-size: 16px;
+  stroke-width: 3px;
 }
 
 .map-label.town {
-  font-size: 34px;
+  font-size: 19px;
 }
 
 .map-label.target {
-  font-size: 24px;
+  font-size: 14px;
 }
 
 .map-label.terrain {
-  font-size: 26px;
+  font-size: 15px;
 }
 
 .map-label.road {
-  font-size: 22px;
+  font-size: 13px;
 }
 
 .map-label.friendly,
 .map-label.hostile {
-  font-size: 26px;
+  font-size: 15px;
 }
 
 .map-post .post-label {
-  font-size: 28px;
-  stroke-width: 4px;
+  font-size: 18px;
+  stroke-width: 3px;
 }
 
 .plot-label {
-  font-size: 26px;
+  font-size: 16px;
   stroke-width: 4px;
 }
 
@@ -921,30 +955,30 @@
   }
 
   .map-label {
-    font-size: 32px;
+    font-size: 18px;
   }
 
   .map-label.town {
-    font-size: 38px;
+    font-size: 21px;
   }
 
   .map-label.target,
   .map-label.terrain,
   .map-label.friendly,
   .map-label.hostile {
-    font-size: 30px;
+    font-size: 16px;
   }
 
   .map-label.road {
-    font-size: 26px;
+    font-size: 14px;
   }
 
   .map-post .post-label {
-    font-size: 34px;
+    font-size: 20px;
   }
 
   .plot-label {
-    font-size: 32px;
+    font-size: 17px;
   }
 
   .map-live-readout {
@@ -1128,15 +1162,15 @@
   }
 
   .map-label {
-    font-size: 24px;
+    font-size: 15px;
   }
 
   .map-post .post-label {
-    font-size: 26px;
+    font-size: 17px;
   }
 
   .plot-label {
-    font-size: 23px;
+    font-size: 14px;
   }
 
   .fire-notice {

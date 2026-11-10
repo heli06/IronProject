@@ -80,6 +80,7 @@ import {
   CHAPTER6_SOLO_CONTACT,
   CHAPTER6_SOLO_CONTACT_NO_LUCIA,
   CHAPTER6_SOLO_ORDER,
+  CHAPTER6_SOLO_REFUSAL,
   CHAPTER6_SOLO_PISTOL,
   CHAPTER6_UPRISING,
   CHAPTER6_UPRISING_DEFENSE,
@@ -183,6 +184,7 @@ const SCRIPTS = [
   CHAPTER6_UPRISING,
   CHAPTER6_UPRISING_DEFENSE,
   CHAPTER6_SOLO_ORDER,
+  CHAPTER6_SOLO_REFUSAL,
   CHAPTER6_SOLO_PISTOL,
   CHAPTER6_NO_PISTOL,
   CHAPTER6_ROYAL_AFTERMATH,
@@ -458,6 +460,8 @@ describe('newspapers and files', () => {
     expect(MISSIONS.chapter6Royal.targetCell).toBe('G5')
     expect(MISSIONS.chapter6Royal.targetDisplay).toBe('利伯塔守军指挥所')
     expect(CHAPTER6_CONFLICT.lines.some((line) => line.text.includes('利伯塔守军指挥所'))).toBe(true)
+    expect(CHAPTER6_SOLO_ORDER.lines.some((line) => line.text.includes('不，长官'))).toBe(false)
+    expect(CHAPTER6_SOLO_REFUSAL.lines.some((line) => line.text.includes('不，长官'))).toBe(true)
     expect(CHAPTER6_ROYAL_AFTERMATH.lines.some((line) => line.text.includes('召回国述职'))).toBe(true)
     const flags = {
       ...DEFAULT_FLAGS,
@@ -472,7 +476,11 @@ describe('newspapers and files', () => {
       expect(ending.newspaper.headline.length).toBeGreaterThan(0)
       expect(ending.newspaper.blocks.length).toBeGreaterThan(1)
       expect(ending.fates.some((fate) => fate.includes('玛丽亚'))).toBe(true)
-      expect(ending.fates.some((fate) => fate.includes('托马斯父亲') || fate.includes('老校长'))).toBe(true)
+      expect(
+        ending.fates.some(
+          (fate) => fate.includes('托马斯父亲') || fate.includes('老校长') || fate.includes('阿尔塔米拉小学'),
+        ),
+      ).toBe(true)
       expect(ending.fates.some((fate) => fate.includes('卡冈'))).toBe(true)
     }
     expect(buildEnding('conquered', flags).fates.some((fate) => fate.includes('升官'))).toBe(true)

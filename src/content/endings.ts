@@ -50,13 +50,13 @@ const endingNewspaper = (id: EndingId): NewspaperData => {
     return {
       id: 'endingCelebrated',
       masthead: '阿尔登日报',
-      edition: '战后版 · 第 1 号',
+      edition: '首府版 · 号外',
       date: '王历四十七年 十月 七日',
       headline: '首府归顺王室，蒙特罗将军被解职',
       deck: '守军在王室军事监察处协调下开城，铁巢只向守军指挥所发射了一发催泪弹。',
       photo: pressKing,
-      stamp: '战后版',
-      credit: '王室公报 · 战后版',
+      stamp: '号外',
+      credit: '王室公报 · 号外',
       footer: '本报由阿尔塔米拉临时印刷所承印。停战后的消息以王室公报为准。',
       blocks: [
         {
@@ -108,14 +108,14 @@ const endingNewspaper = (id: EndingId): NewspaperData => {
     return {
       id: 'endingConquered',
       masthead: '阿尔登日报',
-      edition: '战后版 · 第 1 号',
+      edition: '前线版 · 号外',
       date: '王历四十七年 十月 七日',
       headline: '首府被攻占，蒙特罗将军称伤亡“保持在最低限度”',
-      deck: '铁巢炮组对城区建筑群实施破坏射击，主干道被瓦砾封死。',
+      deck: '铁巢炮组摧毁守军用作工事的建筑群，为装甲部队打开突击通道。',
       photo: pressIronNest,
-      stamp: '战后版',
-      credit: '最高统帅部核准 · 战后版',
-      footer: '本报由前线印刷所承印。战后统计以军方发布为准。',
+      stamp: '号外',
+      credit: '最高统帅部核准 · 号外',
+      footer: '本报由前线印刷所承印。伤亡统计以军方发布为准。',
       blocks: [
         {
           kind: 'lead',
@@ -127,7 +127,7 @@ const endingNewspaper = (id: EndingId): NewspaperData => {
           kind: 'body',
           title: '总攻持续了整夜',
           paragraphs: [
-            '总攻从午夜开始，持续了数小时。城区多处建筑倒塌，主干道被瓦砾封死。军方称，地面部队已控制主要路口。',
+            '总攻从午夜开始，持续了数小时。城区多处建筑倒塌，守军工事被逐一摧毁。军方称，地面部队已控制主要路口。',
             '奥克塔维奥·蒙特罗将军向参战部队发来贺电，称此次行动“以最小代价结束了战争”。军方未公布平民伤亡数字。',
           ],
         },
@@ -141,9 +141,7 @@ const endingNewspaper = (id: EndingId): NewspaperData => {
         {
           kind: 'brief',
           title: '阿尔塔米拉小学在炮击中完全损毁',
-          paragraphs: [
-            '阿尔塔米拉小学在炮击中完全损毁。校舍原址只剩下一段矮墙，老校长的生死没有见报。',
-          ],
+          paragraphs: ['阿尔塔米拉小学在炮击中完全损毁。'],
         },
         {
           kind: 'brief',
@@ -158,13 +156,13 @@ const endingNewspaper = (id: EndingId): NewspaperData => {
   return {
     id: 'endingUprising',
     masthead: '阿尔登日报',
-    edition: '战后版 · 第 1 号',
+    edition: '首府版 · 号外',
     date: '王历四十七年 十月 七日',
     headline: '蒙特罗将军被俘，国王陛下宣布停战',
     deck: '利伯塔突击小队突入指挥所，铁巢炮组拒绝执行最终命令。',
     photo: pressKing,
-    stamp: '战后版',
-    credit: '王室公报 · 战后版',
+    stamp: '号外',
+    credit: '王室公报 · 号外',
     footer: '本报由阿尔塔米拉临时印刷所承印。停战后的消息以王室公报为准。',
     blocks: [
       {
@@ -246,7 +244,7 @@ const alvaroFate = (flags: StoryFlags, id: EndingId): string => {
 
 const thomasFatherFate = (id: EndingId): string => {
   if (id === 'conquered') {
-    return '阿尔塔米拉小学在炮击中完全损毁。老校长的生死没有见报。'
+    return '阿尔塔米拉小学在炮击中完全损毁。'
   }
   return '阿尔塔米拉小学老校长在临时校舍恢复授课。'
 }
@@ -304,7 +302,7 @@ export function buildEnding(id: EndingId, flags: StoryFlags): EndingData {
     return {
       ...meta,
       paragraphs: [
-        '铁巢执行了最高统帅部的命令。十处建筑群在总攻中被逐一摧毁，主干道被瓦砾封死。',
+        '铁巢执行了最高统帅部的命令。十处建筑群在总攻中被逐一摧毁，守军失去依托，装甲部队沿打开的通道突入城区。',
         '阿尔塔米拉几乎被抹平。将军发来贺电，称“平民伤亡保持在最低限度”。没有人知道这个数字是怎么算出来的。',
         '阿德里安活了下来。他仍然在铁巢上，仍然负责标绘，仍然在每天早晨听见炮管冷却的声音。',
       ],

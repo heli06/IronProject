@@ -65,6 +65,7 @@ export type Checkpoint =
   | 'chapter6_judgment'
   | 'chapter6_last_stand'
   | 'chapter6_solo'
+  | 'chapter6_solo_refusal'
   | 'chapter6_conflict'
   | 'chapter6_general'
   | 'chapter6_royal'

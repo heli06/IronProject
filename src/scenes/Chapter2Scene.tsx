@@ -111,7 +111,6 @@ export function Chapter2Scene({
 
   useEffect(() => {
     audio.stopAmbience('hum')
-    audio.playSfx('hum', { duration: 1.6, volume: 0.05 })
     audio.playBgm('depot', { level: 0.44 })
   }, [])
 

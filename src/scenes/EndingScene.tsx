@@ -47,7 +47,9 @@ export function EndingScene({ endingId, onReturn }: EndingSceneProps) {
         </div>
 
         <aside className="ending-news">
-          <div className="ending-news-kicker">{ending.newspaper.masthead} · 战后版</div>
+          <div className="ending-news-kicker">
+            {ending.newspaper.masthead} · {ending.newspaper.stamp ?? '号外'}
+          </div>
           <h2>{ending.newspaper.headline}</h2>
           <p>{ending.newspaper.deck}</p>
           <button

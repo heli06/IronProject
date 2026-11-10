@@ -15,6 +15,7 @@ import {
   CHAPTER6_SOLO_CONTACT,
   CHAPTER6_SOLO_CONTACT_NO_LUCIA,
   CHAPTER6_SOLO_ORDER,
+  CHAPTER6_SOLO_REFUSAL,
   CHAPTER6_SOLO_PISTOL,
   CHAPTER6_UPRISING,
   CHAPTER6_UPRISING_DEFENSE,
@@ -40,6 +41,7 @@ type Stage =
   | 'lastStand'
   | 'soloOrder'
   | 'soloDecision'
+  | 'soloRefusal'
   | 'soloPistol'
   | 'soloPistolChoice'
   | 'noPistol'
@@ -91,6 +93,8 @@ export function Chapter6Scene({
         return 'lastStand'
       case 'chapter6_solo':
         return 'soloOrder'
+      case 'chapter6_solo_refusal':
+        return 'soloRefusal'
       case 'chapter6_conflict':
         return 'conflict'
       case 'chapter6_general':
@@ -122,7 +126,6 @@ export function Chapter6Scene({
 
   useEffect(() => {
     audio.stopAmbience('hum')
-    audio.playSfx('hum', { duration: 1.6, volume: 0.05 })
     audio.playBgm('depot', { level: 0.36 })
   }, [])
 
@@ -157,7 +160,9 @@ export function Chapter6Scene({
               ? CHAPTER6_UPRISING_DEFENSE
               : stage === 'soloOrder'
                 ? CHAPTER6_SOLO_ORDER
-                : stage === 'soloPistol'
+                : stage === 'soloRefusal'
+                  ? CHAPTER6_SOLO_REFUSAL
+                  : stage === 'soloPistol'
                   ? CHAPTER6_SOLO_PISTOL
                   : stage === 'soloContact'
                     ? flags.luciaReported
@@ -201,6 +206,13 @@ export function Chapter6Scene({
       case 'soloOrder':
         void saveChapter('chapter6_solo')
         setStage('soloDecision')
+        break
+      case 'soloRefusal':
+        if (flags.hasPistol) {
+          setStage('soloPistol')
+        } else {
+          setStage('noPistol')
+        }
         break
       case 'soloPistol':
         setStage('soloPistolChoice')
@@ -251,6 +263,14 @@ export function Chapter6Scene({
       setStage('soloDecision')
       return
     }
+    if (stage === 'soloRefusal') {
+      if (flags.hasPistol) {
+        setStage('soloPistol')
+      } else {
+        setStage('noPistol')
+      }
+      return
+    }
     if (stage === 'soloPistol') {
       setStage('soloPistolChoice')
       return
@@ -291,13 +311,8 @@ export function Chapter6Scene({
       setStage('conflict')
       return
     }
-    if (!flags.hasPistol) {
-      await saveChapter('chapter6_solo')
-      setStage('noPistol')
-      return
-    }
-    await saveChapter('chapter6_solo')
-    setStage('soloPistol')
+    await saveChapter('chapter6_solo_refusal')
+    setStage('soloRefusal')
   }
 
   const handleJudgment = async (fate: keyof typeof ALVARO_RESULT_SCRIPTS) => {

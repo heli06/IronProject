@@ -520,7 +520,7 @@ export function FireControl({
         window.setTimeout(() => setFlash(false), 220)
         window.setTimeout(() => {
           setFiring(false)
-          setCountdown(5)
+          setCountdown(3)
         }, 1900)
       }, 2400)
       return
@@ -532,7 +532,7 @@ export function FireControl({
     window.setTimeout(() => setFlash(false), 220)
     window.setTimeout(() => {
       setFiring(false)
-      setCountdown(5)
+      setCountdown(3)
     }, 1900)
   }
 
@@ -627,8 +627,12 @@ export function FireControl({
           {directCoordinate ? (
             <div className="fire-direct-coordinate">
               <div className="fire-side-label">观察哨报读</div>
-              <strong>{telegramRead ? directCoordinate : '读取电文后显示'}</strong>
-              <span>无需方位交会，直接输入方格编号</span>
+              <strong>{telegramRead ? targetForShot : '读取电文后显示'}</strong>
+              <span>
+                {mission.shotTargets?.length
+                  ? '按清单逐格输入，当前目标已高亮'
+                  : '无需方位交会，直接输入方格编号'}
+              </span>
             </div>
           ) : (
             <div className="fire-tools">
@@ -680,6 +684,22 @@ export function FireControl({
               跳过标绘
               <span>自动画线并填入方格</span>
             </button>
+          ) : null}
+
+          {directCoordinate && (mission.shotTargets?.length ?? 0) > 3 && telegramRead ? (
+            <div className="fire-target-list">
+              <div className="fire-side-label">总攻目标</div>
+              <div className="fire-target-items">
+                {mission.shotTargets?.map((cell, index) => (
+                  <span
+                    key={cell}
+                    className={`fire-target-item ${index < shotIndex ? 'is-done' : ''} ${index === shotIndex ? 'is-current' : ''}`}
+                  >
+                    {cell}
+                  </span>
+                ))}
+              </div>
+            </div>
           ) : null}
         </aside>
 

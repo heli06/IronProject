@@ -118,6 +118,12 @@ export const CHAPTER6_SOLO_ORDER: Script = {
     line('alvaro', '阿德里安。做好开火准备。'),
     line('alvaro', '十二点一到，按总攻清单打。'),
     narrator('（你看着火控台上的方格纸。阿尔塔米拉的地图铺在上面，密密麻麻的建筑群被红笔圈了起来。）'),
+  ],
+}
+
+export const CHAPTER6_SOLO_REFUSAL: Script = {
+  id: 'chapter6-solo-refusal',
+  lines: [
     line('player', '不，长官。这次的命令我不能执行。'),
     line('alvaro', '……你说什么？'),
     line('player', '上尉，想想我们做过的事情。军人以服从命令为天职，但军人也不应该是挥刀向平民的屠夫。'),
@@ -230,7 +236,7 @@ export const CHAPTER6_CONFLICT: Script = {
     narrator('（炮塔里彻底安静了。新装填手站在装填位旁，手停在半空。埃米利奥看着阿尔瓦罗。）'),
     line('alvaro', '……两封。一封让停，一封让打。'),
     line('emilio', '是。发报时间间隔不到一分钟。'),
-    narrator('（阿尔瓦罗沉默了几秒。他看向阿德里安。）'),
+    narrator('（阿尔瓦罗沉默了几秒。他看向你。）'),
     line('alvaro', '埃米利奥。向上级汇报命令冲突。请求裁决。'),
     line('emilio', '发哪边？'),
     line('alvaro', '两边都发。问将军，王室军事监察处下了停止命令，是否确认继续执行。问王室军事监察处，将军下了开火命令，是否确认停止。'),
@@ -239,7 +245,7 @@ export const CHAPTER6_CONFLICT: Script = {
     line('emilio', '将军回电：“王室军事监察处无权干预前线作战指挥。执行原定命令。立即开火。”'),
     narrator('（过了一会儿。）'),
     line('emilio', '王室军事监察处回电：“将军无权绕过王室监察系统下达最终打击命令。停止执行，改为发射催泪弹。”'),
-    narrator('（11:58。阿尔瓦罗看着阿德里安。）'),
+    narrator('（11:58。阿尔瓦罗看着你。）'),
     line('alvaro', '标绘手。两封命令，一封让打，一封让停。我作为炮长，必须选一个执行。'),
     line('alvaro', '你选哪个。'),
     line('player', '我选？'),

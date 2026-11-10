@@ -75,7 +75,7 @@ export function observationTelegram(mission: Mission): PaperDoc {
           ...(mission.observerNote ? [mission.observerNote] : []),
           ...(mission.thomasChatter
             ? [
-                '另：风大，天线晃。这破观察哨我蹲三天了，蚊子比信号多。',
+                '另：风大，天线晃。这破观察哨我蹲三天了，蚊子多得遮天蔽日。',
                 '你们炮塔里有没有人带香茅油？',
               ]
             : []),

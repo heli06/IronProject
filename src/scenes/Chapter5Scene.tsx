@@ -132,7 +132,6 @@ export function Chapter5Scene({ onComplete, onExitToTitle, canSkip = false }: Ch
 
   useEffect(() => {
     audio.stopAmbience('hum')
-    audio.playSfx('hum', { duration: 1.6, volume: 0.05 })
     audio.playBgm('depot', { level: 0.4 })
   }, [])
 

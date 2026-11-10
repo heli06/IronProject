@@ -271,9 +271,15 @@ class AudioEngine {
   }
 
   telephoneCall(): void {
-    this.playSfx('dial', { volume: 0.65 })
-    window.setTimeout(() => this.playSfx('static', { volume: 0.17 }), 250)
-    window.setTimeout(() => this.playSfx('hangup', { volume: 0.6 }), 2400)
+    this.playSfx('dial', { volume: 0.65, duration: 0.8 })
+    window.setTimeout(
+      () => this.playSfx('static', { volume: 0.17, duration: 0.7 }),
+      250,
+    )
+    window.setTimeout(
+      () => this.playSfx('hangup', { volume: 0.6, duration: 0.7 }),
+      1700,
+    )
   }
 
   handleVisibility(hidden: boolean): void {

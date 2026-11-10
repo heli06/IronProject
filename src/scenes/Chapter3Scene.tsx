@@ -134,7 +134,6 @@ export function Chapter3Scene({
 
   useEffect(() => {
     audio.stopAmbience('hum', 600)
-    audio.playSfx('hum', { duration: 1.6, volume: 0.05 })
     audio.playBgm('sad', { level: 0.3 })
   }, [])
 

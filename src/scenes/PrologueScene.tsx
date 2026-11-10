@@ -124,7 +124,6 @@ export function PrologueScene({
   useEffect(() => {
     audio.stopAmbience('hum')
     audio.stopAmbience('wind')
-    audio.playSfx('hum', { duration: 1.6, volume: 0.05 })
   }, [])
 
   useEffect(() => {
@@ -147,7 +146,7 @@ export function PrologueScene({
         audio.playSfx('lamp', { volume: 0.45 })
       }
       if (line.variant === 'radio' || line.speaker === 'thomas') {
-        audio.playSfx('static', { volume: 0.1 })
+        audio.playSfx('static', { volume: 0.08, duration: 0.55 })
       }
     },
     [stageVisible],
@@ -213,7 +212,7 @@ export function PrologueScene({
       audio.telephoneCall()
     }
     if (line.speaker === 'general') {
-      audio.playSfx('static', { volume: 0.32 })
+      audio.playSfx('static', { volume: 0.22, duration: 0.7 })
     }
   }
 
