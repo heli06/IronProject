@@ -390,6 +390,7 @@ export function PrologueScene({
           key={MISSIONS.training1.id}
           mission={MISSIONS.training1}
           allowMiss={false}
+          showCoach
           onFire={() => setStage('afterMission1')}
         />
       ) : null}
@@ -398,6 +399,7 @@ export function PrologueScene({
           key={MISSIONS.training2.id}
           mission={MISSIONS.training2}
           allowMiss
+          showCoach
           onExitToTitle={onExitToTitle}
           onFire={() => setStage('afterMission2')}
         />
@@ -407,6 +409,7 @@ export function PrologueScene({
           key={MISSIONS.hospital.id}
           mission={MISSIONS.hospital}
           allowMiss
+          showCoach
           interceptDone={interceptDone}
           onIntercept={() => setInterceptOpen(true)}
           onExitToTitle={onExitToTitle}

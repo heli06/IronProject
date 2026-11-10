@@ -14,6 +14,7 @@ import {
   CHAPTER4_LEAFLET_REPORTED,
   CHAPTER4_LUCIA_CHAT,
   CHAPTER4_PROTEST,
+  CHAPTER4_ROUND2_REPORT,
 } from '../content/chapter4'
 import {
   CHAPTER4_BOTH_PAPER_ITEM,
@@ -27,6 +28,7 @@ import {
   CHAPTER4_BOTH_PAPER,
   CHAPTER4_CAREFUL_PAPER,
 } from '../content/newspapers'
+import type { PlotMap } from '../game/plotting'
 import { CharacterStrip } from '../components/CharacterStrip'
 import { DialogueBox } from '../components/DialogueBox'
 import { FileRack } from '../components/FileRack'
@@ -41,6 +43,8 @@ type Stage =
   | 'intro'
   | 'round1'
   | 'after1'
+  | 'round2Recon'
+  | 'round2Report'
   | 'round2Choice'
   | 'protest'
   | 'west'
@@ -68,6 +72,7 @@ const CHAPTER4_CHAT_IDS: SpeakerId[] = ['alvaro', 'emilio', 'lucia']
 const SCRIPTS = {
   intro: CHAPTER4_INTRO,
   after1: CHAPTER4_AFTER_ROUND1,
+  round2Report: CHAPTER4_ROUND2_REPORT,
   protest: CHAPTER4_PROTEST,
   afterBattle: CHAPTER4_AFTER_BATTLE,
   leafletIntro: CHAPTER4_LEAFLET_INTRO,
@@ -89,6 +94,10 @@ export function Chapter4Scene({ onComplete, onExitToTitle, canSkip = false }: Ch
         return 'round1'
       case 'chapter4_after1':
         return 'after1'
+      case 'chapter4_recon':
+        return 'round2Recon'
+      case 'chapter4_report':
+        return 'round2Report'
       case 'chapter4_choice':
         return 'round2Choice'
       case 'chapter4_west':
@@ -116,6 +125,7 @@ export function Chapter4Scene({ onComplete, onExitToTitle, canSkip = false }: Ch
   const [paperOpen, setPaperOpen] = useState(false)
   const [peopleOpen, setPeopleOpen] = useState(false)
   const [fileRackOpen, setFileRackOpen] = useState(false)
+  const [reconPlots, setReconPlots] = useState<PlotMap | null>(null)
   const flags = save.progress?.flags ?? DEFAULT_FLAGS
   const script = SCRIPTS[stage as keyof typeof SCRIPTS]
   const paper = flags.chapter4FiredBoth ? CHAPTER4_BOTH_PAPER : CHAPTER4_CAREFUL_PAPER
@@ -142,6 +152,11 @@ export function Chapter4Scene({ onComplete, onExitToTitle, canSkip = false }: Ch
         setStage('round1')
         break
       case 'after1':
+        void saveChapter('chapter4_recon')
+        setStage('round2Recon')
+        break
+      case 'round2Report':
+        void saveChapter('chapter4_choice')
         setStage('round2Choice')
         break
       case 'protest':
@@ -162,6 +177,12 @@ export function Chapter4Scene({ onComplete, onExitToTitle, canSkip = false }: Ch
       default:
         break
     }
+  }
+
+  const handleReconReport = async (plots: PlotMap) => {
+    setReconPlots(plots)
+    await saveChapter('chapter4_report')
+    setStage('round2Report')
   }
 
   const handleRound2Choice = async (fireBoth: boolean) => {
@@ -218,6 +239,12 @@ export function Chapter4Scene({ onComplete, onExitToTitle, canSkip = false }: Ch
       return
     }
     if (stage === 'after1') {
+      void saveChapter('chapter4_recon')
+      setStage('round2Recon')
+      return
+    }
+    if (stage === 'round2Report') {
+      void saveChapter('chapter4_choice')
       setStage('round2Choice')
       return
     }
@@ -286,6 +313,19 @@ export function Chapter4Scene({ onComplete, onExitToTitle, canSkip = false }: Ch
     )
   }
 
+  if (stage === 'round2Recon') {
+    return (
+      <FireControl
+        key={MISSIONS.chapter4Recon.id}
+        mission={MISSIONS.chapter4Recon}
+        mapData={ST_ANTON_MAP}
+        reconMode
+        onReport={handleReconReport}
+        onExitToTitle={onExitToTitle}
+      />
+    )
+  }
+
   if (stage === 'west') {
     return (
       <FireControl
@@ -293,7 +333,8 @@ export function Chapter4Scene({ onComplete, onExitToTitle, canSkip = false }: Ch
         mission={MISSIONS.chapter4West}
         mapData={ST_ANTON_MAP}
         allowMiss
-        coachName="新装填手"
+        initialPlots={reconPlots ?? undefined}
+        reusePlots
         onExitToTitle={onExitToTitle}
         onFire={async () => {
           await saveChapter('chapter4_east')
@@ -310,7 +351,8 @@ export function Chapter4Scene({ onComplete, onExitToTitle, canSkip = false }: Ch
         mission={MISSIONS.chapter4East}
         mapData={ST_ANTON_MAP}
         allowMiss
-        coachName="新装填手"
+        initialPlots={reconPlots ?? undefined}
+        reusePlots
         onExitToTitle={onExitToTitle}
         onFire={async () => {
           await saveChapter('chapter4_after')
@@ -327,7 +369,8 @@ export function Chapter4Scene({ onComplete, onExitToTitle, canSkip = false }: Ch
         mission={MISSIONS.chapter4Confirmed}
         mapData={ST_ANTON_MAP}
         allowMiss
-        coachName="新装填手"
+        initialPlots={reconPlots ?? undefined}
+        reusePlots
         onExitToTitle={onExitToTitle}
         onFire={async () => {
           await saveChapter('chapter4_after')
@@ -347,11 +390,10 @@ export function Chapter4Scene({ onComplete, onExitToTitle, canSkip = false }: Ch
         </div>
         <div className="chapter4-choice">
           <div className="chapter4-choice-card">
-            <div className="chapter4-choice-kicker">DECISION / 两个候选目标</div>
-            <h2>两个目标点。都打，还是等核实？</h2>
-            <p className="chapter4-choice-detail">图上出现两个交点：E4 与 G2。</p>
+            <div className="chapter4-choice-kicker">DECISION / 上尉的命令</div>
+            <h2>上尉命令对两个目标点都开火。</h2>
             <button type="button" className="btn btn-primary" onClick={() => handleRound2Choice(true)}>
-              服从，对两个目标点都开火。
+              服从，开火。
             </button>
             <button type="button" className="btn btn-ghost" onClick={() => handleRound2Choice(false)}>
               抗议，要求观察哨核实。

@@ -559,7 +559,10 @@
 }
 
 .fire-countdown-skip {
-  margin-top: 20px;
+  position: fixed;
+  top: calc(16px + env(safe-area-inset-top, 0px));
+  right: 16px;
+  margin-top: 0;
   color: var(--brass-bright) !important;
   font-family: var(--font-ui) !important;
   font-size: 12px !important;
@@ -1126,6 +1129,55 @@
 
   .plot-label {
     font-size: 23px;
+  }
+
+  .fire-notice {
+    margin-top: 6px;
+    padding: 7px 9px;
+    border-left: 2px solid rgba(199, 154, 90, 0.5);
+    background: rgba(13, 11, 9, 0.72);
+    color: var(--text-dim);
+    font-family: var(--font-ui);
+    font-size: 12px;
+    line-height: 1.6;
+    letter-spacing: 0.03em;
+  }
+
+  .map-intersection-ring {
+    fill: rgba(227, 184, 119, 0.08);
+    stroke: rgba(227, 184, 119, 0.62);
+    stroke-width: 1.2;
+  }
+
+  .map-intersection-dot {
+    fill: var(--brass-bright);
+    stroke: #15120e;
+    stroke-width: 1.5;
+  }
+
+  .fire-side-panel.is-recon {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .fire-recon-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-height: 100%;
+  }
+
+  .fire-recon-panel p {
+    margin: 0;
+    color: var(--text-dim);
+    font-family: var(--font-ui);
+    font-size: 12px;
+    line-height: 1.8;
+  }
+
+  .fire-recon-button {
+    justify-content: center;
+    width: 100%;
   }
 
   .fire-coach {

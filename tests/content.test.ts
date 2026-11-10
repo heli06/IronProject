@@ -50,6 +50,7 @@ import {
   CHAPTER4_LEAFLET_REPORTED,
   CHAPTER4_LUCIA_CHAT,
   CHAPTER4_PROTEST,
+  CHAPTER4_ROUND2_REPORT,
 } from '../src/content/chapter4'
 import {
   CHAPTER3_PAPER,
@@ -114,6 +115,7 @@ const SCRIPTS = [
   CHAPTER3_LUCIA_SILENCE,
   CHAPTER4_INTRO,
   CHAPTER4_AFTER_ROUND1,
+  CHAPTER4_ROUND2_REPORT,
   CHAPTER4_PROTEST,
   CHAPTER4_AFTER_BATTLE,
   CHAPTER4_ALVARO_CHAT,
@@ -169,6 +171,7 @@ describe('missions', () => {
   it('普通任务只有一个候选交点', () => {
     const multiCandidate = new Set([
       'chapter4Round1',
+      'chapter4Recon',
       'chapter4West',
       'chapter4East',
       'chapter4Confirmed',

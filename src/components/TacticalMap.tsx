@@ -25,6 +25,7 @@ import {
 import { postPoint } from '../game/missionGeometry'
 import {
   PLOT_POSTS,
+  computePlotIntersections,
   missionPlots,
   type Plot,
   type PlotEntry,
@@ -42,6 +43,7 @@ interface TacticalMapProps {
   hint: boolean
   impactCell?: string | null
   mapData?: TacticalMapData
+  showIntersections?: boolean
   onPlot: (post: PlotPost, plot: Plot) => void
   onCoach: (text: string) => void
 }
@@ -72,6 +74,7 @@ export function TacticalMap({
   hint,
   impactCell,
   mapData = DEFAULT_MAP_DATA,
+  showIntersections = false,
   onPlot,
   onCoach,
 }: TacticalMapProps) {
@@ -515,6 +518,17 @@ export function TacticalMap({
             </g>
           ) : null}
         </g>
+
+        {showIntersections ? (
+          <g className="map-intersections" pointerEvents="none">
+            {computePlotIntersections(plots).map((point) => (
+              <g key={`${point.x.toFixed(1)}-${point.y.toFixed(1)}`} transform={`translate(${point.x} ${point.y})`}>
+                <circle r="11" className="map-intersection-ring" />
+                <circle r="4" className="map-intersection-dot" />
+              </g>
+            ))}
+          </g>
+        ) : null}
 
         <g className="map-posts" pointerEvents="none">
           {MAP_POSTS.map((post) => {

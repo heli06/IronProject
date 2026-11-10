@@ -35,8 +35,15 @@ export const CHAPTER4_AFTER_ROUND1: Script = {
   id: 'chapter4-after-round1',
   lines: [
     line('emilio', '命中，有效杀伤。但仍有残余敌人正在推进。'),
-    line('emilio', '第二轮数据来了。无线电干扰，观察哨数据不完整。A 哨方位和 B 哨距离交出了两个可能目标点。'),
-    line('emilio', '我无法确认哪个是真的。'),
+    line('emilio', '第二轮数据来了。无线电干扰，观察哨数据不完整。'),
+    line('alvaro', '标绘手，先按现有数据标绘。'),
+  ],
+}
+
+export const CHAPTER4_ROUND2_REPORT: Script = {
+  id: 'chapter4-round2-report',
+  lines: [
+    line('player', '由于观察哨数据缺失，目前有两个可能的目标点。无法确认敌军的准确位置。'),
     line('alvaro', '两个目标点。都打。'),
   ],
 }

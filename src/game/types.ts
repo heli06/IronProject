@@ -34,6 +34,8 @@ export type Checkpoint =
   | 'chapter4'
   | 'chapter4_round1'
   | 'chapter4_after1'
+  | 'chapter4_recon'
+  | 'chapter4_report'
   | 'chapter4_choice'
   | 'chapter4_west'
   | 'chapter4_east'

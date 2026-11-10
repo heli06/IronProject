@@ -12,6 +12,7 @@ export type MissionId =
   | 'chapter2Ship1'
   | 'chapter2Ship2'
   | 'chapter4Round1'
+  | 'chapter4Recon'
   | 'chapter4West'
   | 'chapter4East'
   | 'chapter4Confirmed'
@@ -291,14 +292,35 @@ export const MISSIONS: Record<MissionId, Mission> = {
     ],
     targetCell: 'D2',
     redZone: zone('D2', 72, '装甲集群'),
-    observerNote: '装甲目标正在向东移动。基础交点算出后，请向右修正 1 格作为提前量。',
+    observerNote: '装甲目标正在向东移动。基础交点算出后，请向东修正 1 格作为提前量。',
     training: false,
     coach: [],
     successLine: '命中，有效杀伤。但仍有残余敌人正在推进。',
     confirmationLine: '命中，有效杀伤。但仍有残余敌人正在推进。',
-    wrongLine: '输入的是原交点。装甲目标正在移动，需要提前量修正。',
-    hintLine: '交点 C2，装甲目标向东移动，修正一格为 D2。',
+    wrongLine: '输入的是原交点。装甲目标正在移动，需要按观察哨提示向东修正。',
+    hintLine: '交点 C2，装甲目标向东移动，向东修正一格为 D2。',
     firePrompt: '标绘基础交点，按提前量输入修正方格',
+  },
+  chapter4Recon: {
+    id: 'chapter4Recon',
+    title: '圣安东反冲击 · 第二轮标绘',
+    targetName: '两个候选装甲目标',
+    targetDisplay: '第二轮观察',
+    orderCode: 'A-9 / 402A',
+    ammo: 'AP',
+    observations: [
+      { id: 'A', post: 'A', kind: 'bearing', value: 60, label: '方位 060°' },
+      { id: 'B', post: 'B', kind: 'distance', value: 3.5, label: '距离 3.5 km' },
+    ],
+    targetCell: 'G2',
+    redZone: zone('G2', 72, '候选目标'),
+    observerNote: '无线电干扰，数据不完整。请先完成 A 哨方位与 B 哨距离标绘。',
+    training: false,
+    coach: [],
+    successLine: '',
+    wrongLine: '数据不完整，暂时不要射击。',
+    hintLine: '完成两条观测后，复核交点。',
+    firePrompt: '完成 A/B 观测后复核交点',
   },
   chapter4West: {
     id: 'chapter4West',
@@ -401,6 +423,7 @@ export const MISSION_LIST = [
   MISSIONS.chapter2Ship1,
   MISSIONS.chapter2Ship2,
   MISSIONS.chapter4Round1,
+  MISSIONS.chapter4Recon,
   MISSIONS.chapter4West,
   MISSIONS.chapter4East,
   MISSIONS.chapter4Confirmed,

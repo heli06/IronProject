@@ -21,7 +21,12 @@ interface FireControlProps {
   mapData?: TacticalMapData
   allowMiss?: boolean
   coachName?: string
+  showCoach?: boolean
+  reconMode?: boolean
+  initialPlots?: PlotMap
+  reusePlots?: boolean
   onFire?: (cell?: string) => void
+  onReport?: (plots: PlotMap) => void
   onIntercept?: () => void
   onExitToTitle?: () => void
   interceptDone?: boolean
@@ -115,19 +120,27 @@ export function FireControl({
   mapData,
   allowMiss = false,
   coachName = '卡洛斯',
+  showCoach = false,
+  reconMode = false,
+  initialPlots,
+  reusePlots = false,
   onFire,
+  onReport,
   onIntercept,
   onExitToTitle,
   interceptDone = false,
 }: FireControlProps) {
-  const [plots, setPlots] = useState<PlotMap>({})
+  const [plots, setPlots] = useState<PlotMap>(
+    () => initialPlots ?? (reusePlots ? missionPlots(mission) : {}),
+  )
   const [tool, setTool] = useState<PlotTool | null>(null)
   const [telegramOpen, setTelegramOpen] = useState(false)
-  const [telegramRead, setTelegramRead] = useState(false)
+  const [telegramRead, setTelegramRead] = useState(Boolean(initialPlots) || reusePlots)
   const [typed, setTyped] = useState('')
   const [errors, setErrors] = useState(0)
   const [showHint, setShowHint] = useState(false)
   const [coachLine, setCoachLine] = useState('先打开观察哨电文。')
+  const [noticeLine, setNoticeLine] = useState('')
   const [mobileGuideOpen, setMobileGuideOpen] = useState(false)
   const [paused, setPaused] = useState(false)
   const [prefire, setPrefire] = useState(false)
@@ -146,14 +159,21 @@ export function FireControl({
   const [badEndingKind, setBadEndingKind] = useState<'misses' | 'ammo' | null>(null)
   const [flash, setFlash] = useState(false)
   const [impactCell, setImpactCell] = useState<string | null>(null)
+  const [reconRevealed, setReconRevealed] = useState(false)
   const sidePanelRef = useRef<HTMLElement>(null)
 
   const telegramDoc = useMemo(() => observationTelegram(mission), [mission])
   const directCoordinate = mission.directCoordinate
   const plottedCount = Object.keys(plots).length
+  const plotIntersections = computePlotIntersections(plots)
+  const reconReady = plotIntersections.length >= 2
   const busy =
     paused || prefire || firing || countdown !== null || radioOpen || badEndingKind !== null
   const drawingEnabled = telegramRead && !busy && !directCoordinate
+  const notify = (text: string) => {
+    setNoticeLine(text)
+    if (showCoach) setCoachLine(text)
+  }
   const currentStep = !telegramRead
     ? 0
     : plottedCount === 0
@@ -214,7 +234,7 @@ export function FireControl({
     setRadioOpen(false)
     if (confirmed === 'ineffective') {
       resetShot()
-      setCoachLine(mission.wrongAmmoLine ?? '未有效杀伤。请检查弹种。')
+      notify(mission.wrongAmmoLine ?? '未有效杀伤。请检查弹种。')
       return
     }
     if (confirmed === 'miss') {
@@ -225,7 +245,7 @@ export function FireControl({
         return
       }
       resetShot()
-      setCoachLine(`未命中 ${next}/3。重新瞄准。`)
+      notify(`未命中 ${next}/3。重新瞄准。`)
       return
     }
     onFire?.(firedCell ?? mission.targetCell)
@@ -239,7 +259,7 @@ export function FireControl({
       mission.defaultAmmo ??
         ((mission.ammoOptions?.length ?? 0) > 1 ? null : mission.ammo),
     )
-    setCoachLine(
+    notify(
       badEndingKind === 'ammo'
         ? '回到开火之前。先选择正确弹种。'
         : '回到开火之前。重新瞄准。',
@@ -254,6 +274,7 @@ export function FireControl({
 
   const closeTelegram = () => {
     setTelegramOpen(false)
+    setNoticeLine('')
     if (!telegramRead) {
       setTelegramRead(true)
       if (directCoordinate) {
@@ -270,17 +291,19 @@ export function FireControl({
     const available = (mission.ammoOptions ?? [mission.ammo]).includes(code)
     if (!available) return
     setSelectedAmmo(code)
+    setNoticeLine('')
     setCoachLine(`弹种已选：${AMMO_BY_CODE[code].code} / ${AMMO_BY_CODE[code].name}。`)
     audio.playSfx('button', { volume: 0.3 })
   }
 
   const selectTool = (next: PlotTool) => {
     if (!telegramRead) {
-      setCoachLine('先打开观察哨电文。')
+      notify('先打开观察哨电文。')
       return
     }
     if (busy) return
     setTool(next)
+    setNoticeLine('')
     setCoachLine(
       next === 'bearing'
         ? '方位线已选。从 A / B 哨位按住，拖出报告上的角度。'
@@ -300,6 +323,8 @@ export function FireControl({
     setErrors(0)
     setShowHint(false)
     setImpactCell(null)
+    setNoticeLine('')
+    setReconRevealed(false)
 
     const nextIntersections = computePlotIntersections(next)
     if (Object.keys(next).length < 2) {
@@ -307,7 +332,7 @@ export function FireControl({
       return
     }
     if (nextIntersections.length === 0) {
-      setCoachLine('两条观测没有交点。检查方位/距离，或清除后重画。')
+      notify('两条观测没有交点。检查方位/距离，或清除后重画。')
       return
     }
     setCoachLine('两条观测都落图了。自己读出交点在哪一格，输入右侧。')
@@ -327,6 +352,8 @@ export function FireControl({
     setShowHint(false)
     setImpactCell(null)
     setMobileGuideOpen(false)
+    setReconRevealed(false)
+    setNoticeLine('')
     setCoachLine('标绘已清除。重新从 A / B 哨位开始。')
     audio.playSfx('button', { volume: 0.2 })
   }
@@ -340,6 +367,8 @@ export function FireControl({
     setShowHint(false)
     setImpactCell(null)
     setMobileGuideOpen(false)
+    setReconRevealed(false)
+    setNoticeLine('')
     setCoachLine('标绘已自动装订。检查方格，长按提交复核。')
     audio.playSfx('button', { volume: 0.3 })
   }
@@ -353,6 +382,7 @@ export function FireControl({
     if (busy) return
     if (typed.length >= 2) return
     setMobileGuideOpen(false)
+    setNoticeLine('')
     setTyped(letter)
     audio.synthClick()
   }
@@ -360,10 +390,11 @@ export function FireControl({
   const pressNumber = (number: string) => {
     if (busy) return
     if (typed.length === 0) {
-      setCoachLine('先输入方格字母，再输入数字。')
+      notify('先输入方格字母，再输入数字。')
       return
     }
     if (typed.length === 1) {
+      setNoticeLine('')
       setTyped(typed + number)
       audio.synthClick()
     }
@@ -419,15 +450,15 @@ export function FireControl({
   const submit = () => {
     if (busy) return
     if (!directCoordinate && plottedCount < 2) {
-      setCoachLine('先把两条观测都画到图上，再输入方格。')
+      notify('先把两条观测都画到图上，再输入方格。')
       return
     }
     if (typed.length !== 2) {
-      setCoachLine('方格编号由字母和数字组成，例如 E4。')
+      notify('方格编号由字母和数字组成，例如 E4。')
       return
     }
     if (!selectedAmmo) {
-      setCoachLine('先选择弹种，再提交。')
+      notify('先选择弹种，再提交。')
       return
     }
     const isMiss = !(mission.acceptedCells ?? [mission.targetCell]).includes(typed)
@@ -436,13 +467,13 @@ export function FireControl({
       setErrors(nextErrors)
       setShowHint(nextErrors >= 2)
       setTyped('')
-      setCoachLine(nextErrors >= 2 ? mission.hintLine : mission.wrongLine)
+      notify(nextErrors >= 2 ? mission.hintLine : mission.wrongLine)
       audio.synthError()
       return
     }
     if (!isMiss && mission.interceptFirstSubmit && !interceptDone) {
       setPaused(true)
-      setCoachLine('卡洛斯按住了发射按钮。')
+      notify('卡洛斯按住了发射按钮。')
       onIntercept?.()
       return
     }
@@ -450,6 +481,7 @@ export function FireControl({
   }
 
   const canSubmit =
+    !reconMode &&
     telegramRead &&
     (directCoordinate ? true : plottedCount === 2) &&
     typed.length === 2 &&
@@ -562,15 +594,22 @@ export function FireControl({
             hint={showHint}
             impactCell={impactCell}
             mapData={mapData}
+            showIntersections={reconMode && reconRevealed}
             onPlot={handlePlot}
             onCoach={setCoachLine}
           />
-          <div className={`fire-coach ${showHint ? 'is-hint' : ''}`}>
-            <span className="fire-coach-label">{coachName}</span>
-            <span>{coachLine || mission.firePrompt}</span>
-          </div>
+          {showCoach ? (
+            <div className={`fire-coach ${showHint ? 'is-hint' : ''}`}>
+              <span className="fire-coach-label">{coachName}</span>
+              <span>{coachLine || mission.firePrompt}</span>
+            </div>
+          ) : noticeLine ? (
+            <div className="fire-notice" role="status">
+              {noticeLine}
+            </div>
+          ) : null}
 
-          {mobileGuideOpen ? (
+          {mobileGuideOpen && !reconMode ? (
             <div className="mobile-input-guide">
               <strong>图画好了</strong>
               <span>地图下方还有方格输入和弹种选择。</span>
@@ -580,100 +619,125 @@ export function FireControl({
             </div>
           ) : null}
 
-          {plottedCount === 2 && typed.length === 0 && !mobileGuideOpen ? (
+          {plottedCount === 2 && typed.length === 0 && !mobileGuideOpen && !reconMode ? (
             <button type="button" className="mobile-input-jump" onClick={scrollToInput}>
               输入坐标 ↓
             </button>
           ) : null}
         </div>
 
-        <aside className="fire-side-panel" ref={sidePanelRef}>
-          <div className="fire-side-section">
-            <div className="fire-side-label">方格输入</div>
-            <div className="coordinate-display">
-              <span className={typed.length === 0 ? 'is-empty' : ''}>{typed[0] ?? '—'}</span>
-              <span className={typed.length < 2 ? 'is-empty' : ''}>{typed[1] ?? '—'}</span>
+        <aside className={`fire-side-panel ${reconMode ? 'is-recon' : ''}`} ref={sidePanelRef}>
+          {reconMode ? (
+            <div className="fire-side-section fire-recon-panel">
+              <div className="fire-side-label">标绘复核</div>
+              <p>完成 A 哨方位与 B 哨距离两条观测后，复核交点。</p>
+              <button
+                type="button"
+                className="btn btn-ghost fire-recon-button"
+                disabled={!reconReady || reconRevealed}
+                onClick={() => setReconRevealed(true)}
+              >
+                {reconRevealed ? '已复核交点' : '复核交点'}
+              </button>
+              <button
+                type="button"
+                className="btn btn-primary fire-recon-button"
+                disabled={!reconReady || !reconRevealed || !onReport}
+                onClick={() => onReport?.(plots)}
+              >
+                向上尉报告
+              </button>
             </div>
-            <div className="coordinate-hint">字母 + 数字 · 例如 E4</div>
+          ) : (
+            <>
+              <div className="fire-side-section">
+                <div className="fire-side-label">方格输入</div>
+                <div className="coordinate-display">
+                  <span className={typed.length === 0 ? 'is-empty' : ''}>{typed[0] ?? '—'}</span>
+                  <span className={typed.length < 2 ? 'is-empty' : ''}>{typed[1] ?? '—'}</span>
+                </div>
+                <div className="coordinate-hint">字母 + 数字 · 例如 E4</div>
 
-            <div className="keypad">
-              <div className="keypad-group">
-                <div className="keypad-label">字母</div>
-                <div className="keypad-grid letters">
-                  {LETTERS.map((letter) => (
-                    <button
-                      key={letter}
-                      type="button"
-                      className={typed[0] === letter ? 'is-pressed' : ''}
-                      onClick={() => pressLetter(letter)}
-                      disabled={busy || typed.length >= 2}
-                    >
-                      {letter}
+                <div className="keypad">
+                  <div className="keypad-group">
+                    <div className="keypad-label">字母</div>
+                    <div className="keypad-grid letters">
+                      {LETTERS.map((letter) => (
+                        <button
+                          key={letter}
+                          type="button"
+                          className={typed[0] === letter ? 'is-pressed' : ''}
+                          onClick={() => pressLetter(letter)}
+                          disabled={busy || typed.length >= 2}
+                        >
+                          {letter}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="keypad-group">
+                    <div className="keypad-label">数字</div>
+                    <div className="keypad-grid numbers">
+                      {NUMBERS.map((number) => (
+                        <button
+                          key={number}
+                          type="button"
+                          className={typed[1] === number ? 'is-pressed' : ''}
+                          onClick={() => pressNumber(number)}
+                          disabled={busy || typed.length !== 1}
+                        >
+                          {number}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="keypad-actions">
+                    <button type="button" onClick={backspace} disabled={busy || typed.length === 0}>
+                      退格
                     </button>
-                  ))}
+                    <button type="button" onClick={clearInput} disabled={busy || typed.length === 0}>
+                      清空
+                    </button>
+                  </div>
                 </div>
               </div>
-              <div className="keypad-group">
-                <div className="keypad-label">数字</div>
-                <div className="keypad-grid numbers">
-                  {NUMBERS.map((number) => (
-                    <button
-                      key={number}
-                      type="button"
-                      className={typed[1] === number ? 'is-pressed' : ''}
-                      onClick={() => pressNumber(number)}
-                      disabled={busy || typed.length !== 1}
-                    >
-                      {number}
-                    </button>
-                  ))}
+
+              <div className="fire-side-section">
+                <div className="fire-side-label">弹种</div>
+                <div className="ammo-grid">
+                  {AMMO_TYPES.map((item) => {
+                    const available = (mission.ammoOptions ?? [mission.ammo]).includes(item.code)
+                    const selected = selectedAmmo === item.code
+                    return (
+                      <button
+                        key={item.code}
+                        type="button"
+                        className={`ammo-button ${selected ? 'is-selected' : available ? '' : 'is-empty'}`}
+                        disabled={!available || busy}
+                        onClick={() => selectAmmo(item.code)}
+                      >
+                        <strong>{item.code}</strong>
+                        <span>{available ? item.name : '未配发'}</span>
+                      </button>
+                    )
+                  })}
                 </div>
               </div>
-              <div className="keypad-actions">
-                <button type="button" onClick={backspace} disabled={busy || typed.length === 0}>
-                  退格
-                </button>
-                <button type="button" onClick={clearInput} disabled={busy || typed.length === 0}>
-                  清空
-                </button>
+
+              <div className="fire-side-section fire-submit-section">
+                <HoldButton disabled={!canSubmit} label="长按提交" onComplete={submit} />
+                <div className="submit-hint">
+                  {interceptDone && mission.interceptFirstSubmit
+                    ? '已确认。再长按一次，发射。'
+                    : canSubmit
+                      ? '按住约 1 秒提交复核'
+                      : directCoordinate
+                        ? '先读电文、选择弹种并输入坐标'
+                        : '先读电文、标绘并输入方格'}
+                </div>
               </div>
-            </div>
-          </div>
-
-          <div className="fire-side-section">
-            <div className="fire-side-label">弹种</div>
-            <div className="ammo-grid">
-              {AMMO_TYPES.map((item) => {
-                const available = (mission.ammoOptions ?? [mission.ammo]).includes(item.code)
-                const selected = selectedAmmo === item.code
-                return (
-                  <button
-                    key={item.code}
-                    type="button"
-                    className={`ammo-button ${selected ? 'is-selected' : available ? '' : 'is-empty'}`}
-                    disabled={!available || busy}
-                    onClick={() => selectAmmo(item.code)}
-                  >
-                    <strong>{item.code}</strong>
-                    <span>{available ? item.name : '未配发'}</span>
-                  </button>
-                )
-              })}
-            </div>
-          </div>
-
-          <div className="fire-side-section fire-submit-section">
-            <HoldButton disabled={!canSubmit} label="长按提交" onComplete={submit} />
-            <div className="submit-hint">
-              {interceptDone && mission.interceptFirstSubmit
-                ? '已确认。再长按一次，发射。'
-                : canSubmit
-                  ? '按住约 1 秒提交复核'
-                  : directCoordinate
-                    ? '先读电文、选择弹种并输入坐标'
-                    : '先读电文、标绘并输入方格'}
-            </div>
-          </div>
+            </>
+          )}
         </aside>
       </main>
 
