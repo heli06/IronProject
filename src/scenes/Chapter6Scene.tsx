@@ -224,7 +224,9 @@ export function Chapter6Scene({
                       : stage === 'royalAftermath'
                         ? CHAPTER6_ROYAL_AFTERMATH
                         : stage === 'uprisingAftermath'
-                          ? chapter6UprisingAftermath(canFullUprising)
+                          ? chapter6UprisingAftermath(
+                              flags.chapter6DoorOpened ?? canFullUprising,
+                            )
                           : stage === 'noPistol'
                           ? CHAPTER6_NO_PISTOL
                           : null
@@ -350,18 +352,18 @@ export function Chapter6Scene({
       return
     }
     if (stage === 'noPistol') {
-      setBadReturnStage('soloDecision')
       setStage('bad')
     }
   }
 
   const handleDoorChoice = async (open: boolean) => {
+    const nextFlags: StoryFlags = { ...flags, chapter6DoorOpened: open }
     if (open) {
-      await saveChapter('chapter6_uprising')
+      await saveChapter('chapter6_uprising', nextFlags)
       setStage('uprising')
       return
     }
-    await saveChapter('chapter6_solo')
+    await saveChapter('chapter6_solo', nextFlags)
     setStage('soloOrder')
   }
 
@@ -387,6 +389,7 @@ export function Chapter6Scene({
   }
 
   const handleSoloShoot = async () => {
+    audio.playSfx('gunshot', { volume: 1 })
     setSelectedAlvaroFate('dead')
     const nextFlags: StoryFlags = { ...flags, alvaroFate: 'dead' }
     await saveChapter('chapter6_solo_contact', nextFlags)
@@ -395,7 +398,7 @@ export function Chapter6Scene({
 
   const handleSoloNoShoot = () => {
     setBadReturnStage('soloPistolChoice')
-    setStage('bad')
+    setStage('noPistol')
   }
 
   const finishEnding = async (id: EndingId, fate?: AlvaroFate) => {
@@ -645,8 +648,6 @@ export function Chapter6Scene({
         <div className="ending-kicker">BAD ENDING / BENEATH THE TURRET</div>
         <div className="ending-title">你辜负了阿尔登</div>
         <div className="ending-rule" />
-        <div className="ending-sub">铁巢的炮口停在最后一格。</div>
-        <div className="ending-sub">没有起义，也没有停战。</div>
         <button
           type="button"
           className="btn btn-primary"
@@ -680,7 +681,11 @@ export function Chapter6Scene({
   if (script) {
     return (
       <section
-        className={`chapter6-scene scene-root ${stage === 'defense' && underAttack ? 'is-under-attack' : ''}`}
+        className={`chapter6-scene scene-root ${
+          (stage === 'defense' || stage === 'soloContact') && underAttack
+            ? 'is-under-attack'
+            : ''
+        }`}
       >
         <div className="prologue-backdrop with-art" aria-hidden="true">
           <div className="prologue-bg-art">
@@ -690,7 +695,7 @@ export function Chapter6Scene({
         <div className="scene-shade soft" />
         <div className="lamp-glow" />
         <div className="vignette" />
-        {stage === 'defense' && underAttack ? (
+        {(stage === 'defense' || stage === 'soloContact') && underAttack ? (
           <div className="chapter6-attack-overlay" aria-hidden="true" />
         ) : null}
         <header className="top-bar prologue-top">

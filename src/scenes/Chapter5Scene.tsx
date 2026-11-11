@@ -43,6 +43,7 @@ type Stage =
   | 'tunnel'
   | 'counterBrief'
   | 'counterattack'
+  | 'afterBatteryTransition'
   | 'afterBattery'
   | 'freeRoam'
   | 'done'
@@ -330,10 +331,14 @@ export function Chapter5Scene({ onComplete, onExitToTitle, canSkip = false }: Ch
         onAmmoChange={setAmmo}
         onExitToTitle={onExitToTitle}
         onFire={() => {
-          void saveChapter('chapter5_after_battery').then(() => setStage('afterBattery'))
+          void saveChapter('chapter5_after_battery').then(() => setStage('afterBatteryTransition'))
         }}
       />
     )
+  }
+
+  if (stage === 'afterBatteryTransition') {
+    return <SceneSubtitleTransition text="炮击之后" onDone={() => setStage('afterBattery')} />
   }
 
   if (stage === 'cleaning') {

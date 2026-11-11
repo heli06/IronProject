@@ -432,7 +432,7 @@ export function TitleScene({
         <button type="button" className="audio-credit" onClick={onAbout}>
           音频素材：橙光素材库 / 66RPG.com
         </button>
-        <span className="version">v0.1.0 · 序章—第6章</span>
+        <span className="version">v1.0.1 · 全六章</span>
       </footer>
 
       <Modal

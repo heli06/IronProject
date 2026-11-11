@@ -50,6 +50,7 @@ import {
   CHAPTER4_LEAFLET_REPORTED,
   CHAPTER4_LUCIA_CHAT,
   CHAPTER4_PROTEST,
+  CHAPTER4_WEST_REPORT,
   CHAPTER4_ROUND2_REPORT,
   CHAPTER4_AFTER_TEAR,
   CHAPTER4_TEAR_REQUEST,
@@ -156,6 +157,7 @@ const SCRIPTS = [
   CHAPTER4_AFTER_ROUND1,
   CHAPTER4_ROUND2_REPORT,
   CHAPTER4_PROTEST,
+  CHAPTER4_WEST_REPORT,
   CHAPTER4_TEAR_REQUEST,
   CHAPTER4_AFTER_TEAR,
   CHAPTER4_AFTER_BATTLE,
@@ -231,6 +233,7 @@ describe('missions', () => {
     const cells = points.map((point) => cellFromPoint(point)?.code)
     expect(cells).toEqual(expect.arrayContaining(['D4', 'H2']))
     expect(MISSIONS.chapter4West.targetCell).toBe('D4')
+    expect(MISSIONS.chapter4West2.targetCell).toBe('H2')
     expect(MISSIONS.chapter4East.targetCell).toBe('H2')
     expect(MISSIONS.chapter4Confirmed.targetCell).toBe('H2')
     for (const point of points) {
@@ -261,6 +264,7 @@ describe('missions', () => {
       'chapter4Round1',
       'chapter4Recon',
       'chapter4West',
+      'chapter4West2',
       'chapter4East',
       'chapter4Confirmed',
       'chapter5Opening',
@@ -449,17 +453,19 @@ describe('newspapers and files', () => {
     expect(MISSIONS.chapter5Fortress.shots?.every((shot) => shot.requiredAmmo === 'AP')).toBe(true)
     expect(MISSIONS.chapter5Tunnel.shots?.map((shot) => shot.requiredAmmo)).toEqual(['TEAR', 'HE'])
     expect(MISSIONS.chapter5Tunnel.targetCell).toBe('F4')
-    expect(MISSIONS.chapter5Counterattack.targetCell).toBe('D4')
-    expect(MISSIONS.chapter5Counterattack.observerNote).toContain('向东修正 2 格')
+    expect(MISSIONS.chapter5Counterattack.targetCell).toBe('D5')
+    const counterBase = missionIntersections(MISSIONS.chapter5Counterattack)
+    expect(cellFromPoint(counterBase[0])?.code).toBe('F5')
+    expect(MISSIONS.chapter5Counterattack.observerNote).toContain('向西修正 2 格')
     expect(CHAPTER5_PAPER.headline).toBe('我军攻克利伯塔外围炮兵阵地')
     expect(CHAPTER5_PAPER.blocks.some((block) => block.title === '卡冈帝国军队继续向西推进')).toBe(true)
     expect(CHAPTER5_PAPER.blocks.some((block) => block.title === '利伯塔议会内部分歧')).toBe(true)
   })
 
-  it('第6章包含三个催泪弹目标、十发总攻和三个主结局', () => {
-    expect(MISSIONS.chapter6Uprising.shotTargets).toEqual(['G5', 'H5', 'G4'])
+  it('第6章包含三个催泪弹目标、六发总攻和三个主结局', () => {
+    expect(MISSIONS.chapter6Uprising.shotTargets).toEqual(['A4', 'A3', 'A5'])
     expect(MISSIONS.chapter6Uprising.timeLimitSeconds).toBe(90)
-    expect(MISSIONS.chapter6FinalBarrage.shotTargets).toHaveLength(10)
+    expect(MISSIONS.chapter6FinalBarrage.shotTargets).toHaveLength(6)
     expect(MISSIONS.chapter6Royal.targetCell).toBe('G5')
     expect(MISSIONS.chapter6Royal.targetDisplay).toBe('利伯塔守军指挥所')
     expect(CHAPTER6_CONFLICT.lines.some((line) => line.text.includes('利伯塔守军指挥所'))).toBe(true)

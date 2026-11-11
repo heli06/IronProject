@@ -53,6 +53,8 @@ export type Checkpoint =
   | 'chapter4_report'
   | 'chapter4_choice'
   | 'chapter4_west'
+  | 'chapter4_west_report'
+  | 'chapter4_west2'
   | 'chapter4_east'
   | 'chapter4_confirmed'
   | 'chapter4_tear_request'
@@ -116,6 +118,7 @@ export interface StoryFlags {
   chapter4LeafletHidden?: boolean
   chapter6Ending?: EndingId | null
   alvaroFate?: AlvaroFate
+  chapter6DoorOpened?: boolean
   fileHintSeen?: boolean
 }
 

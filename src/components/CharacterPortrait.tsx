@@ -33,7 +33,6 @@ export function CharacterPortrait({ id, size = 'medium', className = '' }: Chara
           <span className="portrait-initial">{character.shortName.slice(0, 1)}</span>
         </div>
       )}
-      <span className="portrait-name">{character.shortName}</span>
     </div>
   )
 }

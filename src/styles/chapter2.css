@@ -102,7 +102,8 @@
   background: #000;
   color: #d8c7a7;
   text-align: center;
-  cursor: pointer;
+  cursor: default;
+  pointer-events: auto;
 }
 
 .scene-subtitle-transition span {
@@ -124,7 +125,8 @@
   background: #030302;
   color: var(--paper-bright);
   text-align: center;
-  cursor: pointer;
+  cursor: default;
+  pointer-events: auto;
 }
 
 .chapter-transition-kicker {

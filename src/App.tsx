@@ -160,10 +160,12 @@ export function App() {
     setDebugPrologueStage(null)
     setChapterReplay(false)
     rememberReplay(false)
+    audio.stopBgm(1200)
     setScene('chapter1')
   }, [])
 
   const handleChapter1Complete = useCallback(async () => {
+    audio.stopBgm(1200)
     setChapterReplay(false)
     rememberReplay(false)
     const flags = save.progress?.flags ?? DEFAULT_FLAGS
@@ -172,6 +174,7 @@ export function App() {
   }, [save.progress?.flags, setProgress])
 
   const handleChapter2Complete = useCallback(async () => {
+    audio.stopBgm(1200)
     setChapterReplay(false)
     rememberReplay(false)
     const flags = save.progress?.flags ?? DEFAULT_FLAGS
@@ -180,6 +183,7 @@ export function App() {
   }, [save.progress?.flags, setProgress])
 
   const handleChapter3Complete = useCallback(async () => {
+    audio.stopBgm(1200)
     setChapterReplay(false)
     rememberReplay(false)
     const flags = save.progress?.flags ?? DEFAULT_FLAGS
@@ -188,6 +192,7 @@ export function App() {
   }, [save.progress?.flags, setProgress])
 
   const handleChapter4Complete = useCallback(async () => {
+    audio.stopBgm(1200)
     setChapterReplay(false)
     rememberReplay(false)
     const flags = save.progress?.flags ?? DEFAULT_FLAGS
@@ -196,6 +201,7 @@ export function App() {
   }, [save.progress?.flags, setProgress])
 
   const handleChapter5Complete = useCallback(async () => {
+    audio.stopBgm(1200)
     setChapterReplay(false)
     rememberReplay(false)
     const flags = save.progress?.flags ?? DEFAULT_FLAGS
@@ -204,6 +210,7 @@ export function App() {
   }, [save.progress?.flags, setProgress])
 
   const handleChapter6Complete = useCallback(() => {
+    audio.stopBgm(1200)
     setChapterReplay(false)
     rememberReplay(false)
     setViewEndingId(null)
@@ -279,14 +286,17 @@ export function App() {
   }, [save.progress?.flags, save.progress?.checkpoint, setProgress])
 
   const handleStartChapter6 = useCallback(async () => {
-    setChapterReplay(false)
-    rememberReplay(false)
+    const checkpoint = save.progress?.checkpoint
+    const replay = checkpoint === 'chapter6_done'
+    setChapterReplay(replay)
+    rememberReplay(replay)
     const flags = flagsForChapterStart('chapter6', save.progress?.flags ?? DEFAULT_FLAGS)
     await setProgress({ checkpoint: 'chapter6', flags, completed: false })
     setScene('chapter6')
-  }, [save.progress?.flags, setProgress])
+  }, [save.progress?.flags, save.progress?.checkpoint, setProgress])
 
   const handlePrologueExit = useCallback(() => {
+    audio.stopBgm(800)
     setScene('title')
   }, [])
 

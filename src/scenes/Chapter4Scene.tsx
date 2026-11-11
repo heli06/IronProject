@@ -17,6 +17,7 @@ import {
   CHAPTER4_ROUND2_REPORT,
   CHAPTER4_AFTER_TEAR,
   CHAPTER4_TEAR_REQUEST,
+  CHAPTER4_WEST_REPORT,
 } from '../content/chapter4'
 import {
   CHAPTER4_BOTH_PAPER_ITEM,
@@ -51,6 +52,8 @@ type Stage =
   | 'round2Choice'
   | 'protest'
   | 'west'
+  | 'westReport'
+  | 'west2'
   | 'east'
   | 'confirmed'
   | 'tearRequest'
@@ -79,6 +82,7 @@ const SCRIPTS = {
   after1: CHAPTER4_AFTER_ROUND1,
   round2Report: CHAPTER4_ROUND2_REPORT,
   protest: CHAPTER4_PROTEST,
+  westReport: CHAPTER4_WEST_REPORT,
   tearRequest: CHAPTER4_TEAR_REQUEST,
   tearReport: CHAPTER4_AFTER_TEAR,
   afterBattle: CHAPTER4_AFTER_BATTLE,
@@ -109,6 +113,10 @@ export function Chapter4Scene({ onComplete, onExitToTitle, canSkip = false }: Ch
         return 'round2Choice'
       case 'chapter4_west':
         return 'west'
+      case 'chapter4_west_report':
+        return 'westReport'
+      case 'chapter4_west2':
+        return 'west2'
       case 'chapter4_east':
         return 'east'
       case 'chapter4_confirmed':
@@ -153,7 +161,13 @@ export function Chapter4Scene({ onComplete, onExitToTitle, canSkip = false }: Ch
 
   useEffect(() => {
     audio.stopAmbience('hum')
-    const battle = stage === 'round1' || stage === 'west' || stage === 'east' || stage === 'confirmed'
+    const battle =
+      stage === 'round1' ||
+      stage === 'west' ||
+      stage === 'westReport' ||
+      stage === 'west2' ||
+      stage === 'east' ||
+      stage === 'confirmed'
     audio.playBgm(battle ? 'battle' : 'depot', { level: battle ? 0.42 : 0.44 })
   }, [stage])
 
@@ -194,6 +208,10 @@ export function Chapter4Scene({ onComplete, onExitToTitle, canSkip = false }: Ch
         setStage('confirmed')
         break
       }
+      case 'westReport':
+        void saveChapter('chapter4_west2')
+        setStage('west2')
+        break
       case 'tearRequest':
         void saveChapter('chapter4_tear')
         setStage('east')
@@ -311,6 +329,11 @@ export function Chapter4Scene({ onComplete, onExitToTitle, canSkip = false }: Ch
       setStage('confirmed')
       return
     }
+    if (stage === 'westReport') {
+      void saveChapter('chapter4_west2')
+      setStage('west2')
+      return
+    }
     if (stage === 'tearRequest') {
       void saveChapter('chapter4_tear')
       setStage('east')
@@ -399,6 +422,24 @@ export function Chapter4Scene({ onComplete, onExitToTitle, canSkip = false }: Ch
       <FireControl
         key={MISSIONS.chapter4West.id}
         mission={MISSIONS.chapter4West}
+        mapData={ST_ANTON_MAP}
+        allowMiss
+        initialPlots={reconPlots ?? undefined}
+        reusePlots
+        onExitToTitle={onExitToTitle}
+        onFire={async () => {
+          await saveChapter('chapter4_west_report')
+          setStage('westReport')
+        }}
+      />
+    )
+  }
+
+  if (stage === 'west2') {
+    return (
+      <FireControl
+        key={MISSIONS.chapter4West2.id}
+        mission={MISSIONS.chapter4West2}
         mapData={ST_ANTON_MAP}
         allowMiss
         initialPlots={reconPlots ?? undefined}

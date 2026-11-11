@@ -10,7 +10,7 @@ export function AboutPanel({ open, onClose }: AboutPanelProps) {
     <Modal
       open={open}
       title="关于《炮塔之下》"
-      subtitle="序章 · v0.1.0"
+      subtitle="v1.0.1 · 全六章"
       onClose={onClose}
       footer={
         <div className="row">
@@ -21,7 +21,7 @@ export function AboutPanel({ open, onClose }: AboutPanelProps) {
         </div>
       }
     >
-      <div className="about-kicker">BENEATH THE TURRET / PROLOGUE</div>
+      <div className="about-kicker">BENEATH THE TURRET / COMPLETE EDITION</div>
       <h3 className="about-title">炮塔之下</h3>
       <p className="about-copy">
         一款柴油朋克叙事游戏。你是铁巢炮组的标绘手阿德里安·维拉。观测报告进来，

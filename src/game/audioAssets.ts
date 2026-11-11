@@ -13,6 +13,7 @@ import seClick from '../../assets/se/机械点击音.mp3'
 import seButton from '../../assets/se/机械按钮声.mp3'
 import seDial from '../../assets/se/转盘电话拨号声.mp3'
 import seDoor from '../../assets/se/厚重铁门上锁.mp3'
+import seGunshot from '../../assets/se/枪声.mp3'
 import seHangup from '../../assets/se/放下电话声.mp3'
 import seHum from '../../assets/se/深沉能量音.mp3'
 import seLamp from '../../assets/se/聚光灯开灯.mp3'
@@ -42,6 +43,7 @@ export const SFX_TRACKS = {
   button: seButton,
   dial: seDial,
   door: seDoor,
+  gunshot: seGunshot,
   hangup: seHangup,
   hum: seHum,
   lamp: seLamp,

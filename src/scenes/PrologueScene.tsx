@@ -34,6 +34,7 @@ import { Modal } from '../components/Modal'
 import { FileIcon, MenuIcon, SpeakerOffIcon, SpeakerOnIcon } from '../components/Icons'
 import bgTurret from '../../assets/images/bg-turret.webp'
 import bgCorridor from '../../assets/images/bg-corridor.webp'
+import { SceneSubtitleTransition } from '../components/SceneSubtitleTransition'
 
 type Stage =
   | 'opening'
@@ -45,6 +46,7 @@ type Stage =
   | 'freeRoam'
   | 'hospitalBriefing'
   | 'hospitalMission'
+  | 'nightTransition'
   | 'nightIntro'
   | 'nightPaper'
 
@@ -301,6 +303,10 @@ export function PrologueScene({
 
   const mute = () => updateSettings({ muted: !save.settings.muted })
 
+  if (stage === 'nightTransition') {
+    return <SceneSubtitleTransition text="当天夜里" onDone={() => setStage('nightIntro')} />
+  }
+
   return (
     <section className="prologue-scene scene-root">
       <div className="prologue-backdrop with-art" aria-hidden="true">
@@ -467,7 +473,7 @@ export function PrologueScene({
           onIntercept={() => setInterceptOpen(true)}
           onExitToTitle={onExitToTitle}
           onFire={() => {
-            void saveCheckpoint('prologue_night_intro').then(() => setStage('nightIntro'))
+            void saveCheckpoint('prologue_night_intro').then(() => setStage('nightTransition'))
           }}
         />
       ) : null}

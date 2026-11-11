@@ -15,7 +15,7 @@ export function SceneSubtitleTransition({ text, onDone }: SceneSubtitleTransitio
   }, [text])
 
   return (
-    <section className="scene-subtitle-transition" onClick={() => doneRef.current()}>
+    <section className="scene-subtitle-transition" aria-live="polite">
       <span>{text}</span>
     </section>
   )

@@ -45,6 +45,7 @@ interface TacticalMapProps {
   showIntersections?: boolean
   candidatePoints?: Point[]
   allowedPosts?: PlotPost[]
+  selectedPost?: PlotPost | null
   onPlot: (post: PlotPost, plot: Plot) => void
   onCoach: (text: string) => void
 }
@@ -78,6 +79,7 @@ export function TacticalMap({
   showIntersections = false,
   candidatePoints = [],
   allowedPosts = ['A', 'B'],
+  selectedPost,
   onPlot,
   onCoach,
 }: TacticalMapProps) {
@@ -161,9 +163,13 @@ export function TacticalMap({
     }
     const point = toMapPoint(event)
     if (!point) return
-    const post = nearestPost(point)
+    const post = selectedPost ?? nearestPost(point)
     if (!post) {
-      onCoach('从 A 或 B 观测哨上按住，拖出观测线。')
+      onCoach(
+        allowedPosts.length === 1
+          ? `先选择 ${allowedPosts[0]} 哨位，再拖动观察。`
+          : '先选择 A / B 哨位，或直接按住哨位拖出观测线。',
+      )
       return
     }
     event.preventDefault()
@@ -615,7 +621,7 @@ export function TacticalMap({
             return (
               <g
                 key={post.id}
-                className={`map-post ${active ? 'is-active' : ''} ${hasPlot ? 'is-plotted' : ''} ${!allowedPosts.includes(post.id) ? 'is-disabled' : ''}`}
+                className={`map-post ${active ? 'is-active' : ''} ${selectedPost === post.id ? 'is-selected' : ''} ${hasPlot ? 'is-plotted' : ''} ${!allowedPosts.includes(post.id) ? 'is-disabled' : ''}`}
                 transform={`translate(${post.x} ${post.y})`}
               >
                 <circle r="26" className="post-hit" />
@@ -687,9 +693,11 @@ export function TacticalMap({
           {displayPlot
             ? `${displayPlot.kind === 'bearing' ? '方位' : '距离'} ${displayPlot.kind === 'bearing' ? `${formatBearing(displayPlot.value)}°` : `${displayPlot.value.toFixed(1)} km`}`
             : drawingEnabled
-              ? allowedPosts.length === 1
-                ? `从 ${allowedPosts[0]} 哨位按住拖出`
-                : '从 A / B 哨位按住拖出'
+              ? selectedPost
+                ? `从 ${selectedPost} 哨位拖出`
+                : allowedPosts.length === 1
+                  ? `先选择 ${allowedPosts[0]} 哨位`
+                  : '先选择 A / B 哨位，或按住哨位拖出'
               : '先读观察哨电文'}
         </span>
         <span className="map-hover-scale">

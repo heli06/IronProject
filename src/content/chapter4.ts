@@ -48,6 +48,15 @@ export const CHAPTER4_ROUND2_REPORT: Script = {
   ],
 }
 
+export const CHAPTER4_WEST_REPORT: Script = {
+  id: 'chapter4-west-report',
+  lines: [
+    narrator('（埃米利奥的电台响了。）'),
+    line('emilio', '观察哨报文：D4 打错了。那里没有装甲目标，炮弹落入居民区，附近民居受损。'),
+    line('alvaro', '这是战争必要的代价。不要分心，完成任务。'),
+  ],
+}
+
 export const CHAPTER4_PROTEST: Script = {
   id: 'chapter4-protest',
   lines: [
@@ -82,7 +91,7 @@ export const CHAPTER4_AFTER_TEAR: Script = {
 export const CHAPTER4_AFTER_BATTLE: Script = {
   id: 'chapter4-after-battle',
   lines: [
-    narrator('（装甲反冲击被击退。炮塔里没有欢呼，只有新装填手重新检查炮膛的声音。）'),
+    narrator('（装甲反冲击被击退。炮塔里没有欢呼，只有新装填手手忙脚乱清理炮膛的动静。）'),
     line('alvaro', '任务完成。各自归位。'),
   ],
 }

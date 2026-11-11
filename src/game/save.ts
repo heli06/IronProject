@@ -33,6 +33,7 @@ export const DEFAULT_FLAGS: StoryFlags = {
   chapter4LeafletHidden: false,
   chapter6Ending: null,
   alvaroFate: 'none',
+  chapter6DoorOpened: false,
   fileHintSeen: false,
 }
 
@@ -141,6 +142,8 @@ const CHECKPOINTS: Checkpoint[] = [
   'chapter4_report',
   'chapter4_choice',
   'chapter4_west',
+  'chapter4_west_report',
+  'chapter4_west2',
   'chapter4_east',
   'chapter4_confirmed',
   'chapter4_tear_request',
@@ -299,6 +302,7 @@ function normalizeFlags(input: unknown): StoryFlags {
     chapter2ToldTruth: input.chapter2ToldTruth === true,
     chapter3ToldTruth: input.chapter3ToldTruth === true,
     chapter4LeafletHidden: input.chapter4LeafletHidden === true,
+    chapter6DoorOpened: input.chapter6DoorOpened === true,
     fileHintSeen: input.fileHintSeen === true,
     chapter6Ending:
       input.chapter6Ending === 'celebrated' ||
@@ -428,6 +432,8 @@ export const checkpointLabels: Record<Checkpoint, string> = {
   chapter4_report: '第4章 · 报告上尉',
   chapter4_choice: '第4章 · 上尉命令',
   chapter4_west: '第4章 · 候选目标一',
+  chapter4_west_report: '第4章 · 观察哨报告',
+  chapter4_west2: '第4章 · 候选目标二',
   chapter4_east: '第4章 · 催泪弹',
   chapter4_confirmed: '第4章 · 城东目标',
   chapter4_tear_request: '第4章 · 友军求援',

@@ -243,21 +243,21 @@ class AudioEngine {
     filter.frequency.setValueAtTime(1800, now)
     filter.frequency.exponentialRampToValueAtTime(280, now + 0.16)
     const gain = ctx.createGain()
-    gain.gain.setValueAtTime(0.78, now)
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.24)
+    gain.gain.setValueAtTime(1.12, now)
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.28)
     source.connect(filter)
     filter.connect(gain)
     gain.connect(this.synthGain)
     source.start(now)
-    source.stop(now + 0.24)
+    source.stop(now + 0.28)
 
     const thump = ctx.createOscillator()
     const thumpGain = ctx.createGain()
     thump.type = 'sine'
     thump.frequency.setValueAtTime(92, now)
     thump.frequency.exponentialRampToValueAtTime(42, now + 0.14)
-    thumpGain.gain.setValueAtTime(0.52, now)
-    thumpGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.22)
+    thumpGain.gain.setValueAtTime(0.86, now)
+    thumpGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.25)
     thump.connect(thumpGain)
     thumpGain.connect(this.synthGain)
     thump.start(now)
@@ -333,7 +333,7 @@ class AudioEngine {
   }
 
   private preloadSfx(): void {
-    const core: SfxKey[] = ['static', 'telegraph', 'cannon', 'click', 'button', 'lamp']
+    const core: SfxKey[] = ['static', 'telegraph', 'cannon', 'gunshot', 'click', 'button', 'lamp']
     for (const key of core) this.loadSfx(key)
 
     const deferred = (Object.keys(SFX_TRACKS) as SfxKey[]).filter(

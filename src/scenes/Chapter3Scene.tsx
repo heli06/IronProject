@@ -68,7 +68,7 @@ function Chapter3Transition({
   }, [kicker, title, subtitle])
 
   return (
-    <section className="chapter-transition" onClick={() => doneRef.current()}>
+    <section className="chapter-transition" aria-live="polite">
       <div className="chapter-transition-kicker">{kicker}</div>
       <div className="chapter-transition-title">{title}</div>
       <div className="chapter-transition-sub">{subtitle}</div>
@@ -87,7 +87,7 @@ function Chapter3Execution({ onDone }: { onDone: () => void }) {
     shots.forEach((delay, index) => {
       timers.push(
         window.setTimeout(() => {
-          audio.synthGunshot()
+          audio.playSfx('gunshot', { volume: 1 })
           setFlash(index + 1)
           timers.push(window.setTimeout(() => setFlash(0), 210))
         }, delay),
@@ -99,7 +99,6 @@ function Chapter3Execution({ onDone }: { onDone: () => void }) {
 
   return (
     <section className="chapter3-execution">
-      <div className="chapter3-execution-copy">三声枪响。</div>
       <div className={`chapter3-flash ${flash > 0 ? 'is-on' : ''}`} aria-hidden="true" />
     </section>
   )
@@ -316,7 +315,7 @@ export function Chapter3Scene({
             <div className="chapter3-choice-kicker">REPLY / 露西亚</div>
             <h2>露西亚在等你的回答。</h2>
             <button type="button" className="btn btn-primary" onClick={() => handleTruthChoice(true)}>
-              告诉她卡洛斯已经死了。
+              卡洛斯试图逃走，被上尉执行军法。
             </button>
             <button type="button" className="btn btn-ghost" onClick={() => handleTruthChoice(false)}>
               什么也不说。

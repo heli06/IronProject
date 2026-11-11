@@ -154,6 +154,9 @@ export function FireControl({
     () => initialPlots ?? (reusePlots ? missionPlots(mission) : {}),
   )
   const [tool, setTool] = useState<PlotTool | null>(null)
+  const [selectedPost, setSelectedPost] = useState<PlotPost | null>(null)
+  const [selectedPlot, setSelectedPlot] = useState<{ post: PlotPost; kind: PlotTool } | null>(null)
+  const [fineTuneOpen, setFineTuneOpen] = useState(true)
   const [telegramOpen, setTelegramOpen] = useState(false)
   const [telegramRead, setTelegramRead] = useState(reusePlots)
   const [typed, setTyped] = useState('')
@@ -200,6 +203,11 @@ export function FireControl({
   const verificationMode = Boolean(verification)
   const requiredPlotCount = verificationMode ? 1 : 2
   const allowedPosts = verificationMode ? ALLOWED_C : ALLOWED_AB
+  useEffect(() => {
+    if (allowedPosts.length === 1 && selectedPost === null) {
+      setSelectedPost(allowedPosts[0])
+    }
+  }, [allowedPosts, selectedPost])
   const plottedCount = Object.keys(plots).length
   const hasVerificationPlot =
     !verificationMode ||
@@ -371,10 +379,12 @@ export function FireControl({
         setCoachLine(`电文给出固定目标 ${directCoordinate}。选择弹种，输入方格编号。`)
       } else if (verification) {
         setTool(verification.kind)
+        setSelectedPost('C')
         setCoachLine('C 哨补充观测。用距离圆排除错误候选点。')
       } else {
         setTool('bearing')
-        setCoachLine('电文读完了。选方位线或距离圆，从 A / B 哨位按住拖出。')
+        setSelectedPost(null)
+        setCoachLine('电文读完了。选方位线或距离圆，再选 A / B 哨位，拖出观测。')
       }
     }
   }
@@ -398,11 +408,45 @@ export function FireControl({
     if (verificationMode && next !== verification?.kind) return
     if (busy) return
     setTool(next)
+    setSelectedPlot(null)
     setNoticeLine('')
     setCoachLine(
       next === 'bearing'
-        ? '方位线已选。从 A / B 哨位按住，拖出报告上的角度。'
-        : '距离圆已选。从 A / B 哨位按住，拖出报告上的距离。',
+        ? '方位线已选。选择 A / B 哨位，拖出报告上的角度。'
+        : '距离圆已选。选择 A / B 哨位，拖出报告上的距离。',
+    )
+  }
+
+  const selectPost = (post: PlotPost) => {
+    if (busy || !allowedPosts.includes(post)) return
+    setSelectedPost(post)
+    setNoticeLine('')
+    setCoachLine(`已选择 ${post} 哨位。在地图上拖出${tool === 'distance' ? '距离圆' : '方位线'}。`)
+  }
+
+  const adjustSelected = (delta: number) => {
+    if (!selectedPlot || busy) return
+    const key = plotKey(selectedPlot.post, selectedPlot.kind)
+    const entry = plots[key]
+    if (!entry) return
+    const nextValue =
+      entry.kind === 'bearing'
+        ? Math.round((entry.value + delta + 360) % 360) % 360
+        : Math.min(9.5, Math.max(0.2, Math.round((entry.value + delta * 0.1) * 10) / 10))
+    const next: PlotMap = {
+      ...plots,
+      [key]: { ...entry, value: nextValue },
+    }
+    setPlots(next)
+    onPlotsChange?.(next, computePlotIntersections(next))
+    setTyped('')
+    setErrors(0)
+    setReconRevealed(false)
+    setNoticeLine('')
+    setCoachLine(
+      entry.kind === 'bearing'
+        ? `${entry.post} 哨方位微调至 ${nextValue}°。`
+        : `${entry.post} 哨距离微调至 ${nextValue.toFixed(1)} km。`,
     )
   }
 
@@ -415,6 +459,7 @@ export function FireControl({
       }
       setPlots(next)
       onPlotsChange?.(next, computePlotIntersections(next))
+      setSelectedPlot({ post, kind: plot.kind })
       setTyped('')
       setErrors(0)
       setShowHint(false)
@@ -473,6 +518,7 @@ export function FireControl({
     if (busy) return
     setPlots({})
     onPlotsChange?.({}, [])
+    setSelectedPlot(null)
     setTyped('')
     setErrors(0)
     setShowHint(false)
@@ -618,6 +664,57 @@ export function FireControl({
     selectedAmmo !== null &&
     !busy
   const ammo = selectedAmmo ? AMMO_BY_CODE[selectedAmmo] : null
+  const selectedEntry = selectedPlot
+    ? plots[plotKey(selectedPlot.post, selectedPlot.kind)] ?? null
+    : null
+
+  const renderFineTune = (placement: 'desktop' | 'mobile') => (
+    <div className={`fire-fine-tune fire-fine-tune-${placement}`}>
+      <div className="fire-fine-tune-head">
+        <span className="fire-side-label">当前观测</span>
+        <button
+          type="button"
+          className={`fine-tune-toggle ${fineTuneOpen ? 'is-on' : ''}`}
+          aria-pressed={fineTuneOpen}
+          onClick={() => setFineTuneOpen((open) => !open)}
+        >
+          微调 {fineTuneOpen ? '开' : '关'}
+        </button>
+      </div>
+      {fineTuneOpen ? (
+        selectedEntry ? (
+          <div className="fine-tune-row">
+            <strong>
+              {selectedEntry.post} 哨 ·{' '}
+              {selectedEntry.kind === 'bearing'
+                ? `方位 ${selectedEntry.value}°`
+                : `距离 ${selectedEntry.value.toFixed(1)} km`}
+            </strong>
+            <button
+              type="button"
+              className="fine-step"
+              aria-label="减小"
+              disabled={busy}
+              onClick={() => adjustSelected(-1)}
+            >
+              −
+            </button>
+            <button
+              type="button"
+              className="fine-step"
+              aria-label="增大"
+              disabled={busy}
+              onClick={() => adjustSelected(1)}
+            >
+              +
+            </button>
+          </div>
+        ) : (
+          <span className="fine-tune-empty">拖出一条观测后可微调</span>
+        )
+      ) : null}
+    </div>
+  )
 
   return (
     <section
@@ -695,7 +792,7 @@ export function FireControl({
               <span>
                 {mission.shotTargets?.length
                   ? '按清单逐格输入，当前目标已高亮'
-                  : '无需方位交会，直接输入方格编号'}
+                  : '直接输入方格编号即可'}
               </span>
             </div>
           ) : (
@@ -723,6 +820,24 @@ export function FireControl({
                   <span>从哨位拖出半径</span>
                 </button>
               </div>
+              <div className="post-picker">
+                <div className="fire-side-label">观测哨位</div>
+                <div className="post-choice-row">
+                  {allowedPosts.map((post) => (
+                    <button
+                      key={post}
+                      type="button"
+                      className={`post-choice ${selectedPost === post ? 'is-active' : ''}`}
+                      aria-pressed={selectedPost === post}
+                      onClick={() => selectPost(post)}
+                      disabled={!telegramRead || busy}
+                    >
+                      {post}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              {renderFineTune('desktop')}
               <button type="button" className="text-btn" onClick={clearPlots} disabled={busy || plottedCount === 0}>
                 清除标绘
               </button>
@@ -768,6 +883,7 @@ export function FireControl({
         </aside>
 
         <div className="fire-map-panel">
+          {!directCoordinate ? renderFineTune('mobile') : null}
           <MemoTacticalMap
             mission={mission}
             plots={plots}
@@ -779,6 +895,7 @@ export function FireControl({
             showIntersections={reconMode && reconRevealed}
             candidatePoints={mapCandidatePoints}
             allowedPosts={allowedPosts}
+            selectedPost={selectedPost}
             onPlot={handlePlot}
             onCoach={setCoachLine}
           />
