@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { CHARACTERS } from '../content/characters'
 import { audio } from '../game/audio'
+import { useDialogueHistory } from '../game/DialogueHistory'
 import { useGameSave } from '../game/SaveContext'
 import type { Script, ScriptLine, SpeakerId } from '../game/types'
 import { StandeeStage } from './StandeeStage'
@@ -36,6 +37,8 @@ export function DialogueBox({
   nameOverrides,
 }: DialogueBoxProps) {
   const { save } = useGameSave()
+  const history = useDialogueHistory()
+  const historyKeyRef = useRef<string | null>(null)
   const [index, setIndex] = useState(0)
   const [shown, setShown] = useState(0)
   const [typing, setTyping] = useState(true)
@@ -87,6 +90,7 @@ export function DialogueBox({
     setIndex(0)
     setShown(0)
     setTyping(true)
+    historyKeyRef.current = null
   }, [script.id])
 
   useEffect(() => {
@@ -124,6 +128,21 @@ export function DialogueBox({
 
   useEffect(() => {
     if (!line) return
+    const key = `${script.id}:${index}:${line.text}`
+    if (historyKeyRef.current === key) return
+    historyKeyRef.current = key
+    const narration = line.speaker === 'narrator' || line.variant === 'narration'
+    const speaker = narration
+      ? '旁白'
+      : nameOverrides?.[line.speaker]?.name ??
+        CHARACTERS[line.speaker]?.name ??
+        CHARACTERS[line.speaker]?.shortName ??
+        '旁白'
+    history.add(speaker, line.text, key)
+  }, [history, index, line, nameOverrides, script.id])
+
+  useEffect(() => {
+    if (!line) return
     const radioSpeaker = line.speaker === 'general' || line.speaker === 'thomas'
     const radioLine = line.variant === 'radio' || radioSpeaker
     const radioCue = line.speaker === 'narrator' && RADIO_CUE.test(line.text)
@@ -141,7 +160,7 @@ export function DialogueBox({
   }, [shown])
 
   const advance = useCallback(() => {
-    if (!line) return
+    if (!line || history.open) return
     if (typing) {
       if (frameRef.current) cancelAnimationFrame(frameRef.current)
       frameRef.current = null
@@ -155,12 +174,13 @@ export function DialogueBox({
     } else {
       onComplete()
     }
-  }, [index, line, onComplete, script.lines.length, typing])
+  }, [history.open, index, line, onComplete, script.lines.length, typing])
 
   useEffect(() => {
     if (!active) return
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== ' ' && event.key !== 'Enter') return
+      if (document.querySelector('.modal-backdrop')) return
       const target = event.target as HTMLElement | null
       if (target && /^(INPUT|TEXTAREA|BUTTON|SELECT)$/.test(target.tagName)) return
       event.preventDefault()

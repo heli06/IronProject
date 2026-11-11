@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { audio } from '../game/audio'
+import { DialogueHistoryButton } from '../game/DialogueHistory'
 import { useGameSave } from '../game/SaveContext'
 import type { Checkpoint, ScriptLine, SpeakerId } from '../game/types'
 import {
@@ -30,8 +31,8 @@ import { FileRack } from '../components/FileRack'
 import { PaperReadOverlay } from '../components/PaperView'
 import { NewspaperView } from '../components/PaperView'
 import { FireControl } from '../components/FireControl'
-import { Modal } from '../components/Modal'
-import { FileIcon, MenuIcon, SpeakerOffIcon, SpeakerOnIcon } from '../components/Icons'
+import { FileIcon } from '../components/Icons'
+import { PauseMenuButton, SoundToggleButton } from '../components/TopBarControls'
 import bgTurret from '../../assets/images/bg-turret.webp'
 import bgCorridor from '../../assets/images/bg-corridor.webp'
 import { SceneSubtitleTransition } from '../components/SceneSubtitleTransition'
@@ -79,7 +80,7 @@ export function PrologueScene({
   initialStageOverride,
   canSkip = false,
 }: PrologueSceneProps) {
-  const { save, setProgress, updateSettings } = useGameSave()
+  const { save, setProgress } = useGameSave()
   const initialStage = useMemo<Stage>(() => {
     if (initialStageOverride) return initialStageOverride
     const checkpoint = save.progress?.checkpoint
@@ -301,8 +302,6 @@ export function PrologueScene({
     onComplete()
   }
 
-  const mute = () => updateSettings({ muted: !save.settings.muted })
-
   if (stage === 'nightTransition') {
     return <SceneSubtitleTransition text="当天夜里" onDone={() => setStage('nightIntro')} />
   }
@@ -343,6 +342,7 @@ export function PrologueScene({
             <span className="prologue-location">铁巢 · 石桥镇外</span>
           </div>
           <div className="top-actions prologue-top-actions">
+            <DialogueHistoryButton />
             {canSkip && script ? (
               <button type="button" className="btn btn-small chapter-skip-btn" onClick={handleSkip}>
                 跳过对话 →
@@ -372,32 +372,15 @@ export function PrologueScene({
               <FileIcon width={13} height={13} />
               <span>文件</span>
             </button>
-            <button
-              type="button"
-              className="icon-btn"
-              onClick={mute}
-              aria-label={save.settings.muted ? '声音：关' : '声音：开'}
-              title={save.settings.muted ? '声音：关' : '声音：开'}
-            >
-              {save.settings.muted ? <SpeakerOffIcon /> : <SpeakerOnIcon />}
-            </button>
-            <button
-              type="button"
-              className="icon-btn"
-              onClick={() => setMenuOpen(true)}
-              aria-label="菜单"
-              title="菜单"
-            >
-              <MenuIcon />
-            </button>
+            <SoundToggleButton />
+            <PauseMenuButton
+              onOpenSettings={onOpenSettings}
+              onExitToTitle={onExitToTitle}
+              onOpenChange={setMenuOpen}
+              subtitle="序章 · 校射"
+            />
           </div>
         </header>
-      ) : null}
-
-      {stage === 'freeRoam' && !fileHintSeen ? (
-        <div className="file-tutorial-hint">
-          右上角「文件」可以查看报纸和档案
-        </div>
       ) : null}
 
       {stage === 'freeRoam' ? (
@@ -409,6 +392,9 @@ export function PrologueScene({
               <li className={dailyPaperRead ? 'done' : ''}>读一读今天的报纸</li>
               <li>和炮组聊聊（可选）</li>
             </ul>
+            {!fileHintSeen ? (
+              <div className="objective-hint">顶部「文件」可查看报纸和档案</div>
+            ) : null}
           </aside>
           <div className="free-roam-actions">
             <button
@@ -529,41 +515,6 @@ export function PrologueScene({
         <NewspaperView paper={NIGHT_PAPER} onClose={() => void handleNightPaperClose()} />
       ) : null}
 
-      <Modal
-        open={menuOpen}
-        title="暂停"
-        subtitle="序章 · 校射"
-        onClose={() => setMenuOpen(false)}
-      >
-        <div className="pause-list">
-          <button type="button" className="btn" onClick={() => setMenuOpen(false)}>
-            继续
-          </button>
-          <button
-            type="button"
-            className="btn"
-            onClick={() => {
-              setMenuOpen(false)
-              onOpenSettings()
-            }}
-          >
-            设置
-          </button>
-          <button
-            type="button"
-            className="btn btn-danger"
-            onClick={() => {
-              setMenuOpen(false)
-              onExitToTitle()
-            }}
-          >
-            返回标题
-          </button>
-        </div>
-        <p className="modal-copy muted">
-          当前检查点会保留。返回标题后可以从最近的检查点继续。
-        </p>
-      </Modal>
     </section>
   )
 }

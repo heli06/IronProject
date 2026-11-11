@@ -72,7 +72,11 @@ export function TitleScene({
   const [retrying, setRetrying] = useState(false)
   const currentEnding = progress?.flags.chapter6Ending
   const unlockedEndings = Array.from(
-    new Set([...(progress?.endings ?? []), ...(currentEnding ? [currentEnding] : [])]),
+    new Set([
+      ...save.meta.endings,
+      ...(progress?.endings ?? []),
+      ...(currentEnding ? [currentEnding] : []),
+    ]),
   )
   const endingTitle = currentEnding ? ENDING_META[currentEnding]?.title : null
 
@@ -402,6 +406,12 @@ export function TitleScene({
             </>
           )}
 
+          {!chapter6Done && unlockedEndings.length > 0 ? (
+            <button type="button" className="btn title-secondary-btn" onClick={() => setEndingsOpen(true)}>
+              结局档案
+            </button>
+          ) : null}
+
           {!canSave && error ? (
             <div className="title-warning">
               <p>{error}</p>
@@ -432,7 +442,7 @@ export function TitleScene({
         <button type="button" className="audio-credit" onClick={onAbout}>
           音频素材：橙光素材库 / 66RPG.com
         </button>
-        <span className="version">v1.0.1 · 全六章</span>
+        <span className="version">v1.0.2 · 全六章</span>
       </footer>
 
       <Modal

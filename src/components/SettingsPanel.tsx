@@ -332,7 +332,7 @@ export function SettingsPanel({ open, onClose, onCleared }: SettingsPanelProps) 
 
         {clearAllOpen ? (
           <div className="save-error" ref={clearAllRef}>
-            确定清空存档吗？进度、设置与序章完成记录都会恢复默认，此操作不可撤销。
+            确定清空存档吗？当前进度和设置会恢复默认；已解锁结局、已看过的章节和跳过对话资格会保留。
             <div className="save-actions">
               <button type="button" className="btn btn-small btn-danger" onClick={handleClearAll} disabled={busy}>
                 确定清空存档

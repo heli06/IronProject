@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { audio } from '../game/audio'
+import { DialogueHistoryButton } from '../game/DialogueHistory'
 import { useGameSave } from '../game/SaveContext'
 import { DEFAULT_FLAGS } from '../game/save'
 import type { StoryFlags } from '../game/types'
@@ -18,6 +19,7 @@ import { DialogueBox } from '../components/DialogueBox'
 import { FireControl } from '../components/FireControl'
 import { NewspaperView } from '../components/PaperView'
 import { SceneSubtitleTransition } from '../components/SceneSubtitleTransition'
+import { PauseMenuButton, SoundToggleButton } from '../components/TopBarControls'
 import bgTurret from '../../assets/images/bg-turret.webp'
 
 type Stage =
@@ -39,6 +41,7 @@ type Stage =
 interface Chapter1SceneProps {
   onComplete: () => void
   onExitToTitle: () => void
+  onOpenSettings: () => void
   canSkip?: boolean
 }
 
@@ -54,6 +57,7 @@ const SCRIPTS = {
 export function Chapter1Scene({
   onComplete,
   onExitToTitle,
+  onOpenSettings,
   canSkip = false,
 }: Chapter1SceneProps) {
   const { save, setProgress } = useGameSave()
@@ -288,14 +292,18 @@ export function Chapter1Scene({
           <span className="prologue-location">王历四十七年 · 九月十六日</span>
         </div>
         <div className="top-actions prologue-top-actions">
+          <DialogueHistoryButton />
           {canSkip && script ? (
             <button type="button" className="btn btn-small chapter-skip-btn" onClick={handleSkip}>
               跳过对话 →
             </button>
           ) : null}
-          <button type="button" className="btn btn-small" onClick={onExitToTitle}>
-            返回标题
-          </button>
+          <SoundToggleButton />
+          <PauseMenuButton
+            onOpenSettings={onOpenSettings}
+            onExitToTitle={onExitToTitle}
+            subtitle="第1章 · 圣安东"
+          />
         </div>
       </header>
 

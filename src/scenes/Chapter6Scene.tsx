@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { audio } from '../game/audio'
+import { DialogueHistoryButton } from '../game/DialogueHistory'
 import { useGameSave } from '../game/SaveContext'
 import { DEFAULT_FLAGS } from '../game/save'
 import type { AlvaroFate, Checkpoint, EndingId, StoryFlags } from '../game/types'
@@ -27,6 +28,7 @@ import { ALTAMIRA_MAP } from '../content/map'
 import { DialogueBox } from '../components/DialogueBox'
 import { FireControl } from '../components/FireControl'
 import { SceneSubtitleTransition } from '../components/SceneSubtitleTransition'
+import { PauseMenuButton, SoundToggleButton } from '../components/TopBarControls'
 import { EndingScene } from './EndingScene'
 import bgTurret from '../../assets/images/bg-turret.webp'
 
@@ -61,6 +63,7 @@ type Stage =
 interface Chapter6SceneProps {
   onComplete: () => void
   onExitToTitle: () => void
+  onOpenSettings: () => void
   canSkip?: boolean
 }
 
@@ -73,9 +76,10 @@ const ALVARO_RESULT_SCRIPTS = {
 export function Chapter6Scene({
   onComplete,
   onExitToTitle,
+  onOpenSettings,
   canSkip = false,
 }: Chapter6SceneProps) {
-  const { save, setProgress } = useGameSave()
+  const { save, setProgress, recordEnding } = useGameSave()
   const flags = save.progress?.flags ?? DEFAULT_FLAGS
   const canFullUprising = flags.goodwill >= 3 && !flags.luciaReported
   const mariaAlive = flags.mariaSaved || flags.mariaFate === 'injured'
@@ -409,6 +413,7 @@ export function Chapter6Scene({
       ...(finalFate ? { alvaroFate: finalFate } : {}),
     }
     const endings = Array.from(new Set([...(save.progress?.endings ?? []), id]))
+    await recordEnding(id)
     await setProgress({
       checkpoint: 'chapter6_done',
       flags: nextFlags,
@@ -708,15 +713,19 @@ export function Chapter6Scene({
             </span>
           </div>
           <div className="top-actions prologue-top-actions">
+            <DialogueHistoryButton />
             {canSkip && script ? (
               <button type="button" className="btn btn-small chapter-skip-btn" onClick={handleSkip}>
                 跳过对话 →
               </button>
             ) : null}
-            <button type="button" className="btn btn-small" onClick={onExitToTitle}>
-              返回标题
-            </button>
-          </div>
+            <SoundToggleButton />
+            <PauseMenuButton
+              onOpenSettings={onOpenSettings}
+              onExitToTitle={onExitToTitle}
+              subtitle="第6章 · 最后一夜"
+            />
+            </div>
         </header>
         <DialogueBox
           key={stage}

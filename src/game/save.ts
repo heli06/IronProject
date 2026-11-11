@@ -1,10 +1,13 @@
 import type {
   Checkpoint,
+  EndingId,
   Progress,
   ReconDraft,
   SaveData,
   Settings,
+  StoryChapterId,
   StoryFlags,
+  StoryMeta,
   TextSpeed,
 } from './types'
 import { sdk } from './platform'
@@ -19,6 +22,38 @@ export const DEFAULT_SETTINGS: Settings = {
   sfxVolume: 0.7,
   muted: false,
   reduceMotion: false,
+}
+
+export const STORY_CHAPTERS: StoryChapterId[] = [
+  'prologue',
+  'chapter1',
+  'chapter2',
+  'chapter3',
+  'chapter4',
+  'chapter5',
+  'chapter6',
+]
+
+export const DEFAULT_META: StoryMeta = {
+  hasCompletedStory: false,
+  seenChapters: {
+    prologue: false,
+    chapter1: false,
+    chapter2: false,
+    chapter3: false,
+    chapter4: false,
+    chapter5: false,
+    chapter6: false,
+  },
+  endings: [],
+}
+
+export function copyMeta(meta: StoryMeta): StoryMeta {
+  return {
+    hasCompletedStory: meta.hasCompletedStory,
+    seenChapters: { ...meta.seenChapters },
+    endings: [...meta.endings],
+  }
 }
 
 export const DEFAULT_FLAGS: StoryFlags = {
@@ -214,12 +249,13 @@ export function createProgress(checkpoint: Checkpoint = 'letter'): Progress {
   }
 }
 
-export function createDefaultSave(): SaveData {
+export function createDefaultSave(meta: StoryMeta = DEFAULT_META): SaveData {
   return {
     schema: SAVE_SCHEMA,
     game: SAVE_GAME,
     settings: { ...DEFAULT_SETTINGS },
     progress: null,
+    meta: copyMeta(meta),
     savedAt: Date.now(),
   }
 }
@@ -230,6 +266,7 @@ export function createSaveWithProgress(checkpoint: Checkpoint): SaveData {
     game: SAVE_GAME,
     settings: { ...DEFAULT_SETTINGS },
     progress: createProgress(checkpoint),
+    meta: copyMeta(DEFAULT_META),
     savedAt: Date.now(),
   }
 }
@@ -321,6 +358,79 @@ function normalizeFlags(input: unknown): StoryFlags {
   }
 }
 
+function normalizeEndings(input: unknown): EndingId[] {
+  if (!Array.isArray(input)) return []
+  return Array.from(
+    new Set(
+      input.filter(
+        (item): item is EndingId =>
+          item === 'celebrated' || item === 'conquered' || item === 'uprising',
+      ),
+    ),
+  )
+}
+
+function inferMetaFromProgress(progress: Progress | null): StoryMeta {
+  const meta = copyMeta(DEFAULT_META)
+  if (!progress) return meta
+
+  meta.endings = normalizeEndings([
+    ...(progress.endings ?? []),
+    ...(progress.flags.chapter6Ending ? [progress.flags.chapter6Ending] : []),
+  ])
+
+  const finished =
+    progress.completed ||
+    progress.checkpoint === 'completed' ||
+    progress.checkpoint === 'chapter6_done' ||
+    meta.endings.length > 0
+  if (finished) {
+    meta.hasCompletedStory = true
+    for (const chapter of STORY_CHAPTERS) meta.seenChapters[chapter] = true
+    return meta
+  }
+
+  const match = progress.checkpoint.match(/^chapter([1-6])(?:_|$)/)
+  if (match) {
+    const rank = Number(match[1])
+    meta.seenChapters.prologue = true
+    for (let index = 1; index < rank; index += 1) {
+      meta.seenChapters[`chapter${index}` as StoryChapterId] = true
+    }
+    if (progress.checkpoint.endsWith('_done')) {
+      meta.seenChapters[`chapter${rank}` as StoryChapterId] = true
+    }
+  }
+
+  return meta
+}
+
+function normalizeMeta(input: unknown, progress: Progress | null): StoryMeta {
+  const inferred = inferMetaFromProgress(progress)
+  if (!isObject(input)) return inferred
+
+  const meta = copyMeta(DEFAULT_META)
+  meta.hasCompletedStory = input.hasCompletedStory === true || inferred.hasCompletedStory
+  meta.endings = normalizeEndings([
+    ...normalizeEndings(input.endings),
+    ...inferred.endings,
+  ])
+
+  if (isObject(input.seenChapters)) {
+    for (const chapter of STORY_CHAPTERS) {
+      if (input.seenChapters[chapter] === true) meta.seenChapters[chapter] = true
+    }
+  }
+  for (const chapter of STORY_CHAPTERS) {
+    if (inferred.seenChapters[chapter]) meta.seenChapters[chapter] = true
+  }
+  if (meta.hasCompletedStory) {
+    for (const chapter of STORY_CHAPTERS) meta.seenChapters[chapter] = true
+  }
+
+  return meta
+}
+
 export function normalizeSave(input: unknown): SaveData {
   if (!isObject(input)) throw new SaveFormatError('存档格式无法识别')
 
@@ -357,6 +467,7 @@ export function normalizeSave(input: unknown): SaveData {
     game: SAVE_GAME,
     settings: normalizeSettings(input.settings),
     progress,
+    meta: normalizeMeta(input.meta, progress),
     savedAt:
       typeof input.savedAt === 'number' && Number.isFinite(input.savedAt)
         ? input.savedAt

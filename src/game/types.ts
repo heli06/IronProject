@@ -141,11 +141,27 @@ export interface Progress {
   reconDraft?: ReconDraft | null
 }
 
+export type StoryChapterId =
+  | 'prologue'
+  | 'chapter1'
+  | 'chapter2'
+  | 'chapter3'
+  | 'chapter4'
+  | 'chapter5'
+  | 'chapter6'
+
+export interface StoryMeta {
+  hasCompletedStory: boolean
+  seenChapters: Record<StoryChapterId, boolean>
+  endings: EndingId[]
+}
+
 export interface SaveData {
   schema: number
   game: 'beneath-the-turret'
   settings: Settings
   progress: Progress | null
+  meta: StoryMeta
   savedAt: number
 }
 

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { audio } from '../game/audio'
+import { DialogueHistoryButton } from '../game/DialogueHistory'
 import { useGameSave } from '../game/SaveContext'
 import { DEFAULT_FLAGS } from '../game/save'
 import type { Checkpoint, SpeakerId, StoryFlags } from '../game/types'
@@ -40,6 +41,7 @@ import { FileRack } from '../components/FileRack'
 import { FireControl } from '../components/FireControl'
 import { NewspaperView, PaperReadOverlay } from '../components/PaperView'
 import { FileIcon } from '../components/Icons'
+import { PauseMenuButton, SoundToggleButton } from '../components/TopBarControls'
 import bgTurret from '../../assets/images/bg-turret.webp'
 
 type Stage =
@@ -94,10 +96,16 @@ const SCRIPTS = {
 interface Chapter4SceneProps {
   onComplete: () => void
   onExitToTitle: () => void
+  onOpenSettings: () => void
   canSkip?: boolean
 }
 
-export function Chapter4Scene({ onComplete, onExitToTitle, canSkip = false }: Chapter4SceneProps) {
+export function Chapter4Scene({
+  onComplete,
+  onExitToTitle,
+  onOpenSettings,
+  canSkip = false,
+}: Chapter4SceneProps) {
   const { save, setProgress } = useGameSave()
   const initialStage = useMemo<Stage>(() => {
     switch (save.progress?.checkpoint) {
@@ -570,6 +578,7 @@ export function Chapter4Scene({ onComplete, onExitToTitle, canSkip = false }: Ch
             <span className="prologue-location">王历四十七年 · 九月二十八日</span>
           </div>
           <div className="top-actions prologue-top-actions">
+            <DialogueHistoryButton />
             <button
               type="button"
               className="btn btn-small prologue-file-btn"
@@ -578,9 +587,12 @@ export function Chapter4Scene({ onComplete, onExitToTitle, canSkip = false }: Ch
               <FileIcon width={13} height={13} />
               <span>文件</span>
             </button>
-            <button type="button" className="btn btn-small" onClick={onExitToTitle}>
-              返回标题
-            </button>
+            <SoundToggleButton />
+            <PauseMenuButton
+              onOpenSettings={onOpenSettings}
+              onExitToTitle={onExitToTitle}
+              subtitle="第4章 · 装甲反冲击"
+            />
           </div>
         </header>
 
@@ -662,14 +674,18 @@ export function Chapter4Scene({ onComplete, onExitToTitle, canSkip = false }: Ch
           <span className="prologue-location">王历四十七年 · 九月二十八日</span>
         </div>
         <div className="top-actions prologue-top-actions">
+          <DialogueHistoryButton />
           {canSkip && script ? (
             <button type="button" className="btn btn-small chapter-skip-btn" onClick={handleSkip}>
               跳过对话 →
             </button>
           ) : null}
-          <button type="button" className="btn btn-small" onClick={onExitToTitle}>
-            返回标题
-          </button>
+          <SoundToggleButton />
+          <PauseMenuButton
+            onOpenSettings={onOpenSettings}
+            onExitToTitle={onExitToTitle}
+            subtitle="第4章 · 装甲反冲击"
+          />
         </div>
       </header>
 

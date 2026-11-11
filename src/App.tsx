@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState, type MouseEvent } from 'react'
 import { useGameSave } from './game/SaveContext'
 import { audio } from './game/audio'
+import { useDialogueHistory } from './game/DialogueHistory'
 import { DEFAULT_FLAGS, flagsForChapterStart } from './game/save'
-import type { EndingId, SceneId } from './game/types'
+import type { EndingId, SceneId, StoryChapterId } from './game/types'
 import { BootScreen } from './components/BootScreen'
 import { DebugPanel } from './components/DebugPanel'
 import { TitleScene } from './scenes/TitleScene'
@@ -22,6 +23,16 @@ import { FireControl } from './components/FireControl'
 import { MISSIONS } from './content/missions'
 
 const DEBUG_ENABLED = new URLSearchParams(window.location.search).get('debug') === '1'
+
+const CHAPTER_BY_SCENE: Partial<Record<SceneId, StoryChapterId>> = {
+  prologue: 'prologue',
+  chapter1: 'chapter1',
+  chapter2: 'chapter2',
+  chapter3: 'chapter3',
+  chapter4: 'chapter4',
+  chapter5: 'chapter5',
+  chapter6: 'chapter6',
+}
 
 const REPLAY_KEY = 'beneath-the-turret:replay'
 
@@ -43,7 +54,8 @@ function isReplayRemembered(): boolean {
 }
 
 export function App() {
-  const { status, save, startNewGame, setProgress } = useGameSave()
+  const { status, save, startNewGame, setProgress, markChapterSeen } = useGameSave()
+  const { clear: clearDialogueHistory } = useDialogueHistory()
   const [scene, setScene] = useState<SceneId>('title')
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [aboutOpen, setAboutOpen] = useState(false)
@@ -52,7 +64,12 @@ export function App() {
   const [debugPrologueStage, setDebugPrologueStage] = useState<'afterMission1' | null>(null)
   const [chapterReplay, setChapterReplay] = useState(false)
   const [viewEndingId, setViewEndingId] = useState<EndingId | null>(null)
-  const skipDialogue = chapterReplay || save.progress?.completed === true
+  const currentChapter = CHAPTER_BY_SCENE[scene]
+  const skipDialogue =
+    chapterReplay ||
+    save.progress?.completed === true ||
+    save.meta.hasCompletedStory ||
+    Boolean(currentChapter && save.meta.seenChapters[currentChapter])
 
   useEffect(() => {
     const unlock = () => audio.unlock()
@@ -92,9 +109,10 @@ export function App() {
   const handleStartNew = useCallback(async () => {
     setChapterReplay(false)
     rememberReplay(false)
+    clearDialogueHistory()
     await startNewGame()
     setScene('letter')
-  }, [startNewGame])
+  }, [clearDialogueHistory, startNewGame])
 
   const handleContinue = useCallback(() => {
     const checkpoint = save.progress?.checkpoint
@@ -161,53 +179,59 @@ export function App() {
     setChapterReplay(false)
     rememberReplay(false)
     audio.stopBgm(1200)
+    void markChapterSeen('prologue')
     setScene('chapter1')
-  }, [])
+  }, [markChapterSeen])
 
   const handleChapter1Complete = useCallback(async () => {
     audio.stopBgm(1200)
     setChapterReplay(false)
     rememberReplay(false)
+    await markChapterSeen('chapter1')
     const flags = save.progress?.flags ?? DEFAULT_FLAGS
     await setProgress({ checkpoint: 'chapter2', flags: { ...flags }, completed: false })
     setScene('chapter2')
-  }, [save.progress?.flags, setProgress])
+  }, [markChapterSeen, save.progress?.flags, setProgress])
 
   const handleChapter2Complete = useCallback(async () => {
     audio.stopBgm(1200)
     setChapterReplay(false)
     rememberReplay(false)
+    await markChapterSeen('chapter2')
     const flags = save.progress?.flags ?? DEFAULT_FLAGS
     await setProgress({ checkpoint: 'chapter3', flags: { ...flags }, completed: false })
     setScene('chapter3')
-  }, [save.progress?.flags, setProgress])
+  }, [markChapterSeen, save.progress?.flags, setProgress])
 
   const handleChapter3Complete = useCallback(async () => {
     audio.stopBgm(1200)
     setChapterReplay(false)
     rememberReplay(false)
+    await markChapterSeen('chapter3')
     const flags = save.progress?.flags ?? DEFAULT_FLAGS
     await setProgress({ checkpoint: 'chapter4', flags: { ...flags }, completed: false })
     setScene('chapter4')
-  }, [save.progress?.flags, setProgress])
+  }, [markChapterSeen, save.progress?.flags, setProgress])
 
   const handleChapter4Complete = useCallback(async () => {
     audio.stopBgm(1200)
     setChapterReplay(false)
     rememberReplay(false)
+    await markChapterSeen('chapter4')
     const flags = save.progress?.flags ?? DEFAULT_FLAGS
     await setProgress({ checkpoint: 'chapter5', flags: { ...flags }, completed: false })
     setScene('chapter5')
-  }, [save.progress?.flags, setProgress])
+  }, [markChapterSeen, save.progress?.flags, setProgress])
 
   const handleChapter5Complete = useCallback(async () => {
     audio.stopBgm(1200)
     setChapterReplay(false)
     rememberReplay(false)
+    await markChapterSeen('chapter5')
     const flags = save.progress?.flags ?? DEFAULT_FLAGS
     await setProgress({ checkpoint: 'chapter6', flags: { ...flags }, completed: false })
     setScene('chapter6')
-  }, [save.progress?.flags, setProgress])
+  }, [markChapterSeen, save.progress?.flags, setProgress])
 
   const handleChapter6Complete = useCallback(() => {
     audio.stopBgm(1200)
@@ -301,10 +325,11 @@ export function App() {
   }, [])
 
   const handleSaveCleared = useCallback(() => {
+    clearDialogueHistory()
     setSettingsOpen(false)
     setAboutOpen(false)
     setScene('title')
-  }, [])
+  }, [clearDialogueHistory])
 
   const handleEndingReturn = useCallback(() => {
     setViewEndingId(null)
@@ -383,6 +408,7 @@ export function App() {
         <Chapter1Scene
           onComplete={handleChapter1Complete}
           onExitToTitle={handlePrologueExit}
+          onOpenSettings={() => setSettingsOpen(true)}
           canSkip={skipDialogue}
         />
       ) : null}
@@ -390,6 +416,7 @@ export function App() {
         <Chapter2Scene
           onComplete={handleChapter2Complete}
           onExitToTitle={handlePrologueExit}
+          onOpenSettings={() => setSettingsOpen(true)}
           canSkip={skipDialogue}
         />
       ) : null}
@@ -397,6 +424,7 @@ export function App() {
         <Chapter3Scene
           onComplete={handleChapter3Complete}
           onExitToTitle={handlePrologueExit}
+          onOpenSettings={() => setSettingsOpen(true)}
           canSkip={skipDialogue}
         />
       ) : null}
@@ -404,6 +432,7 @@ export function App() {
         <Chapter4Scene
           onComplete={handleChapter4Complete}
           onExitToTitle={handlePrologueExit}
+          onOpenSettings={() => setSettingsOpen(true)}
           canSkip={skipDialogue}
         />
       ) : null}
@@ -411,6 +440,7 @@ export function App() {
         <Chapter5Scene
           onComplete={handleChapter5Complete}
           onExitToTitle={handlePrologueExit}
+          onOpenSettings={() => setSettingsOpen(true)}
           canSkip={skipDialogue}
         />
       ) : null}
@@ -418,6 +448,7 @@ export function App() {
         <Chapter6Scene
           onComplete={handleChapter6Complete}
           onExitToTitle={handlePrologueExit}
+          onOpenSettings={() => setSettingsOpen(true)}
           canSkip={skipDialogue}
         />
       ) : null}

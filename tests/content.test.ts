@@ -112,6 +112,7 @@ import {
 import {
   DEFAULT_FLAGS,
   flagsForChapterStart,
+  createDefaultSave,
   createSaveWithProgress,
   decodeSaveCode,
   encodeSaveCode,
@@ -579,6 +580,36 @@ describe('save', () => {
     expect(normalized.schema).toBe(SAVE_SCHEMA)
     expect(normalized.progress?.checkpoint).toBe('freeroam')
     expect(normalized.settings.textSpeed).toBe('normal')
+  })
+
+  it('旧存档会推断已看章节和已解锁结局', () => {
+    const chapter3 = createSaveWithProgress('chapter3')
+    const legacy = normalizeSave({ ...chapter3, meta: undefined })
+    expect(legacy.meta.seenChapters.prologue).toBe(true)
+    expect(legacy.meta.seenChapters.chapter1).toBe(true)
+    expect(legacy.meta.seenChapters.chapter2).toBe(true)
+    expect(legacy.meta.seenChapters.chapter3).toBe(false)
+
+    const finished = createSaveWithProgress('chapter6_done')
+    finished.progress!.completed = true
+    finished.progress!.endings = ['uprising']
+    finished.progress!.flags.chapter6Ending = 'uprising'
+    const legacyFinished = normalizeSave({ ...finished, meta: undefined })
+    expect(legacyFinished.meta.hasCompletedStory).toBe(true)
+    expect(legacyFinished.meta.endings).toContain('uprising')
+    expect(Object.values(legacyFinished.meta.seenChapters).every(Boolean)).toBe(true)
+  })
+
+  it('清空存档不会清掉历史记录', () => {
+    const legacy = createSaveWithProgress('chapter2')
+    legacy.meta.seenChapters.prologue = true
+    legacy.meta.seenChapters.chapter1 = true
+    legacy.meta.seenChapters.chapter2 = true
+    legacy.meta.endings = ['uprising']
+    const cleared = createDefaultSave(legacy.meta)
+    expect(cleared.progress).toBeNull()
+    expect(cleared.meta.seenChapters.chapter2).toBe(true)
+    expect(cleared.meta.endings).toEqual(['uprising'])
   })
 
   it('导出、导入与存档码可以往返', () => {

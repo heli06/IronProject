@@ -11,6 +11,7 @@ import {
 import { audio } from './audio'
 import {
   LumimakerSaveStore,
+  copyMeta,
   createDefaultSave,
   createProgress,
   decodeSaveCode,
@@ -21,7 +22,15 @@ import {
   type SaveStore,
 } from './save'
 import { initPlatform, resetPlatformInit, sdk } from './platform'
-import type { Checkpoint, Progress, SaveData, Settings } from './types'
+import type {
+  Checkpoint,
+  EndingId,
+  Progress,
+  SaveData,
+  Settings,
+  StoryChapterId,
+  StoryMeta,
+} from './types'
 
 export interface BootResult {
   save: SaveData
@@ -100,6 +109,8 @@ export interface SaveContextValue {
   lastSavedAt: number
   updateSettings: (patch: Partial<Settings>) => void
   setProgress: (progress: Progress | null, options?: { persist?: boolean }) => Promise<void>
+  markChapterSeen: (chapter: StoryChapterId) => Promise<void>
+  recordEnding: (ending: EndingId) => Promise<void>
   startNewGame: () => Promise<void>
   clearProgress: () => Promise<void>
   clearSave: () => Promise<void>
@@ -240,9 +251,46 @@ export function SaveProvider({ children }: { children: ReactNode }) {
     [commit, persist],
   )
 
+  const persistMeta = useCallback(
+    async (meta: StoryMeta) => {
+      const next: SaveData = {
+        ...saveRef.current,
+        meta,
+        savedAt: Date.now(),
+      }
+      commit(next)
+      await persist(next)
+    },
+    [commit, persist],
+  )
+
+  const markChapterSeen = useCallback(
+    async (chapter: StoryChapterId) => {
+      const current = saveRef.current.meta
+      const nextMeta = copyMeta(current)
+      nextMeta.seenChapters[chapter] = true
+      if (chapter === 'chapter6') nextMeta.hasCompletedStory = true
+      await persistMeta(nextMeta)
+    },
+    [persistMeta],
+  )
+
+  const recordEnding = useCallback(
+    async (ending: EndingId) => {
+      const nextMeta = copyMeta(saveRef.current.meta)
+      nextMeta.hasCompletedStory = true
+      nextMeta.endings = Array.from(new Set([...nextMeta.endings, ending]))
+      for (const chapter of Object.keys(nextMeta.seenChapters) as StoryChapterId[]) {
+        nextMeta.seenChapters[chapter] = true
+      }
+      await persistMeta(nextMeta)
+    },
+    [persistMeta],
+  )
+
   const startNewGame = useCallback(async () => {
     const progress = createProgress('letter')
-    progress.endings = saveRef.current.progress?.endings ?? []
+    progress.endings = saveRef.current.progress?.endings ?? saveRef.current.meta.endings
     await setProgress(progress)
   }, [setProgress])
 
@@ -251,7 +299,7 @@ export function SaveProvider({ children }: { children: ReactNode }) {
   }, [setProgress])
 
   const clearSave = useCallback(async () => {
-    const next = createDefaultSave()
+    const next = createDefaultSave(saveRef.current.meta)
     commit(next)
     audio.applySettings(next.settings)
     await persist(next)
@@ -312,6 +360,8 @@ export function SaveProvider({ children }: { children: ReactNode }) {
       lastSavedAt,
       updateSettings,
       setProgress,
+      markChapterSeen,
+      recordEnding,
       startNewGame,
       clearProgress,
       clearSave,
@@ -331,6 +381,8 @@ export function SaveProvider({ children }: { children: ReactNode }) {
       lastSavedAt,
       updateSettings,
       setProgress,
+      markChapterSeen,
+      recordEnding,
       startNewGame,
       clearProgress,
       clearSave,

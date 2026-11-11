@@ -1,0 +1,233 @@
+.dialogue-history-trigger {
+  flex: 0 0 auto;
+}
+
+.dialogue-history-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2400;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: calc(18px + var(--safe-top)) 18px calc(18px + var(--safe-bottom));
+  background: rgba(3, 3, 2, 0.82);
+  backdrop-filter: blur(3px);
+}
+
+.dialogue-history-panel {
+  display: flex;
+  flex-direction: column;
+  width: min(620px, 100%);
+  max-height: min(78dvh, 680px);
+  border: 1px solid var(--line-strong);
+  background:
+    linear-gradient(180deg, rgba(28, 24, 18, 0.98), rgba(12, 10, 8, 0.99));
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.6);
+  color: var(--paper);
+}
+
+.dialogue-history-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 20px 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.dialogue-history-kicker {
+  margin-bottom: 5px;
+  color: var(--brass);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.16em;
+}
+
+.dialogue-history-header h2 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+}
+
+.dialogue-history-list {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 14px;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 16px 20px;
+  scrollbar-width: thin;
+}
+
+.dialogue-history-row {
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(198, 166, 112, 0.12);
+}
+
+.dialogue-history-row:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.dialogue-history-speaker {
+  margin-bottom: 5px;
+  color: var(--brass-bright);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.05em;
+}
+
+.dialogue-history-row p {
+  margin: 0;
+  color: var(--paper);
+  font-size: 15px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+}
+
+.dialogue-history-empty {
+  margin: auto;
+  color: var(--text-dim);
+  font-size: 14px;
+}
+
+.dialogue-history-footer {
+  padding: 12px 20px 14px;
+  border-top: 1px solid var(--line);
+  color: var(--text-dim);
+  font-size: 11px;
+}
+
+@media (max-width: 950px) {
+  .prologue-top {
+    align-items: center;
+    padding-right: 12px;
+    padding-left: 12px;
+  }
+
+  .chapter-label {
+    flex-wrap: nowrap;
+    gap: 6px;
+    letter-spacing: 0.08em;
+    white-space: nowrap;
+  }
+
+  .chapter-label strong {
+    font-size: 13px;
+    letter-spacing: 0.08em;
+    white-space: nowrap;
+  }
+
+  .prologue-top-actions {
+    flex: 0 0 auto;
+    gap: 4px;
+    flex-wrap: nowrap;
+  }
+
+  .prologue-top-actions .btn-small {
+    height: 30px;
+    padding: 0 6px;
+    font-size: 9px;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+  }
+
+  .dialogue-history-overlay {
+    align-items: flex-end;
+    padding: calc(8px + var(--safe-top)) 0 calc(8px + var(--safe-bottom));
+  }
+
+  .dialogue-history-panel {
+    width: 100%;
+    max-height: min(74dvh, 640px);
+    border-right: 0;
+    border-bottom: 0;
+    border-left: 0;
+  }
+
+  .dialogue-history-header {
+    padding: 14px 16px 11px;
+  }
+
+  .dialogue-history-header h2 {
+    font-size: 19px;
+  }
+
+  .dialogue-history-list {
+    padding: 12px 16px;
+  }
+
+  .dialogue-history-row p {
+    font-size: 14px;
+  }
+
+  .dialogue-history-footer {
+    padding: 10px 16px 12px;
+  }
+}
+
+.objective-hint {
+  margin-top: 9px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(198, 166, 112, 0.18);
+  color: var(--brass-bright);
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+@media (max-width: 600px) {
+  .top-bar {
+    flex-wrap: wrap;
+    row-gap: 8px;
+    padding: calc(10px + var(--safe-top)) 12px 10px;
+  }
+
+  .chapter-label {
+    flex: 1 1 100%;
+    white-space: nowrap;
+  }
+
+  .prologue-top-actions {
+    flex: 1 1 100%;
+    width: 100%;
+    justify-content: flex-end;
+    gap: 10px;
+  }
+
+  .prologue-top-actions .btn-small {
+    height: 34px;
+    min-height: 34px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 10px;
+    font-size: 10px;
+    line-height: 1;
+    box-sizing: border-box;
+  }
+
+  .prologue-top-actions .icon-btn {
+    width: 34px;
+    height: 34px;
+    flex: 0 0 34px;
+    box-sizing: border-box;
+  }
+
+  .objective-card {
+    top: calc(104px + var(--safe-top));
+  }
+}
+
+@media (max-width: 600px) {
+  .prologue-file-btn span {
+    display: inline;
+  }
+}
+
+@media (max-width: 950px) {
+  .prologue-file-btn span {
+    display: inline;
+  }
+}
