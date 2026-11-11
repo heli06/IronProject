@@ -12,7 +12,7 @@ export const OPENING: Script = {
   id: 'opening',
   lines: [
     l('unknown', '新来的？分配通知和身份文件。'),
-    n('（你递过文件。铁皮舱壁把纸页的摩擦声放得很大。）'),
+    n('（你递过文件。）'),
     l('unknown', '阿德里安·维拉。测绘与标图科。少尉。信息确认无误。'),
     l('alvaro', '我是阿尔瓦罗·德·拉·塞尔纳中尉，铁巢炮长。你的直接上级。', {
       revealStage: true,

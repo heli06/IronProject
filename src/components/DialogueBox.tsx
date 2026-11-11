@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { CHARACTERS } from '../content/characters'
+import { audio } from '../game/audio'
 import { useGameSave } from '../game/SaveContext'
 import type { Script, ScriptLine, SpeakerId } from '../game/types'
 import { StandeeStage } from './StandeeStage'
@@ -22,6 +23,9 @@ const SPEED_MS = {
   fast: 13,
 } as const
 
+const RADIO_CUE =
+  /(电台|无线电|电报|发报|电波|静电).{0,28}(响|杂音|发报|工作|拍出|滴答|噪声|中断|按紧)|发报[。，]|拍出了一封电报/
+
 export function DialogueBox({
   script,
   onComplete,
@@ -36,6 +40,7 @@ export function DialogueBox({
   const [shown, setShown] = useState(0)
   const [typing, setTyping] = useState(true)
   const frameRef = useRef<number | null>(null)
+  const lastShownRef = useRef(0)
   const textRef = useRef<HTMLParagraphElement>(null)
   const line = script.lines[index]
   const chars = useMemo(() => (line ? Array.from(line.text) : []), [line])
@@ -86,6 +91,7 @@ export function DialogueBox({
 
   useEffect(() => {
     if (!line) return
+    lastShownRef.current = 0
     setShown(0)
     setTyping(true)
     onLine?.(line, index)
@@ -97,7 +103,10 @@ export function DialogueBox({
 
     const step = (now: number) => {
       const count = Math.min(total, Math.max(0, Math.floor((now - start) / speed)))
-      setShown(count)
+      if (count !== lastShownRef.current) {
+        lastShownRef.current = count
+        setShown(count)
+      }
       if (count < total) {
         frameRef.current = requestAnimationFrame(step)
       } else {
@@ -114,6 +123,18 @@ export function DialogueBox({
   }, [index, line, save.settings.textSpeed])
 
   useEffect(() => {
+    if (!line) return
+    const radioSpeaker = line.speaker === 'general' || line.speaker === 'thomas'
+    const radioLine = line.variant === 'radio' || radioSpeaker
+    const radioCue = line.speaker === 'narrator' && RADIO_CUE.test(line.text)
+    if (!radioLine && !radioCue) return
+    audio.playSfx('static', {
+      volume: radioLine ? 0.1 : 0.08,
+      duration: radioLine ? 0.7 : 0.55,
+    })
+  }, [index, line])
+
+  useEffect(() => {
     const element = textRef.current
     if (!element) return
     element.scrollTop = element.scrollHeight
@@ -124,6 +145,7 @@ export function DialogueBox({
     if (typing) {
       if (frameRef.current) cancelAnimationFrame(frameRef.current)
       frameRef.current = null
+      lastShownRef.current = Array.from(line.text).length
       setShown(Array.from(line.text).length)
       setTyping(false)
       return
@@ -161,13 +183,14 @@ export function DialogueBox({
 
   return (
     <>
-      <StandeeStage
-        cast={sceneCast}
-        present={presentCast}
-        active={standeeActive}
-        variant={variant}
-        nameOverrides={nameOverrides}
-      />
+      {variant !== 'overlay' ? (
+        <StandeeStage
+          cast={sceneCast}
+          present={presentCast}
+          active={standeeActive}
+          variant={variant}
+        />
+      ) : null}
       <div
         className={`dialogue-wrap ${variant} ${isNarration ? 'is-narration' : ''}`}
         onPointerDown={(event) => {

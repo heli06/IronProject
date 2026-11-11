@@ -93,6 +93,8 @@ export function Chapter5Scene({ onComplete, onExitToTitle, canSkip = false }: Ch
         return 'betweenTargets'
       case 'chapter5_counter':
         return 'counterBrief'
+      case 'chapter5_after_battery':
+        return 'afterBattery'
       case 'chapter5_free':
         return 'freeRoam'
       case 'chapter5_done':
@@ -132,8 +134,13 @@ export function Chapter5Scene({ onComplete, onExitToTitle, canSkip = false }: Ch
 
   useEffect(() => {
     audio.stopAmbience('hum')
-    audio.playBgm('depot', { level: 0.4 })
-  }, [])
+    const battle =
+      stage === 'openingFire' ||
+      stage === 'fortress' ||
+      stage === 'tunnel' ||
+      stage === 'counterattack'
+    audio.playBgm(battle ? 'battle' : 'depot', { level: battle ? 0.42 : 0.4 })
+  }, [stage])
 
   const saveChapter = useCallback(
     async (checkpoint: Checkpoint, nextFlags: StoryFlags = flags) => {
@@ -323,8 +330,7 @@ export function Chapter5Scene({ onComplete, onExitToTitle, canSkip = false }: Ch
         onAmmoChange={setAmmo}
         onExitToTitle={onExitToTitle}
         onFire={() => {
-          void saveChapter('chapter5_free')
-          setStage('afterBattery')
+          void saveChapter('chapter5_after_battery').then(() => setStage('afterBattery'))
         }}
       />
     )

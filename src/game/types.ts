@@ -4,12 +4,22 @@ export type Checkpoint =
   | 'letter'
   | 'letter_done'
   | 'opening'
+  | 'prologue_mission1'
+  | 'prologue_after_mission1'
+  | 'prologue_mission2'
+  | 'prologue_after_mission2'
+  | 'prologue_hospital_briefing'
+  | 'prologue_hospital_mission'
+  | 'prologue_night_intro'
   | 'freeroam'
   | 'hospital_ready'
   | 'newspaper'
   | 'completed'
   | 'chapter1'
   | 'chapter1_targets'
+  | 'chapter1_mission2'
+  | 'chapter1_mission3'
+  | 'chapter1_paper'
   | 'chapter1_deviation'
   | 'chapter1_aftermath'
   | 'chapter1_flare'
@@ -21,6 +31,9 @@ export type Checkpoint =
   | 'chapter2_ship2'
   | 'chapter2_distress'
   | 'chapter2_lucia'
+  | 'chapter2_truth'
+  | 'chapter2_cover'
+  | 'chapter2_paper'
   | 'chapter2_done'
   | 'chapter3'
   | 'chapter3_wake'
@@ -29,6 +42,8 @@ export type Checkpoint =
   | 'chapter3_aftermath'
   | 'chapter3_pistol'
   | 'chapter3_day'
+  | 'chapter3_truth'
+  | 'chapter3_silence'
   | 'chapter3_paper'
   | 'chapter3_done'
   | 'chapter4'
@@ -55,6 +70,7 @@ export type Checkpoint =
   | 'chapter5_fortress'
   | 'chapter5_tunnel'
   | 'chapter5_counter'
+  | 'chapter5_after_battery'
   | 'chapter5_free'
   | 'chapter5_done'
   | 'chapter6'
@@ -63,6 +79,9 @@ export type Checkpoint =
   | 'chapter6_door'
   | 'chapter6_uprising'
   | 'chapter6_judgment'
+  | 'chapter6_alvaro_result'
+  | 'chapter6_defense'
+  | 'chapter6_solo_contact'
   | 'chapter6_last_stand'
   | 'chapter6_solo'
   | 'chapter6_solo_refusal'
@@ -100,11 +119,23 @@ export interface StoryFlags {
   fileHintSeen?: boolean
 }
 
+export interface ReconPlotDraft {
+  post: 'A' | 'B' | 'C'
+  kind: 'bearing' | 'distance'
+  value: number
+}
+
+export interface ReconDraft {
+  plots: Record<string, ReconPlotDraft>
+  points: { x: number; y: number }[]
+}
+
 export interface Progress {
   checkpoint: Checkpoint
   flags: StoryFlags
   completed: boolean
   endings?: EndingId[]
+  reconDraft?: ReconDraft | null
 }
 
 export interface SaveData {

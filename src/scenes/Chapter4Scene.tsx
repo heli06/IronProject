@@ -32,13 +32,13 @@ import {
 } from '../content/newspapers'
 import { computePlotIntersections, missionPlots, type PlotMap } from '../game/plotting'
 import type { Point } from '../game/geometry'
+import type { ReconDraft } from '../game/types'
 import { CharacterStrip } from '../components/CharacterStrip'
 import { DialogueBox } from '../components/DialogueBox'
 import { FileRack } from '../components/FileRack'
 import { FireControl } from '../components/FireControl'
-import { Modal } from '../components/Modal'
 import { NewspaperView, PaperReadOverlay } from '../components/PaperView'
-import { FileIcon, PeopleIcon } from '../components/Icons'
+import { FileIcon } from '../components/Icons'
 import bgTurret from '../../assets/images/bg-turret.webp'
 
 type Stage =
@@ -112,7 +112,7 @@ export function Chapter4Scene({ onComplete, onExitToTitle, canSkip = false }: Ch
       case 'chapter4_east':
         return 'east'
       case 'chapter4_confirmed':
-        return 'confirmed'
+        return save.progress?.reconDraft ? 'confirmed' : 'round2Report'
       case 'chapter4_tear_request':
         return 'tearRequest'
       case 'chapter4_tear':
@@ -136,10 +136,14 @@ export function Chapter4Scene({ onComplete, onExitToTitle, canSkip = false }: Ch
   const [talkedTo, setTalkedTo] = useState<Set<SpeakerId>>(() => new Set())
   const [currentSpeaker, setCurrentSpeaker] = useState<SpeakerId | null>(null)
   const [paperOpen, setPaperOpen] = useState(false)
-  const [peopleOpen, setPeopleOpen] = useState(false)
   const [fileRackOpen, setFileRackOpen] = useState(false)
-  const [reconPlots, setReconPlots] = useState<PlotMap | null>(null)
-  const [reconPoints, setReconPoints] = useState<Point[] | null>(null)
+  const initialReconDraft = save.progress?.reconDraft ?? null
+  const [reconPlots, setReconPlots] = useState<PlotMap | null>(
+    () => initialReconDraft?.plots ?? null,
+  )
+  const [reconPoints, setReconPoints] = useState<Point[] | null>(
+    () => initialReconDraft?.points ?? null,
+  )
   const flags = save.progress?.flags ?? DEFAULT_FLAGS
   const script = SCRIPTS[stage as keyof typeof SCRIPTS]
   const paper = flags.chapter4FiredBoth ? CHAPTER4_BOTH_PAPER : CHAPTER4_CAREFUL_PAPER
@@ -149,12 +153,22 @@ export function Chapter4Scene({ onComplete, onExitToTitle, canSkip = false }: Ch
 
   useEffect(() => {
     audio.stopAmbience('hum')
-    audio.playBgm('depot', { level: 0.44 })
-  }, [])
+    const battle = stage === 'round1' || stage === 'west' || stage === 'east' || stage === 'confirmed'
+    audio.playBgm(battle ? 'battle' : 'depot', { level: battle ? 0.42 : 0.44 })
+  }, [stage])
 
   const saveChapter = useCallback(
-    async (checkpoint: Checkpoint, nextFlags: StoryFlags = flags) => {
-      await setProgress({ checkpoint, flags: { ...nextFlags }, completed: false })
+    async (
+      checkpoint: Checkpoint,
+      nextFlags: StoryFlags = flags,
+      reconDraft: ReconDraft | null = null,
+    ) => {
+      await setProgress({
+        checkpoint,
+        flags: { ...nextFlags },
+        completed: false,
+        reconDraft,
+      })
     },
     [flags, setProgress],
   )
@@ -173,10 +187,13 @@ export function Chapter4Scene({ onComplete, onExitToTitle, canSkip = false }: Ch
         void saveChapter('chapter4_choice')
         setStage('round2Choice')
         break
-      case 'protest':
-        void saveChapter('chapter4_confirmed')
+      case 'protest': {
+        const plots = reconPlots ?? missionPlots(MISSIONS.chapter4West)
+        const points = reconPoints ?? computePlotIntersections(plots)
+        void saveChapter('chapter4_confirmed', flags, { plots, points })
         setStage('confirmed')
         break
+      }
       case 'tearRequest':
         void saveChapter('chapter4_tear')
         setStage('east')
@@ -202,11 +219,25 @@ export function Chapter4Scene({ onComplete, onExitToTitle, canSkip = false }: Ch
   }
 
   const handleReconReport = async (plots: PlotMap) => {
+    const points = computePlotIntersections(plots)
     setReconPlots(plots)
-    setReconPoints(computePlotIntersections(plots))
-    await saveChapter('chapter4_report')
+    setReconPoints(points)
+    await saveChapter('chapter4_report', flags, { plots, points })
     setStage('round2Report')
   }
+
+  const handlePlotsChange = useCallback(
+    (plots: PlotMap, _points: Point[]) => {
+      const basePlots = Object.fromEntries(
+        Object.entries(plots).filter(([, plot]) => plot.post !== 'C'),
+      ) as PlotMap
+      const basePoints = computePlotIntersections(basePlots)
+      setReconPlots(plots)
+      setReconPoints(basePoints)
+      void saveChapter('chapter4_confirmed', flags, { plots, points: basePoints })
+    },
+    [flags, saveChapter],
+  )
 
   const handleRound2Choice = async (fireBoth: boolean) => {
     const nextFlags: StoryFlags = { ...flags, chapter4FiredBoth: fireBoth }
@@ -222,7 +253,11 @@ export function Chapter4Scene({ onComplete, onExitToTitle, canSkip = false }: Ch
   const handleLeafletChoice = async (hide: boolean) => {
     const nextFlags: StoryFlags = {
       ...flags,
-      goodwill: flags.goodwill + (hide ? 1 : 0),
+      goodwill:
+        (flags.mariaSaved ? 1 : 0) +
+        (flags.chapter2ToldTruth ? 1 : 0) +
+        (flags.chapter3ToldTruth ? 1 : 0) +
+        (hide ? 1 : 0),
       chapter4LeafletHidden: hide,
       luciaReported: hide ? flags.luciaReported : true,
     }
@@ -232,7 +267,6 @@ export function Chapter4Scene({ onComplete, onExitToTitle, canSkip = false }: Ch
 
   const openChat = (id: SpeakerId) => {
     if (stage !== 'freeRoam' || !(id in CHAPTER4_CHAT_SCRIPTS)) return
-    setPeopleOpen(false)
     setCurrentSpeaker(null)
     setChat(id as ChatId)
   }
@@ -408,6 +442,7 @@ export function Chapter4Scene({ onComplete, onExitToTitle, canSkip = false }: Ch
           computePlotIntersections(missionPlots(MISSIONS.chapter4West))
         }
         initialPlots={reconPlots ?? missionPlots(MISSIONS.chapter4West)}
+        onPlotsChange={handlePlotsChange}
         onExitToTitle={onExitToTitle}
         onFire={async () => {
           await saveChapter('chapter4_tear_request')
@@ -502,14 +537,6 @@ export function Chapter4Scene({ onComplete, onExitToTitle, canSkip = false }: Ch
               <FileIcon width={13} height={13} />
               <span>文件</span>
             </button>
-            <button
-              type="button"
-              className="btn btn-small mobile-only"
-              onClick={() => setPeopleOpen(true)}
-            >
-              <PeopleIcon width={13} height={13} />
-              <span>人员</span>
-            </button>
             <button type="button" className="btn btn-small" onClick={onExitToTitle}>
               返回标题
             </button>
@@ -525,14 +552,16 @@ export function Chapter4Scene({ onComplete, onExitToTitle, canSkip = false }: Ch
           </ul>
         </aside>
 
-        <CharacterStrip
-          layout="vertical"
-          ids={CHAPTER4_CHAT_IDS}
-          activeSpeaker={currentSpeaker}
-          talkedTo={talkedTo}
-          onSelect={openChat}
-          nameOverrides={{ alvaro: { shortName: '上尉', role: '炮长' } }}
-        />
+        {!chat ? (
+          <CharacterStrip
+            layout="vertical"
+            ids={CHAPTER4_CHAT_IDS}
+            activeSpeaker={currentSpeaker}
+            talkedTo={talkedTo}
+            onSelect={openChat}
+            nameOverrides={{ alvaro: { shortName: '上尉', role: '炮长' } }}
+          />
+        ) : null}
 
         <div className="free-roam-actions">
           <button
@@ -571,22 +600,6 @@ export function Chapter4Scene({ onComplete, onExitToTitle, canSkip = false }: Ch
           />
         ) : null}
 
-        <Modal
-          open={peopleOpen}
-          title="装甲反冲击之后"
-          subtitle="点一名角色交谈"
-          onClose={() => setPeopleOpen(false)}
-        >
-          <CharacterStrip
-            layout="horizontal"
-            ids={CHAPTER4_CHAT_IDS}
-            activeSpeaker={currentSpeaker}
-            talkedTo={talkedTo}
-            onSelect={openChat}
-            nameOverrides={{ alvaro: { shortName: '上尉', role: '炮长' } }}
-          />
-          <p className="modal-copy muted">看看报纸，或者听听炮组在说什么。</p>
-        </Modal>
       </section>
     )
   }

@@ -1,9 +1,9 @@
 import type { SpeakerId } from '../game/types'
 import adrianPortrait from '../../assets/images/char-adrian.webp'
-import alvaroPortrait from '../../assets/images/char-alvaro.webp'
-import carlosPortrait from '../../assets/images/char-carlos.webp'
-import luciaPortrait from '../../assets/images/char-lucia.webp'
-import emilioPortrait from '../../assets/images/char-emilio.webp'
+import alvaroPortrait from '../../assets/images/standee-v2/char-alvaro.webp'
+import carlosPortrait from '../../assets/images/standee-v2/char-carlos.webp'
+import luciaPortrait from '../../assets/images/standee-v2/char-lucia.webp'
+import emilioPortrait from '../../assets/images/standee-v2/char-emilio.webp'
 
 export interface Character {
   id: SpeakerId

@@ -1,7 +1,10 @@
+import bgmBattle from '../../assets/bgm/战争序幕.mp3'
 import bgmCity from '../../assets/bgm/灰暗的城市.mp3'
 import bgmDepot from '../../assets/bgm/废旧仓库.mp3'
 import bgmKaganFolk from '../../assets/bgm/卡冈民谣.mp3'
+import bgmNight from '../../assets/bgm/暗夜潜行.mp3'
 import bgmSad from '../../assets/bgm/沉重的忧伤.mp3'
+import bgmSea from '../../assets/bgm/海峡微风.mp3'
 
 import seBlast from '../../assets/se/强力爆破声.mp3'
 import seCabinet from '../../assets/se/打开档案柜.mp3'
@@ -22,10 +25,13 @@ import seTelegraph from '../../assets/se/电报机接收声.mp3'
 import seWind from '../../assets/se/幽灵般的风声.mp3'
 
 export const BGM_TRACKS = {
+  battle: bgmBattle,
   city: bgmCity,
   depot: bgmDepot,
   kaganFolk: bgmKaganFolk,
+  night: bgmNight,
   sad: bgmSad,
+  sea: bgmSea,
 } as const
 
 export const SFX_TRACKS = {

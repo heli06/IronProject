@@ -52,10 +52,7 @@ export function App() {
   const [debugPrologueStage, setDebugPrologueStage] = useState<'afterMission1' | null>(null)
   const [chapterReplay, setChapterReplay] = useState(false)
   const [viewEndingId, setViewEndingId] = useState<EndingId | null>(null)
-  const skipDialogue =
-    chapterReplay ||
-    save.progress?.completed === true ||
-    (save.progress?.endings?.length ?? 0) > 0
+  const skipDialogue = chapterReplay || save.progress?.completed === true
 
   useEffect(() => {
     const unlock = () => audio.unlock()

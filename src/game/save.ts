@@ -1,6 +1,7 @@
 import type {
   Checkpoint,
   Progress,
+  ReconDraft,
   SaveData,
   Settings,
   StoryFlags,
@@ -91,12 +92,22 @@ const CHECKPOINTS: Checkpoint[] = [
   'letter',
   'letter_done',
   'opening',
+  'prologue_mission1',
+  'prologue_after_mission1',
+  'prologue_mission2',
+  'prologue_after_mission2',
+  'prologue_hospital_briefing',
+  'prologue_hospital_mission',
+  'prologue_night_intro',
   'freeroam',
   'hospital_ready',
   'newspaper',
   'completed',
   'chapter1',
   'chapter1_targets',
+  'chapter1_mission2',
+  'chapter1_mission3',
+  'chapter1_paper',
   'chapter1_deviation',
   'chapter1_aftermath',
   'chapter1_flare',
@@ -108,6 +119,9 @@ const CHECKPOINTS: Checkpoint[] = [
   'chapter2_ship2',
   'chapter2_distress',
   'chapter2_lucia',
+  'chapter2_truth',
+  'chapter2_cover',
+  'chapter2_paper',
   'chapter2_done',
   'chapter3',
   'chapter3_wake',
@@ -116,6 +130,8 @@ const CHECKPOINTS: Checkpoint[] = [
   'chapter3_aftermath',
   'chapter3_pistol',
   'chapter3_day',
+  'chapter3_truth',
+  'chapter3_silence',
   'chapter3_paper',
   'chapter3_done',
   'chapter4',
@@ -142,6 +158,7 @@ const CHECKPOINTS: Checkpoint[] = [
   'chapter5_fortress',
   'chapter5_tunnel',
   'chapter5_counter',
+  'chapter5_after_battery',
   'chapter5_free',
   'chapter5_done',
   'chapter6',
@@ -150,6 +167,9 @@ const CHECKPOINTS: Checkpoint[] = [
   'chapter6_door',
   'chapter6_uprising',
   'chapter6_judgment',
+  'chapter6_alvaro_result',
+  'chapter6_defense',
+  'chapter6_solo_contact',
   'chapter6_last_stand',
   'chapter6_solo',
   'chapter6_solo_refusal',
@@ -235,6 +255,32 @@ function normalizeSettings(input: unknown): Settings {
   }
 }
 
+function normalizeReconDraft(input: unknown): ReconDraft | null {
+  if (!isObject(input) || !isObject(input.plots) || !Array.isArray(input.points)) return null
+  const plots: ReconDraft['plots'] = {}
+  for (const [key, value] of Object.entries(input.plots)) {
+    if (!isObject(value)) continue
+    const post = value.post
+    const kind = value.kind
+    const amount = value.value
+    if (post !== 'A' && post !== 'B' && post !== 'C') continue
+    if (kind !== 'bearing' && kind !== 'distance') continue
+    if (typeof amount !== 'number' || !Number.isFinite(amount)) continue
+    plots[key] = { post, kind, value: amount }
+  }
+  const points = input.points
+    .filter(isObject)
+    .map((point) => {
+      const x = point.x
+      const y = point.y
+      return typeof x === 'number' && Number.isFinite(x) && typeof y === 'number' && Number.isFinite(y)
+        ? { x, y }
+        : null
+    })
+    .filter((point): point is { x: number; y: number } => point !== null)
+  return { plots, points }
+}
+
 function normalizeFlags(input: unknown): StoryFlags {
   if (!isObject(input)) return { ...DEFAULT_FLAGS }
   return {
@@ -298,6 +344,7 @@ export function normalizeSave(input: unknown): SaveData {
       flags: normalizeFlags(input.progress.flags),
       completed: input.progress.completed === true || checkpoint === 'completed',
       endings,
+      reconDraft: normalizeReconDraft(input.progress.reconDraft),
     }
   }
 
@@ -332,12 +379,22 @@ export const checkpointLabels: Record<Checkpoint, string> = {
   letter: '征召信',
   letter_done: '前往铁巢',
   opening: '序章开始',
+  prologue_mission1: '序章 · 第一次校射',
+  prologue_after_mission1: '序章 · 第一次校射后',
+  prologue_mission2: '序章 · 第二次校射',
+  prologue_after_mission2: '序章 · 第二次校射后',
+  prologue_hospital_briefing: '序章 · 医院任务简报',
+  prologue_hospital_mission: '序章 · 医院任务',
+  prologue_night_intro: '序章 · 夜间',
   freeroam: '自由活动',
   hospital_ready: '医院任务',
   newspaper: '当晚报纸',
   completed: '序章完成',
   chapter1: '第1章 · 圣安东',
   chapter1_targets: '第1章 · 三目标',
+  chapter1_mission2: '第1章 · 第二目标',
+  chapter1_mission3: '第1章 · 第三目标',
+  chapter1_paper: '第1章 · 报纸',
   chapter1_deviation: '第1章 · 落点偏差',
   chapter1_aftermath: '第1章 · 战后',
   chapter1_flare: '第1章 · 广场照明弹',
@@ -349,6 +406,9 @@ export const checkpointLabels: Record<Checkpoint, string> = {
   chapter2_ship2: '第2章 · 第二艘船',
   chapter2_distress: '第2章 · 求救信号',
   chapter2_lucia: '第2章 · 露西亚',
+  chapter2_truth: '第2章 · 告诉真相',
+  chapter2_cover: '第2章 · 隐瞒',
+  chapter2_paper: '第2章 · 报纸',
   chapter2_done: '第2章完成',
   chapter3: '第3章 · 别离',
   chapter3_wake: '第3章 · 深夜',
@@ -357,6 +417,8 @@ export const checkpointLabels: Record<Checkpoint, string> = {
   chapter3_aftermath: '第3章 · 善后',
   chapter3_pistol: '第3章 · 手枪',
   chapter3_day: '第3章 · 第二天',
+  chapter3_truth: '第3章 · 真相',
+  chapter3_silence: '第3章 · 沉默',
   chapter3_paper: '第3章 · 报纸',
   chapter3_done: '第3章完成',
   chapter4: '第4章 · 装甲反冲击',
@@ -383,6 +445,7 @@ export const checkpointLabels: Record<Checkpoint, string> = {
   chapter5_fortress: '第5章 · 堡垒',
   chapter5_tunnel: '第5章 · 地道',
   chapter5_counter: '第5章 · 反冲锋',
+  chapter5_after_battery: '第5章 · 炮击之后',
   chapter5_free: '第5章 · 自由活动',
   chapter5_done: '第5章完成',
   chapter6: '第6章 · 最后一夜',
@@ -391,6 +454,9 @@ export const checkpointLabels: Record<Checkpoint, string> = {
   chapter6_door: '第6章 · 侧门',
   chapter6_uprising: '第6章 · 控制铁巢',
   chapter6_judgment: '第6章 · 审判',
+  chapter6_alvaro_result: '第6章 · 审判结果',
+  chapter6_defense: '第6章 · 铁巢防守',
+  chapter6_solo_contact: '第6章 · 单人接触',
   chapter6_last_stand: '第6章 · 最后三炮',
   chapter6_solo: '第6章 · 单人起义',
   chapter6_solo_refusal: '第6章 · 拒绝命令',

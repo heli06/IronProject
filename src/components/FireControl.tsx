@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { AmmoCode, Mission } from '../content/missions'
 import { AMMO_BY_CODE, AMMO_TYPES } from '../content/missions'
 import { observationTelegram } from '../content/files'
@@ -17,6 +17,11 @@ import {
 import { PaperReadOverlay } from './PaperView'
 import { TacticalMap } from './TacticalMap'
 
+const MemoTacticalMap = memo(TacticalMap)
+const ALLOWED_AB: PlotPost[] = ['A', 'B']
+const ALLOWED_C: PlotPost[] = ['C']
+const EMPTY_POINTS: Point[] = []
+
 interface FireControlProps {
   mission: Mission
   mapData?: TacticalMapData
@@ -32,6 +37,7 @@ interface FireControlProps {
   reusePlots?: boolean
   onFire?: (cell?: string) => void
   onReport?: (plots: PlotMap) => void
+  onPlotsChange?: (plots: PlotMap, points: Point[]) => void
   onTimeout?: () => void
   onIntercept?: () => void
   onExitToTitle?: () => void
@@ -137,6 +143,7 @@ export function FireControl({
   reusePlots = false,
   onFire,
   onReport,
+  onPlotsChange,
   onTimeout,
   onIntercept,
   onExitToTitle,
@@ -166,6 +173,8 @@ export function FireControl({
   const [shotIndex, setShotIndex] = useState(0)
   const [timeLeft, setTimeLeft] = useState<number | null>(mission.timeLimitSeconds ?? null)
   const timeoutHandledRef = useRef(false)
+  const onTimeoutRef = useRef(onTimeout)
+  onTimeoutRef.current = onTimeout
   const [countdown, setCountdown] = useState<number | null>(null)
   const [confirmed, setConfirmed] = useState<'hit' | 'miss' | 'ineffective' | null>(null)
   const [radioOpen, setRadioOpen] = useState(false)
@@ -190,15 +199,25 @@ export function FireControl({
   const verification = mission.verificationObservation
   const verificationMode = Boolean(verification)
   const requiredPlotCount = verificationMode ? 1 : 2
-  const allowedPosts = verificationMode ? (['C'] as PlotPost[]) : (['A', 'B'] as PlotPost[])
+  const allowedPosts = verificationMode ? ALLOWED_C : ALLOWED_AB
   const plottedCount = Object.keys(plots).length
-  const plotIntersections = computePlotIntersections(plots)
+  const hasVerificationPlot =
+    !verificationMode ||
+    Object.values(plots).some((plot) => plot.post === 'C' && plot.kind === 'distance')
+  const plotIntersections = useMemo(() => computePlotIntersections(plots), [plots])
   const reconReady = plotIntersections.length === 2
-  const candidateMarkers =
-    candidatePoints ??
-    (mission.candidateCells ?? [])
-      .map((cell) => cellCenter(cell))
-      .filter((point): point is Point => point !== null)
+  const candidateMarkers = useMemo(
+    () =>
+      candidatePoints ??
+      (mission.candidateCells ?? [])
+        .map((cell) => cellCenter(cell))
+        .filter((point): point is Point => point !== null),
+    [candidatePoints, mission.candidateCells],
+  )
+  const mapCandidatePoints = useMemo(
+    () => (verificationMode ? candidateMarkers : EMPTY_POINTS),
+    [candidateMarkers, verificationMode],
+  )
   const sequence = mission.shots ?? []
   const sequenced = sequence.length > 0
   const currentShot = sequenced ? sequence[shotIndex] : undefined
@@ -233,12 +252,12 @@ export function FireControl({
     if (timeLeft <= 0) {
       if (timeoutHandledRef.current) return
       timeoutHandledRef.current = true
-      onTimeout?.()
+      onTimeoutRef.current?.()
       return
     }
     const timer = window.setTimeout(() => setTimeLeft((value) => (value === null ? null : value - 1)), 1000)
     return () => window.clearTimeout(timer)
-  }, [mission.timeLimitSeconds, onTimeout, timeLeft])
+  }, [mission.timeLimitSeconds, timeLeft])
 
   useEffect(() => {
     if (countdown === null) return
@@ -387,41 +406,42 @@ export function FireControl({
     )
   }
 
-  const handlePlot = (post: PlotPost, plot: Plot) => {
-    if (busy) return
-    const next: PlotMap = {
-      ...plots,
-      [plotKey(post, plot.kind)]: { post, ...plot },
-    }
-    setPlots(next)
-    setTyped('')
-    setErrors(0)
-    setShowHint(false)
-    setImpactCell(null)
-    setNoticeLine('')
-    setReconRevealed(false)
+  const handlePlot = useCallback(
+    (post: PlotPost, plot: Plot) => {
+      if (busy) return
+      const next: PlotMap = {
+        ...plots,
+        [plotKey(post, plot.kind)]: { post, ...plot },
+      }
+      setPlots(next)
+      onPlotsChange?.(next, computePlotIntersections(next))
+      setTyped('')
+      setErrors(0)
+      setShowHint(false)
+      setImpactCell(null)
+      setNoticeLine('')
+      setReconRevealed(false)
 
-    if (verificationMode) {
-      setCoachLine('C 哨距离已落图。对照候选点，判断哪一个落在距离圆上。')
-      return
-    }
+      if (verificationMode) {
+        setCoachLine('C 哨距离已落图。对照候选点，判断哪一个落在距离圆上。')
+        return
+      }
 
-    const nextIntersections = computePlotIntersections(next)
-    if (Object.keys(next).length < requiredPlotCount) {
-      setCoachLine(`${post} 哨的${plot.kind === 'bearing' ? '方位线' : '距离圆'}已落图。再画另一条观测。`)
-      return
-    }
-    if (nextIntersections.length !== 2) {
-      return
-    }
-    setCoachLine('两条观测都落图了。自己读出交点在哪一格，输入右侧。')
-    if (
-      mission.id === 'training1' &&
-      window.matchMedia('(max-width: 950px)').matches
-    ) {
-      setMobileGuideOpen(true)
-    }
-  }
+      const nextIntersections = computePlotIntersections(next)
+      if (Object.keys(next).length < requiredPlotCount) {
+        setCoachLine(`${post} 哨的${plot.kind === 'bearing' ? '方位线' : '距离圆'}已落图。再画另一条观测。`)
+        return
+      }
+      if (nextIntersections.length !== 2) {
+        return
+      }
+      setCoachLine('两条观测都落图了。自己读出交点在哪一格，输入右侧。')
+      if (mission.id === 'training1' && window.matchMedia('(max-width: 950px)').matches) {
+        setMobileGuideOpen(true)
+      }
+    },
+    [busy, mission.id, onPlotsChange, plots, requiredPlotCount, verificationMode],
+  )
 
   const reviewPlots = () => {
     if (!reconReady) {
@@ -452,6 +472,7 @@ export function FireControl({
   const clearPlots = () => {
     if (busy) return
     setPlots({})
+    onPlotsChange?.({}, [])
     setTyped('')
     setErrors(0)
     setShowHint(false)
@@ -550,8 +571,12 @@ export function FireControl({
 
   const submit = () => {
     if (busy) return
-    if (!directCoordinate && plottedCount < requiredPlotCount) {
-      notify(verificationMode ? '先完成 C 哨观测。' : '先把两条观测都画到图上，再输入方格。')
+    if (!directCoordinate && verificationMode && !hasVerificationPlot) {
+      notify('先完成 C 哨距离观测。')
+      return
+    }
+    if (!directCoordinate && !verificationMode && plottedCount < requiredPlotCount) {
+      notify('先把两条观测都画到图上，再输入方格。')
       return
     }
     if (typed.length !== 2) {
@@ -584,7 +609,11 @@ export function FireControl({
   const canSubmit =
     !reconMode &&
     telegramRead &&
-    (directCoordinate ? true : plottedCount >= requiredPlotCount) &&
+    (directCoordinate
+      ? true
+      : verificationMode
+        ? hasVerificationPlot
+        : plottedCount >= requiredPlotCount) &&
     typed.length === 2 &&
     selectedAmmo !== null &&
     !busy
@@ -739,7 +768,7 @@ export function FireControl({
         </aside>
 
         <div className="fire-map-panel">
-          <TacticalMap
+          <MemoTacticalMap
             mission={mission}
             plots={plots}
             tool={tool}
@@ -748,7 +777,7 @@ export function FireControl({
             impactCell={impactCell}
             mapData={mapData}
             showIntersections={reconMode && reconRevealed}
-            candidatePoints={verificationMode ? candidateMarkers : []}
+            candidatePoints={mapCandidatePoints}
             allowedPosts={allowedPosts}
             onPlot={handlePlot}
             onCoach={setCoachLine}

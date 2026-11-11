@@ -61,6 +61,12 @@ export function Chapter1Scene({
     switch (save.progress?.checkpoint) {
       case 'chapter1_targets':
         return 'mission1'
+      case 'chapter1_mission2':
+        return 'mission2'
+      case 'chapter1_mission3':
+        return 'mission3'
+      case 'chapter1_paper':
+        return 'paper'
       case 'chapter1_deviation':
         return 'deviation'
       case 'chapter1_aftermath':
@@ -80,11 +86,23 @@ export function Chapter1Scene({
 
   useEffect(() => {
     audio.stopAmbience('hum')
-    audio.playBgm('depot', { level: 0.44 })
-  }, [])
+    const battle = stage === 'mission1' || stage === 'mission2' || stage === 'mission3' || stage === 'flare'
+    audio.playBgm(battle ? 'battle' : 'depot', { level: battle ? 0.42 : 0.44 })
+  }, [stage])
 
   const saveChapter = useCallback(
-    async (checkpoint: 'chapter1_targets' | 'chapter1_deviation' | 'chapter1_aftermath' | 'chapter1_flare' | 'chapter1_done', nextFlags: StoryFlags = flags) => {
+    async (
+      checkpoint:
+        | 'chapter1_targets'
+        | 'chapter1_mission2'
+        | 'chapter1_mission3'
+        | 'chapter1_paper'
+        | 'chapter1_deviation'
+        | 'chapter1_aftermath'
+        | 'chapter1_flare'
+        | 'chapter1_done',
+      nextFlags: StoryFlags = flags,
+    ) => {
       await setProgress({ checkpoint, flags: { ...nextFlags }, completed: false })
     },
     [flags, setProgress],
@@ -193,7 +211,9 @@ export function Chapter1Scene({
         mapData={ST_ANTON_MAP}
         allowMiss
         onExitToTitle={onExitToTitle}
-        onFire={() => setStage('mission2')}
+        onFire={() => {
+          void saveChapter('chapter1_mission2').then(() => setStage('mission2'))
+        }}
       />
     )
   }
@@ -206,7 +226,9 @@ export function Chapter1Scene({
         mapData={ST_ANTON_MAP}
         allowMiss
         onExitToTitle={onExitToTitle}
-        onFire={() => setStage('mission3')}
+        onFire={() => {
+          void saveChapter('chapter1_mission3').then(() => setStage('mission3'))
+        }}
       />
     )
   }
@@ -236,7 +258,9 @@ export function Chapter1Scene({
         mapData={ST_ANTON_MAP}
         allowMiss
         onExitToTitle={onExitToTitle}
-        onFire={() => setStage('paper')}
+        onFire={() => {
+          void saveChapter('chapter1_paper').then(() => setStage('paper'))
+        }}
       />
     )
   }

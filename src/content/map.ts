@@ -43,10 +43,10 @@ export const FRIENDLY_ZONE = {
 }
 
 export const RIVER_PATH =
-  'M -30 150 C 130 185, 205 280, 340 315 S 540 405, 675 505 S 875 600, 990 615'
+  'M -30 150 C 90 175, 155 255, 245 300 S 345 420, 320 535 S 275 670, 260 750'
 
 export const RIVER_PATH_INNER =
-  'M -30 160 C 130 195, 210 290, 345 325 S 545 415, 680 515 S 878 610, 990 625'
+  'M -30 160 C 95 185, 160 265, 250 310 S 355 430, 330 545 S 285 680, 270 760'
 
 export const ROADS = [
   {
@@ -61,7 +61,7 @@ export const ROADS = [
   },
   {
     id: 'town-to-north',
-    d: 'M 588 396 C 690 300, 780 198, 850 110',
+    d: 'M 600 462 C 700 470, 760 430, 800 360 S 860 200, 850 110',
     label: '北岭支线',
   },
 ]
@@ -88,7 +88,7 @@ export const MAP_LABELS: MapLabel[] = [
   { x: 200, y: 275, text: '浅水河', kind: 'terrain', anchor: 'middle' },
   { x: 332, y: 572, text: '铁巢补给道', kind: 'road', anchor: 'middle' },
   { x: 752, y: 596, text: '南下公路', kind: 'road', anchor: 'middle' },
-  { x: 718, y: 208, text: '北岭支线', kind: 'road', anchor: 'middle' },
+  { x: 825, y: 270, text: '北岭支线', kind: 'road', anchor: 'middle' },
 ]
 
 export interface TacticalMapData {
@@ -138,8 +138,8 @@ export const STRAIT_MAP: TacticalMapData = {
 export const ALTAMIRA_MAP: TacticalMapData = {
   roads: [
     { id: 'altamira-main', d: 'M 0 390 C 180 380, 330 360, 480 365 S 760 390, 960 370' },
-    { id: 'altamira-north', d: 'M 90 0 C 180 130, 270 220, 420 270 S 690 320, 900 360' },
-    { id: 'altamira-east', d: 'M 760 0 C 740 140, 700 250, 650 360 S 610 540, 650 720' },
+    { id: 'altamira-north', d: 'M -30 185 C 180 170, 380 190, 600 180 S 800 170, 990 190' },
+    { id: 'altamira-east', d: 'M 920 0 C 900 180, 910 300, 920 420 S 900 600, 920 720' },
   ],
   townBlocks: [
     { x: 70, y: 70, w: 130, h: 70, r: 4 },
@@ -196,7 +196,7 @@ export const MOUNTAIN_MAP: TacticalMapData = {
   ],
   roads: [
     { id: 'mountain-road', d: 'M 60 690 C 220 620, 300 515, 410 450 S 590 330, 760 280' },
-    { id: 'fortress-track', d: 'M 300 240 C 300 205, 300 175, 300 140' },
+    { id: 'fortress-track', d: 'M 300 340 C 300 310, 300 275, 300 246' },
     { id: 'tunnel-track', d: 'M 470 440 C 540 430, 590 420, 640 420' },
   ],
   townBlocks: [],
@@ -222,20 +222,20 @@ export const ST_ANTON_MAP: TacticalMapData = {
     { id: 'east-avenue', d: 'M 760 0 V 720' },
   ],
   townBlocks: [
-    { x: 70, y: 70, w: 140, h: 42, r: 4 },
+    { x: 70, y: 70, w: 136, h: 42, r: 4 },
     { x: 250, y: 58, w: 100, h: 46, r: 4, filled: true },
-    { x: 390, y: 70, w: 130, h: 40, r: 4 },
+    { x: 390, y: 70, w: 86, h: 40, r: 4 },
     { x: 560, y: 62, w: 110, h: 48, r: 4 },
-    { x: 710, y: 78, w: 150, h: 42, r: 4 },
-    { x: 70, y: 230, w: 140, h: 44, r: 4 },
+    { x: 780, y: 78, w: 80, h: 42, r: 4 },
+    { x: 70, y: 230, w: 136, h: 44, r: 4 },
     { x: 260, y: 230, w: 120, h: 40, r: 4 },
-    { x: 620, y: 230, w: 150, h: 42, r: 4 },
-    { x: 760, y: 230, w: 120, h: 42, r: 4 },
+    { x: 620, y: 230, w: 136, h: 42, r: 4 },
+    { x: 780, y: 230, w: 100, h: 42, r: 4 },
     { x: 70, y: 420, w: 130, h: 42, r: 4 },
     { x: 780, y: 420, w: 110, h: 42, r: 4 },
-    { x: 120, y: 540, w: 120, h: 40, r: 4 },
+    { x: 120, y: 540, w: 86, h: 40, r: 4 },
     { x: 300, y: 540, w: 140, h: 40, r: 4 },
-    { x: 700, y: 540, w: 110, h: 40, r: 4 },
+    { x: 700, y: 540, w: 56, h: 40, r: 4 },
     // E4 卡洛斯妹妹家，周围保持空旷
     { x: 506, y: 400, w: 72, h: 52, r: 4, filled: true },
   ],

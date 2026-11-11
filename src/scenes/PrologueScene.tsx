@@ -31,7 +31,7 @@ import { PaperReadOverlay } from '../components/PaperView'
 import { NewspaperView } from '../components/PaperView'
 import { FireControl } from '../components/FireControl'
 import { Modal } from '../components/Modal'
-import { FileIcon, MenuIcon, PeopleIcon, SpeakerOffIcon, SpeakerOnIcon } from '../components/Icons'
+import { FileIcon, MenuIcon, SpeakerOffIcon, SpeakerOnIcon } from '../components/Icons'
 import bgTurret from '../../assets/images/bg-turret.webp'
 import bgCorridor from '../../assets/images/bg-corridor.webp'
 
@@ -81,6 +81,13 @@ export function PrologueScene({
   const initialStage = useMemo<Stage>(() => {
     if (initialStageOverride) return initialStageOverride
     const checkpoint = save.progress?.checkpoint
+    if (checkpoint === 'prologue_mission1') return 'mission1'
+    if (checkpoint === 'prologue_after_mission1') return 'afterMission1'
+    if (checkpoint === 'prologue_mission2') return 'mission2'
+    if (checkpoint === 'prologue_after_mission2') return 'afterMission2'
+    if (checkpoint === 'prologue_hospital_briefing') return 'hospitalBriefing'
+    if (checkpoint === 'prologue_hospital_mission') return 'hospitalMission'
+    if (checkpoint === 'prologue_night_intro') return 'nightIntro'
     if (checkpoint === 'freeroam') return 'freeRoam'
     if (checkpoint === 'hospital_ready') return 'hospitalMission'
     if (checkpoint === 'newspaper' || checkpoint === 'completed') return 'nightPaper'
@@ -92,7 +99,6 @@ export function PrologueScene({
   const [openDoc, setOpenDoc] = useState<PaperDoc | null>(null)
   const [dailyPaperOpen, setDailyPaperOpen] = useState(false)
   const [dailyPaperRead, setDailyPaperRead] = useState(false)
-  const [peopleOpen, setPeopleOpen] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   const [chatId, setChatId] = useState<ChatSpeaker | null>(null)
   const [talkedTo, setTalkedTo] = useState<Set<SpeakerId>>(() => new Set())
@@ -104,10 +110,10 @@ export function PrologueScene({
   const isFireStage = FIRE_STAGES.includes(stage)
   const script = STAGE_SCRIPTS[stage]
   const dialogueActive =
-    !fileRackOpen && !openDoc && !dailyPaperOpen && !menuOpen && !peopleOpen && !chatId && !interceptOpen
+    !fileRackOpen && !openDoc && !dailyPaperOpen && !menuOpen && !chatId && !interceptOpen
 
   const saveCheckpoint = useCallback(
-    (checkpoint: Checkpoint) => {
+    async (checkpoint: Checkpoint) => {
       const flags = save.progress?.flags ?? {
         goodwill: 0,
         mariaSaved: false,
@@ -116,7 +122,7 @@ export function PrologueScene({
         mariaFate: 'unknown',
         chapter4FiredBoth: false,
       }
-      void setProgress({ checkpoint, flags: { ...flags }, completed: checkpoint === 'completed' })
+      await setProgress({ checkpoint, flags: { ...flags }, completed: checkpoint === 'completed' })
     },
     [save.progress?.flags, setProgress],
   )
@@ -145,34 +151,33 @@ export function PrologueScene({
         setStageVisible(true)
         audio.playSfx('lamp', { volume: 0.45 })
       }
-      if (line.variant === 'radio' || line.speaker === 'thomas') {
-        audio.playSfx('static', { volume: 0.08, duration: 0.55 })
-      }
     },
     [stageVisible],
   )
 
   const handleSkip = () => {
     if (stage === 'opening' || stage === 'tutorialBriefing') {
+      void saveCheckpoint('prologue_mission1')
       setStage('mission1')
       return
     }
     if (stage === 'afterMission1') {
+      void saveCheckpoint('prologue_mission2')
       setStage('mission2')
       return
     }
     if (stage === 'afterMission2') {
-      saveCheckpoint('freeroam')
+      void saveCheckpoint('freeroam')
       setStage('freeRoam')
       return
     }
     if (stage === 'hospitalBriefing') {
-      saveCheckpoint('hospital_ready')
+      void saveCheckpoint('hospital_ready')
       setStage('hospitalMission')
       return
     }
     if (stage === 'nightIntro') {
-      saveCheckpoint('newspaper')
+      void saveCheckpoint('newspaper')
       setStage('nightPaper')
     }
   }
@@ -184,21 +189,23 @@ export function PrologueScene({
         setStage('tutorialBriefing')
         break
       case 'tutorialBriefing':
+        void saveCheckpoint('prologue_mission1')
         setStage('mission1')
         break
       case 'afterMission1':
+        void saveCheckpoint('prologue_mission2')
         setStage('mission2')
         break
       case 'afterMission2':
+        void saveCheckpoint('freeroam')
         setStage('freeRoam')
-        saveCheckpoint('freeroam')
         break
       case 'hospitalBriefing':
-        saveCheckpoint('hospital_ready')
+        void saveCheckpoint('prologue_hospital_mission')
         setStage('hospitalMission')
         break
       case 'nightIntro':
-        saveCheckpoint('newspaper')
+        void saveCheckpoint('newspaper')
         setStage('nightPaper')
         break
       default:
@@ -211,9 +218,6 @@ export function PrologueScene({
     if (line.text.includes('指挥部，这里是铁巢')) {
       audio.telephoneCall()
     }
-    if (line.speaker === 'general') {
-      audio.playSfx('static', { volume: 0.22, duration: 0.7 })
-    }
   }
 
   const handleInterceptComplete = () => {
@@ -225,7 +229,6 @@ export function PrologueScene({
   const openChat = (id: SpeakerId) => {
     if (stage !== 'freeRoam') return
     if (!(id in CHAT_SCRIPTS)) return
-    setPeopleOpen(false)
     setChatId(id as ChatSpeaker)
   }
 
@@ -278,6 +281,7 @@ export function PrologueScene({
 
   const handleWaitForOrders = () => {
     if (!dailyPaperRead) return
+    void saveCheckpoint('prologue_hospital_briefing')
     setStage('hospitalBriefing')
     audio.playSfx('telegraph', { volume: 0.65, duration: 2.5 })
   }
@@ -296,7 +300,6 @@ export function PrologueScene({
   }
 
   const mute = () => updateSettings({ muted: !save.settings.muted })
-  const talkedCount = Math.min(2, talkedTo.size)
 
   return (
     <section className="prologue-scene scene-root">
@@ -363,16 +366,6 @@ export function PrologueScene({
               <FileIcon width={13} height={13} />
               <span>文件</span>
             </button>
-            {stage === 'freeRoam' ? (
-              <button
-                type="button"
-                className="btn btn-small mobile-only"
-                onClick={() => setPeopleOpen(true)}
-              >
-                <PeopleIcon width={13} height={13} />
-                <span>人员</span>
-              </button>
-            ) : null}
             <button
               type="button"
               className="icon-btn"
@@ -408,9 +401,7 @@ export function PrologueScene({
             <div className="objective-title">等下一封电传</div>
             <ul className="objective-list">
               <li className={dailyPaperRead ? 'done' : ''}>读一读今天的报纸</li>
-              <li className={talkedCount >= 2 ? 'done' : ''}>
-                和炮组聊聊（可选 {talkedCount}/2）
-              </li>
+              <li>和炮组聊聊（可选）</li>
             </ul>
           </aside>
           <div className="free-roam-actions">
@@ -447,7 +438,9 @@ export function PrologueScene({
           allowMiss={false}
           showCoach
           autoSelectAmmo
-          onFire={() => setStage('afterMission1')}
+          onFire={() => {
+            void saveCheckpoint('prologue_after_mission1').then(() => setStage('afterMission1'))
+          }}
         />
       ) : null}
       {stage === 'mission2' ? (
@@ -458,7 +451,9 @@ export function PrologueScene({
           showCoach
           autoSelectAmmo
           onExitToTitle={onExitToTitle}
-          onFire={() => setStage('afterMission2')}
+          onFire={() => {
+            void saveCheckpoint('prologue_after_mission2').then(() => setStage('afterMission2'))
+          }}
         />
       ) : null}
       {stage === 'hospitalMission' ? (
@@ -471,7 +466,9 @@ export function PrologueScene({
           interceptDone={interceptDone}
           onIntercept={() => setInterceptOpen(true)}
           onExitToTitle={onExitToTitle}
-          onFire={() => setStage('nightIntro')}
+          onFire={() => {
+            void saveCheckpoint('prologue_night_intro').then(() => setStage('nightIntro'))
+          }}
         />
       ) : null}
 
@@ -525,23 +522,6 @@ export function PrologueScene({
       {stage === 'nightPaper' ? (
         <NewspaperView paper={NIGHT_PAPER} onClose={() => void handleNightPaperClose()} />
       ) : null}
-
-      <Modal
-        open={peopleOpen}
-        title="在场人员"
-        subtitle="点一名角色交谈"
-        onClose={() => setPeopleOpen(false)}
-      >
-        <CharacterStrip
-          layout="horizontal"
-          activeSpeaker={currentSpeaker}
-          talkedTo={talkedTo}
-          onSelect={openChat}
-        />
-        <p className="modal-copy muted">
-          闲聊不会改变任务结果，但你会听到一些之后可能用得上的事。
-        </p>
-      </Modal>
 
       <Modal
         open={menuOpen}

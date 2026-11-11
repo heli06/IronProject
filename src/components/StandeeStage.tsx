@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react'
+import { memo, type CSSProperties } from 'react'
 import { CHARACTERS } from '../content/characters'
 import type { SpeakerId } from '../game/types'
 
@@ -7,32 +7,29 @@ interface StandeeStageProps {
   present: SpeakerId[]
   active: SpeakerId | null
   variant?: 'stage' | 'overlay' | 'chat'
-  nameOverrides?: Partial<Record<SpeakerId, { shortName?: string }>>
 }
 
 const MAX_STANDESS = 4
 
 const SLOT_X: Record<number, number[]> = {
   1: [50],
-  2: [33, 67],
-  3: [22, 50, 78],
-  4: [18, 39, 61, 82],
+  2: [36, 64],
+  3: [28, 50, 72],
+  4: [22, 40, 60, 78],
 }
 
-// 各原图取景不同，按头部占比单独校准；不做整体高度拉伸
-const STANDEE_SCALE: Partial<Record<SpeakerId, number>> = {
-  alvaro: 0.86,
-  lucia: 0.94,
-  carlos: 1,
-  emilio: 1,
+const SLOT_X_MOBILE: Record<number, number[]> = {
+  1: [50],
+  2: [32, 68],
+  3: [26, 50, 74],
+  4: [22, 40, 60, 78],
 }
 
-export function StandeeStage({
+export const StandeeStage = memo(function StandeeStage({
   cast,
   present,
   active,
   variant = 'stage',
-  nameOverrides,
 }: StandeeStageProps) {
   const slots = cast
     .filter((id) => Boolean(CHARACTERS[id]?.portrait))
@@ -46,6 +43,7 @@ export function StandeeStage({
         const speaking = active === id
         const isPresent = present.includes(id)
         const positions = SLOT_X[slots.length] ?? SLOT_X[MAX_STANDESS]
+        const mobilePositions = SLOT_X_MOBILE[slots.length] ?? SLOT_X_MOBILE[MAX_STANDESS]
         return (
           <div
             key={id}
@@ -54,17 +52,16 @@ export function StandeeStage({
               {
                 '--speaker': character.color,
                 '--slot-x': `${positions[index] ?? 50}%`,
-                '--standee-scale': STANDEE_SCALE[id] ?? 1,
+                '--slot-x-mobile': `${mobilePositions[index] ?? 50}%`,
+                '--standee-height-mobile': '34vh',
+                '--standee-z': index + 1,
               } as CSSProperties
             }
           >
             <img src={character.portrait} alt="" draggable={false} />
-            <span className="standee-name">
-              {nameOverrides?.[id]?.shortName ?? character.shortName}
-            </span>
           </div>
         )
       })}
     </div>
   )
-}
+})

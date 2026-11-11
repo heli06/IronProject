@@ -78,14 +78,14 @@ const endingNewspaper = (id: EndingId): NewspaperData => {
           kind: 'body',
           title: '卡冈帝国暂停西进',
           paragraphs: [
-            '卡冈帝国昨日暂停向西推进，未就停战协议作出正式回应。军事观察家认为，卡冈正在观望阿尔登国内的政局变化。',
+            '卡冈帝国昨日暂停向西推进，未就阿尔登和利伯塔签订停战协议一事作出正式回应。军事观察家认为，卡冈正在观望阿尔登国内的政局变化。',
           ],
         },
         {
           kind: 'brief',
           title: '阿尔塔米拉小学恢复授课',
           paragraphs: [
-            '阿尔塔米拉小学老校长在临时校舍恢复授课。校舍屋顶仍有破损，但学生已经回到课堂。',
+            '阿尔塔米拉小学在临时校舍恢复授课。校舍屋顶仍有破损，但学生已经回到课堂。记者注意到，校长来自阿尔登。',
           ],
         },
         {
@@ -169,7 +169,7 @@ const endingNewspaper = (id: EndingId): NewspaperData => {
       {
         kind: 'lead',
         paragraphs: [
-          '奥克塔维奥·蒙特罗将军昨日在首府外围指挥所遭炮击后被利伯塔方面俘获。国王陛下随后发布诏令，宣布停止一切军事行动，大军撤回北陆。',
+          '奥克塔维奥·蒙特罗将军昨日在首府外围指挥所遭炮击后被利伯塔方面俘获。国王陛下随后发布诏令，宣布停止一切军事行动，大军撤回阿尔登境内。',
         ],
       },
       {
@@ -184,14 +184,14 @@ const endingNewspaper = (id: EndingId): NewspaperData => {
         kind: 'body',
         title: '铁巢炮组去向不明',
         paragraphs: [
-          '军方称铁巢炮组在首府外围战斗中“失联”，未透露更多细节。有消息称，该单位已被利伯塔方面编入炮兵训练单位。',
+          '军方称铁巢炮组在首府外围战斗中“失联”，未透露更多细节。有消息称，该单位已被利伯塔方面收编入炮兵单位。',
         ],
       },
       {
         kind: 'brief',
         title: '阿尔塔米拉小学恢复授课',
         paragraphs: [
-          '阿尔塔米拉小学老校长在临时校舍恢复授课。校舍屋顶仍有破损，但学生已经回到课堂。',
+          '阿尔塔米拉小学老校长在临时校舍恢复授课。校舍屋顶仍有破损，但学生已经回到课堂。记者注意到，校长来自阿尔登。',
         ],
       },
       {
@@ -206,7 +206,7 @@ const endingNewspaper = (id: EndingId): NewspaperData => {
 
 const mariaFate = (flags: StoryFlags): string => {
   if (flags.mariaSaved || flags.mariaFate === 'injured') {
-    return '玛丽亚·鲁伊斯在圣安东的临时安置点活了下来，战后被利伯塔方面转移。'
+    return '玛丽亚·鲁伊斯在圣安东的临时安置点活了下来，战后她自愿加入利伯塔的重建工作。'
   }
   if (flags.mariaFate === 'killed') {
     return '玛丽亚·鲁伊斯在圣安东的炮击中死亡。卡洛斯的墓前没有等来他的妹妹。'
@@ -216,28 +216,28 @@ const mariaFate = (flags: StoryFlags): string => {
 
 const luciaFate = (flags: StoryFlags, uprising: boolean): string => {
   if (flags.luciaReported) {
-    return '露西亚被调离铁巢，战后在陆军部军需处工作。'
+    return '露西亚在最终战役开始前就被调离前线。没有人知道她去了哪里。'
   }
   if (uprising) {
-    return '露西亚留在铁巢，战后成为利伯塔炮兵训练单位的联络员。'
+    return '露西亚留在铁巢，战后成为利伯塔炮兵单位的联络员。'
   }
   return '露西亚在战后离开了陆军部军需处，没有人知道她去了哪里。'
 }
 
 const alvaroFate = (flags: StoryFlags, id: EndingId): string => {
   if (id === 'celebrated') {
-    return '阿尔瓦罗因不服从蒙特罗的最终命令，在将军被召回国后的短暂空档里被强制退役。国王后来没有再想起这件事。'
+    return '阿尔瓦罗因不服从蒙特罗的最终命令，在将军被召回国后的短暂空档里被强制退役。'
   }
   if (id === 'conquered') {
-    return '阿尔瓦罗继续在军中服役，并因执行总攻命令升官。他仍然喝咖啡，只是不再提起卡洛斯。'
+    return '阿尔瓦罗继续在军中服役，并因执行坚决总攻命令升官。'
   }
   switch (flags.alvaroFate) {
     case 'bound':
-      return '阿尔瓦罗被起义者关押，战后受审，判处长期监禁。'
+      return '阿尔瓦罗被起义者关押，战后接受利伯塔军事法庭审判，被判处12年监禁。'
     case 'dead':
       return '阿尔瓦罗死在铁巢控制室。'
     case 'witness':
-      return '阿尔瓦罗以起义方证人的身份出席战后听证。'
+      return '阿尔瓦罗以起义方证人的身份，出席战后利伯塔军事法庭对将军的审判。'
     default:
       return '阿尔瓦罗的下落没有记录。'
   }
@@ -262,15 +262,15 @@ const kaganFate = (id: EndingId): string => {
 
 const thomasFate = (id: EndingId): string => {
   if (id === 'conquered') {
-    return '托马斯的观察哨被炮火覆盖，情况不明。埃米利奥保留了他最后一份没有署名的报告。'
+    return '托马斯的观察哨被炮火覆盖，情况不明。埃米利奥收藏了最后一份是托马斯署名的观察哨报告。'
   }
-  return '托马斯的观察哨被炮火覆盖，情况不明。埃米利奥把他最后一份报告和卡洛斯的请假申请放在一起。'
+  return '托马斯的观察哨被炮火覆盖，情况不明。埃米利奥把他最后一份报告和卡洛斯的请假申请一起收藏了。'
 }
 
 const civilianFate = (flags: StoryFlags): string => {
   return flags.chapter4FiredBoth
     ? '圣安东城西的平民伤亡报道被军方压了下去，没有人为此负责。'
-    : '圣安东城西的伤亡没有被写进胜利公报，但也没有被彻底抹去。'
+    : '王室军事监察处开始调查圣安东城平民伤亡的真实情况。'
 }
 
 export function buildEnding(id: EndingId, flags: StoryFlags): EndingData {
@@ -283,8 +283,8 @@ export function buildEnding(id: EndingId, flags: StoryFlags): EndingData {
       paragraphs: [
         '首府守军在王室军事监察处的协调下打开城门，向国王任命的代表投降。铁巢只向守军指挥所发射了一发催泪弹。',
         '国王随后召蒙特罗将军回国述职；数周后，他被解除前线指挥权。国王返回首都，亲自主持最高统帅部事务。',
-        '在蒙特罗被解除职务前的短暂空档里，他签署了铁巢炮组的人事令：阿尔瓦罗因不服从最终命令被强制退役。国王后来没有再想起这件事。',
-        '阿德里安没有再回北陆。他在阿尔塔米拉城外停留了很久，直到那座城市重新有了炊烟。',
+        '在蒙特罗被解除职务前的短暂空档里，他签署了铁巢炮组的人事令：阿尔瓦罗因不服从最终命令被强制退役。',
+        '阿德里安继任铁巢炮长。',
       ],
       newspaper: endingNewspaper(id),
       fates: [
@@ -304,8 +304,8 @@ export function buildEnding(id: EndingId, flags: StoryFlags): EndingData {
       ...meta,
       paragraphs: [
         '铁巢执行了最高统帅部的命令。十处建筑群在总攻中被逐一摧毁，守军失去依托，装甲部队沿打开的通道突入城区。',
-        '阿尔塔米拉几乎被抹平。将军发来贺电，称“平民伤亡保持在最低限度”。没有人知道这个数字是怎么算出来的。',
-        '阿德里安活了下来。他仍然在铁巢上，仍然负责标绘，仍然在每天早晨听见炮管冷却的声音。',
+        '阿尔塔米拉几乎被抹平。将军发来贺电，称“平民伤亡保持在最低限度”。没有人知道将军是怎么在抹平阿尔塔米拉的情况下避免平民伤亡的。',
+        '阿德里安活了下来。他仍然在铁巢上，仍然负责标绘，直到多年后由于身体原因退出现役。',
       ],
       newspaper: endingNewspaper(id),
       fates: [
@@ -323,10 +323,10 @@ export function buildEnding(id: EndingId, flags: StoryFlags): EndingData {
   return {
     ...meta,
     paragraphs: [
-      '三发催泪弹落进将军指挥所。利伯塔突击小队趁乱突入，将蒙特罗将军从指挥所里拖了出来。',
-      '王国军炮兵阵地停止开火。步兵单位开始后撤。国王陛下随后发布诏令，宣布停止一切军事行动，大军撤回北陆。',
-      '铁巢没有回北陆。它被编入利伯塔的炮兵训练单位，停在首府外围的一片空地上。炮管朝北，不再朝南。',
-      '你成为铁巢的炮长。将军被关在利伯塔的战俘营里，据看守说，他每天都在写回忆录，标题是《我的统一战争》。没有人看。',
+      '三发催泪弹落进将军指挥所，压制了指挥所的警卫力量。利伯塔突击小队趁乱突入，将蒙特罗将军从指挥所里拖了出来。',
+      '王国军炮兵阵地停止开火。步兵单位开始后撤。国王陛下随后发布诏令，宣布停止一切军事行动，大军撤回阿尔登境内。',
+      '铁巢没有回国。它被编入利伯塔的炮兵单位，成为了利伯塔的防卫之盾。炮管朝北，不再朝南。',
+      '阿德里安成为铁巢的炮长。将军被关在利伯塔的战俘营里，据看守说，他每天都在写回忆录，标题是《我的统一战争》。没有人看。',
     ],
     newspaper: endingNewspaper(id),
     fates: [

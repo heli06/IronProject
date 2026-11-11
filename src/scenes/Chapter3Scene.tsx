@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { audio } from '../game/audio'
 import { useGameSave } from '../game/SaveContext'
 import { DEFAULT_FLAGS } from '../game/save'
@@ -59,13 +59,16 @@ function Chapter3Transition({
   subtitle: string
   onDone: () => void
 }) {
+  const doneRef = useRef(onDone)
+  doneRef.current = onDone
+
   useEffect(() => {
-    const timer = window.setTimeout(onDone, 2300)
+    const timer = window.setTimeout(() => doneRef.current(), 2300)
     return () => window.clearTimeout(timer)
-  }, [onDone])
+  }, [kicker, title, subtitle])
 
   return (
-    <section className="chapter-transition" onClick={onDone}>
+    <section className="chapter-transition" onClick={() => doneRef.current()}>
       <div className="chapter-transition-kicker">{kicker}</div>
       <div className="chapter-transition-title">{title}</div>
       <div className="chapter-transition-sub">{subtitle}</div>
@@ -75,6 +78,8 @@ function Chapter3Transition({
 
 function Chapter3Execution({ onDone }: { onDone: () => void }) {
   const [flash, setFlash] = useState(0)
+  const doneRef = useRef(onDone)
+  doneRef.current = onDone
 
   useEffect(() => {
     const timers: number[] = []
@@ -88,9 +93,9 @@ function Chapter3Execution({ onDone }: { onDone: () => void }) {
         }, delay),
       )
     })
-    timers.push(window.setTimeout(onDone, 3000))
+    timers.push(window.setTimeout(() => doneRef.current(), 3000))
     return () => timers.forEach((timer) => window.clearTimeout(timer))
-  }, [onDone])
+  }, [])
 
   return (
     <section className="chapter3-execution">
@@ -120,6 +125,10 @@ export function Chapter3Scene({
         return 'pistolChoice'
       case 'chapter3_day':
         return 'day'
+      case 'chapter3_truth':
+        return 'truth'
+      case 'chapter3_silence':
+        return 'silence'
       case 'chapter3_paper':
         return 'paper'
       case 'chapter3_done':
@@ -163,6 +172,7 @@ export function Chapter3Scene({
         break
       case 'truth':
       case 'silence':
+        void saveChapter('chapter3_paper')
         setStage('paper')
         break
       default:
@@ -179,10 +189,14 @@ export function Chapter3Scene({
   const handleTruthChoice = async (truth: boolean) => {
     const nextFlags: StoryFlags = {
       ...flags,
-      goodwill: flags.goodwill + (truth ? 1 : 0),
+      goodwill:
+        (flags.mariaSaved ? 1 : 0) +
+        (flags.chapter2ToldTruth ? 1 : 0) +
+        (truth ? 1 : 0) +
+        (flags.chapter4LeafletHidden ? 1 : 0),
       chapter3ToldTruth: truth,
     }
-    await saveChapter('chapter3_paper', nextFlags)
+    await saveChapter(truth ? 'chapter3_truth' : 'chapter3_silence', nextFlags)
     setStage(truth ? 'truth' : 'silence')
   }
 
@@ -202,6 +216,7 @@ export function Chapter3Scene({
       return
     }
     if (stage === 'truth' || stage === 'silence') {
+      void saveChapter('chapter3_paper')
       setStage('paper')
     }
   }

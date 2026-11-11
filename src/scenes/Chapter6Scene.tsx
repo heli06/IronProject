@@ -93,6 +93,12 @@ export function Chapter6Scene({
         return 'uprising'
       case 'chapter6_judgment':
         return 'judgment'
+      case 'chapter6_alvaro_result':
+        return 'alvaroResult'
+      case 'chapter6_defense':
+        return 'defense'
+      case 'chapter6_solo_contact':
+        return 'soloContact'
       case 'chapter6_last_stand':
         return 'lastStand'
       case 'chapter6_solo':
@@ -117,7 +123,13 @@ export function Chapter6Scene({
   })()
 
   const [stage, setStage] = useState<Stage>(initialStage)
-  const [alvaroResult, setAlvaroResult] = useState<keyof typeof ALVARO_RESULT_SCRIPTS>('bound')
+  const [alvaroResult, setAlvaroResult] = useState<keyof typeof ALVARO_RESULT_SCRIPTS>(() =>
+    flags.alvaroFate === 'dead'
+      ? 'killed'
+      : flags.alvaroFate === 'witness'
+        ? 'witness'
+        : 'bound',
+  )
   const [selectedAlvaroFate, setSelectedAlvaroFate] = useState<AlvaroFate>('none')
   const [endingId, setEndingId] = useState<EndingId>(flags.chapter6Ending ?? 'uprising')
   const [badReturnStage, setBadReturnStage] = useState<Stage>('lastStand')
@@ -134,8 +146,39 @@ export function Chapter6Scene({
 
   useEffect(() => {
     audio.stopAmbience('hum')
+    const sadStages: Stage[] = ['royalAftermath', 'uprisingAftermath', 'endingTransition', 'bad', 'ending']
+    const nightStages: Stage[] = ['luciaNight', 'commandTransition', 'command', 'doorChoice', 'noPistol']
+    const battleStages: Stage[] = [
+      'uprising',
+      'judgment',
+      'alvaroResult',
+      'defense',
+      'lastStand',
+      'soloOrder',
+      'soloDecision',
+      'soloRefusal',
+      'soloPistol',
+      'soloPistolChoice',
+      'soloContact',
+      'conflict',
+      'conflictChoice',
+      'generalBarrage',
+      'royalStrike',
+    ]
+    if (sadStages.includes(stage)) {
+      audio.playBgm('sad', { level: 0.5 })
+      return
+    }
+    if (nightStages.includes(stage)) {
+      audio.playBgm('night', { level: 0.32 })
+      return
+    }
+    if (battleStages.includes(stage)) {
+      audio.playBgm('battle', { level: 0.4 })
+      return
+    }
     audio.playBgm('depot', { level: 0.36 })
-  }, [])
+  }, [stage])
 
   useEffect(() => {
     if (stage !== 'soloPistolChoice') return
@@ -206,7 +249,7 @@ export function Chapter6Scene({
         setStage('judgment')
         break
       case 'alvaroResult':
-        void saveChapter('chapter6_last_stand')
+        void saveChapter('chapter6_defense')
         setStage('defense')
         break
       case 'defense':
@@ -339,14 +382,14 @@ export function Chapter6Scene({
       ...flags,
       alvaroFate: fate === 'killed' ? 'dead' : fate,
     }
-    await saveChapter('chapter6_last_stand', nextFlags)
+    await saveChapter('chapter6_alvaro_result', nextFlags)
     setStage('alvaroResult')
   }
 
   const handleSoloShoot = async () => {
     setSelectedAlvaroFate('dead')
     const nextFlags: StoryFlags = { ...flags, alvaroFate: 'dead' }
-    await saveChapter('chapter6_last_stand', nextFlags)
+    await saveChapter('chapter6_solo_contact', nextFlags)
     setStage('soloContact')
   }
 

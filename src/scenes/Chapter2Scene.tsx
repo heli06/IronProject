@@ -26,10 +26,9 @@ import { CharacterStrip } from '../components/CharacterStrip'
 import { DialogueBox } from '../components/DialogueBox'
 import { FileRack } from '../components/FileRack'
 import { FireControl } from '../components/FireControl'
-import { Modal } from '../components/Modal'
 import { NewspaperView } from '../components/PaperView'
 import { SceneSubtitleTransition } from '../components/SceneSubtitleTransition'
-import { FileIcon, PeopleIcon } from '../components/Icons'
+import { FileIcon } from '../components/Icons'
 import bgTurret from '../../assets/images/bg-turret.webp'
 
 type Stage =
@@ -92,6 +91,12 @@ export function Chapter2Scene({
         return 'distress'
       case 'chapter2_lucia':
         return 'transition'
+      case 'chapter2_truth':
+        return 'truth'
+      case 'chapter2_cover':
+        return 'cover'
+      case 'chapter2_paper':
+        return 'paper'
       case 'chapter2_done':
         return 'done'
       default:
@@ -101,7 +106,6 @@ export function Chapter2Scene({
   const [stage, setStage] = useState<Stage>(initialStage)
   const [fileRackOpen, setFileRackOpen] = useState(false)
   const [paperOpen, setPaperOpen] = useState(false)
-  const [peopleOpen, setPeopleOpen] = useState(false)
   const [chat, setChat] = useState<ChatId | null>(null)
   const [talkedTo, setTalkedTo] = useState<Set<SpeakerId>>(() => new Set())
   const [currentSpeaker, setCurrentSpeaker] = useState<SpeakerId | null>(null)
@@ -111,8 +115,9 @@ export function Chapter2Scene({
 
   useEffect(() => {
     audio.stopAmbience('hum')
-    audio.playBgm('depot', { level: 0.44 })
-  }, [])
+    const battle = stage === 'mission1' || stage === 'mission2'
+    audio.playBgm(battle ? 'battle' : 'sea', { level: battle ? 0.4 : 0.38 })
+  }, [stage])
 
   const saveChapter = useCallback(
     async (checkpoint: Checkpoint, nextFlags: StoryFlags = flags) => {
@@ -140,6 +145,7 @@ export function Chapter2Scene({
         break
       case 'truth':
       case 'cover':
+        void saveChapter('chapter2_paper')
         setStage('paper')
         break
       default:
@@ -150,7 +156,6 @@ export function Chapter2Scene({
   const openChat = (id: SpeakerId) => {
     if (stage !== 'freeRoam') return
     if (!(id in CHAPTER2_CHAT_SCRIPTS)) return
-    setPeopleOpen(false)
     setCurrentSpeaker(null)
     setChat(id as ChatId)
   }
@@ -180,10 +185,14 @@ export function Chapter2Scene({
   const choose = async (truth: boolean) => {
     const nextFlags: StoryFlags = {
       ...flags,
-      goodwill: flags.goodwill + (truth ? 1 : 0),
+      goodwill:
+        (flags.mariaSaved ? 1 : 0) +
+        (truth ? 1 : 0) +
+        (flags.chapter3ToldTruth ? 1 : 0) +
+        (flags.chapter4LeafletHidden ? 1 : 0),
       chapter2ToldTruth: truth,
     }
-    await saveChapter('chapter2_lucia', nextFlags)
+    await saveChapter(truth ? 'chapter2_truth' : 'chapter2_cover', nextFlags)
     setStage(truth ? 'truth' : 'cover')
   }
 
@@ -209,6 +218,7 @@ export function Chapter2Scene({
       return
     }
     if (stage === 'truth' || stage === 'cover') {
+      void saveChapter('chapter2_paper')
       setStage('paper')
     }
   }
@@ -332,14 +342,6 @@ export function Chapter2Scene({
               <FileIcon width={13} height={13} />
               <span>文件</span>
             </button>
-            <button
-              type="button"
-              className="btn btn-small mobile-only"
-              onClick={() => setPeopleOpen(true)}
-            >
-              <PeopleIcon width={13} height={13} />
-              <span>人员</span>
-            </button>
             <button type="button" className="btn btn-small" onClick={onExitToTitle}>
               返回标题
             </button>
@@ -407,24 +409,6 @@ export function Chapter2Scene({
           />
         ) : null}
 
-        <Modal
-          open={peopleOpen}
-          title="自由活动"
-          subtitle="点一名角色交谈"
-          onClose={() => setPeopleOpen(false)}
-        >
-          <CharacterStrip
-            layout="horizontal"
-            ids={CHAPTER2_CHAT_IDS}
-            activeSpeaker={currentSpeaker}
-            talkedTo={talkedTo}
-            onSelect={openChat}
-            nameOverrides={{ alvaro: { shortName: '上尉', role: '炮长' } }}
-          />
-          <p className="modal-copy muted">
-            可以聊几句，也可以打开文件架看今天的报纸。
-          </p>
-        </Modal>
       </section>
     )
   }

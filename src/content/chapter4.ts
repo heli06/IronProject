@@ -44,7 +44,7 @@ export const CHAPTER4_ROUND2_REPORT: Script = {
   id: 'chapter4-round2-report',
   lines: [
     line('player', '由于观察哨数据缺失，目前有两个可能的目标点。无法确认敌军的准确位置。'),
-    line('alvaro', '两个目标点。都打。'),
+    line('alvaro', '那就把两个目标点都炸一遍。铁巢不缺炮弹。'),
   ],
 }
 
@@ -55,8 +55,8 @@ export const CHAPTER4_PROTEST: Script = {
     narrator('（阿尔瓦罗看了你一眼，没有立刻回应。然后他转向埃米利奥。）'),
     line('alvaro', '给观察哨发报，请求更完整的指引。同时准备两个目标点的射击诸元。'),
     line('emilio', '是。'),
-    narrator('（埃米利奥发报。过了一会儿，第三个观察哨的电文到达。）'),
-    line('emilio', '第三观察哨的电文到了。'),
+    narrator('（埃米利奥发报。过了一会儿，新的电文到达。）'),
+    line('emilio', '第三观察哨新补充了观测数据。'),
     line('alvaro', '按电文重新标绘。排除掉错误的点再打。'),
   ],
 }
@@ -65,9 +65,9 @@ export const CHAPTER4_TEAR_REQUEST: Script = {
   id: 'chapter4-tear-request',
   lines: [
     line('emilio', '敌人装甲部队已经摧毁。'),
-    line('emilio', '但伴随步兵躲进了街边建筑里，友军被压制住了。'),
-    line('emilio', '友军请求发射催泪弹，把步兵从建筑里熏出来。'),
-    line('alvaro', '换催泪弹。第二发，打建筑。'),
+    line('emilio', '但伴随步兵躲进了街边建筑里，友军几次尝试清剿都被打退。'),
+    line('emilio', '友军请求发射催泪弹，把敌军步兵从建筑里熏出来。'),
+    line('alvaro', '回复友军，让他们等三分钟。标绘手，准备。'),
   ],
 }
 
@@ -130,7 +130,7 @@ export const CHAPTER4_LEAFLET_HIDDEN: Script = {
 export const CHAPTER4_LEAFLET_REPORTED: Script = {
   id: 'chapter4-leaflet-reported',
   lines: [
-    narrator('（你把传单交给了阿尔瓦罗。他看完，没有说话，只是叫走了露西亚。）'),
-    line('alvaro', '这件事到此为止。'),
+    narrator('（你把传单交给了阿尔瓦罗。他看完后亲自操作电台发了几封电报。）'),
+    narrator('（之后送军需，来的就不再是露西亚了。）'),
   ],
 }

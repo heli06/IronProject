@@ -21,6 +21,8 @@ class AudioEngine {
   private ambienceLevel = new Map<AmbienceKey, number>()
   private pendingAmbience = new Set<AmbienceKey>()
   private fades = new WeakMap<HTMLAudioElement, number>()
+  private sfxBuffers = new Map<SfxKey, AudioBuffer>()
+  private sfxLoading = new Set<SfxKey>()
 
   applySettings(settings: Settings): void {
     this.settings = { ...settings }
@@ -59,6 +61,7 @@ class AudioEngine {
     }
 
     if (this.ctx?.state === 'suspended') void this.ctx.resume()
+    if (this.ctx) this.preloadSfx()
 
     if (this.pendingBgm) {
       const pending = this.pendingBgm
@@ -163,6 +166,36 @@ class AudioEngine {
 
   playSfx(key: SfxKey, options: { volume?: number; rate?: number; duration?: number } = {}): void {
     if (this.settings.muted || this.settings.sfxVolume <= 0) return
+    if (this.ctx && this.synthGain) {
+      const buffer = this.sfxBuffers.get(key)
+      if (!buffer) {
+        this.loadSfx(key)
+        return
+      }
+      const ctx = this.ctx
+      const now = ctx.currentTime
+      const source = ctx.createBufferSource()
+      const gain = ctx.createGain()
+      source.buffer = buffer
+      source.playbackRate.value = options.rate ?? 1
+      gain.gain.value = clamp(options.volume ?? 1, 0, 1)
+      source.connect(gain)
+      gain.connect(this.synthGain)
+      source.start(now)
+
+      if (options.duration && options.duration > 0) {
+        const duration = options.duration
+        const fade = Math.min(0.22, duration * 0.25)
+        gain.gain.setValueAtTime(gain.gain.value, now + Math.max(0, duration - fade))
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration)
+        source.stop(now + duration + 0.02)
+      } else {
+        source.stop(now + buffer.duration + 0.02)
+      }
+      return
+    }
+
+    // 极端兼容路径：浏览器不支持 Web Audio 时才退回 HTMLAudio。
     const element = new Audio(SFX_TRACKS[key])
     element.volume = clamp(this.settings.sfxVolume * (options.volume ?? 1), 0, 1)
     element.playbackRate = options.rate ?? 1
@@ -297,6 +330,39 @@ class AudioEngine {
     gain.connect(this.synthGain)
     osc.start(now)
     osc.stop(now + 1.7)
+  }
+
+  private preloadSfx(): void {
+    const core: SfxKey[] = ['static', 'telegraph', 'cannon', 'click', 'button', 'lamp']
+    for (const key of core) this.loadSfx(key)
+
+    const deferred = (Object.keys(SFX_TRACKS) as SfxKey[]).filter(
+      (key) => !core.includes(key) && key !== 'hum',
+    )
+    const loadDeferred = () => {
+      for (const key of deferred) this.loadSfx(key)
+    }
+    if (typeof window.requestIdleCallback === 'function') {
+      window.requestIdleCallback(loadDeferred, { timeout: 2500 })
+    } else {
+      window.setTimeout(loadDeferred, 1200)
+    }
+  }
+
+  private loadSfx(key: SfxKey): void {
+    if (!this.ctx || this.sfxBuffers.has(key) || this.sfxLoading.has(key)) return
+    const ctx = this.ctx
+    this.sfxLoading.add(key)
+    void fetch(SFX_TRACKS[key])
+      .then((response) => response.arrayBuffer())
+      .then((buffer) => ctx.decodeAudioData(buffer))
+      .then((decoded) => {
+        this.sfxBuffers.set(key, decoded)
+      })
+      .catch(() => undefined)
+      .finally(() => {
+        this.sfxLoading.delete(key)
+      })
   }
 
   private bgmVolume(level: number): number {
