@@ -16,6 +16,18 @@ export interface DialogueHistoryEntry {
   text: string
 }
 
+export const DIALOGUE_HISTORY_LIMIT = 20
+
+export function appendDialogueHistory(
+  entries: DialogueHistoryEntry[],
+  entry: DialogueHistoryEntry,
+  limit = DIALOGUE_HISTORY_LIMIT,
+): DialogueHistoryEntry[] {
+  const last = entries[entries.length - 1]
+  if (entry.key && last?.key === entry.key) return entries
+  return [...entries, entry].slice(-limit)
+}
+
 interface DialogueHistoryValue {
   entries: DialogueHistoryEntry[]
   open: boolean
@@ -27,22 +39,20 @@ interface DialogueHistoryValue {
 
 const DialogueHistoryContext = createContext<DialogueHistoryValue | null>(null)
 
-const HISTORY_LIMIT = 20
-
 export function DialogueHistoryProvider({ children }: { children: ReactNode }) {
   const [entries, setEntries] = useState<DialogueHistoryEntry[]>([])
   const [open, setOpen] = useState(false)
   const nextIdRef = useRef(1)
 
   const add = useCallback((speaker: string, text: string, key?: string) => {
-    setEntries((current) => {
-      const last = current[current.length - 1]
-      if (key && last?.key === key) return current
-      return [
-        ...current.slice(-(HISTORY_LIMIT - 1)),
-        { id: nextIdRef.current++, key, speaker, text },
-      ]
-    })
+    setEntries((current) =>
+      appendDialogueHistory(current, {
+        id: nextIdRef.current++,
+        key,
+        speaker,
+        text,
+      }),
+    )
   }, [])
 
   const openHistory = useCallback(() => setOpen(true), [])
@@ -133,7 +143,7 @@ function DialogueHistoryPanel() {
         </div>
 
         <footer className="dialogue-history-footer">
-          最多保留最近 {HISTORY_LIMIT} 条，仅限当前这次游戏。
+          最多保留最近 {DIALOGUE_HISTORY_LIMIT} 条，仅限当前这次游戏。
         </footer>
       </section>
     </div>

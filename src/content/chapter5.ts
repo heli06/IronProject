@@ -86,9 +86,9 @@ export const CHAPTER5_AFTER_BATTERY: Script = {
 export const CHAPTER5_ALVARO_CHAT: Script = {
   id: 'chapter5-alvaro-chat',
   lines: [
-    line('alvaro', '王国和卡冈的军队即将进军利伯塔首府。'),
+    line('alvaro', '王国和卡冈的军队即将进军利伯塔首府，阿尔塔米拉。'),
     line('alvaro', '战争就快结束了。'),
-    narrator('（阿尔瓦罗把铅笔搁在地图上，视线停在利伯塔首府的方向，过了一会儿才移开。）'),
+    narrator('（阿尔瓦罗把铅笔搁在地图上，视线停在阿尔塔米拉的方向，过了一会儿才移开。）'),
     line('alvaro', '等进了首府，我想先睡一整天。'),
     line('alvaro', '……别告诉其他人。'),
   ],

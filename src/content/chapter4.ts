@@ -76,6 +76,7 @@ export const CHAPTER4_TEAR_REQUEST: Script = {
     line('emilio', '敌人装甲部队已经摧毁。'),
     line('emilio', '但伴随步兵躲进了街边建筑里，友军几次尝试清剿都被打退。'),
     line('emilio', '友军请求发射催泪弹，把敌军步兵从建筑里熏出来。'),
+    line('emilio', '观察哨电文：目标坐标 H2，街边建筑区。'),
     line('alvaro', '回复友军，让他们等三分钟。标绘手，准备。'),
   ],
 }

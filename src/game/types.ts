@@ -53,6 +53,7 @@ export type Checkpoint =
   | 'chapter4_report'
   | 'chapter4_choice'
   | 'chapter4_west'
+  | 'chapter4_west_d4'
   | 'chapter4_west_report'
   | 'chapter4_west2'
   | 'chapter4_east'
@@ -113,6 +114,7 @@ export interface StoryFlags {
   luciaReported: boolean
   mariaFate: 'unknown' | 'injured' | 'killed'
   chapter4FiredBoth: boolean
+  chapter4H2First?: boolean
   chapter2ToldTruth?: boolean
   chapter3ToldTruth?: boolean
   chapter4LeafletHidden?: boolean

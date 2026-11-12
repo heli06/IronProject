@@ -10,7 +10,7 @@ export function AboutPanel({ open, onClose }: AboutPanelProps) {
     <Modal
       open={open}
       title="关于《炮塔之下》"
-      subtitle="v1.0.2 · 全六章"
+      subtitle="v1.0.3 · 全六章"
       onClose={onClose}
       footer={
         <div className="row">

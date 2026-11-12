@@ -54,7 +54,7 @@ function isReplayRemembered(): boolean {
 }
 
 export function App() {
-  const { status, save, startNewGame, setProgress, markChapterSeen } = useGameSave()
+  const { status, save, startNewGame, setProgress, markChapterSeen, unlockAll } = useGameSave()
   const { clear: clearDialogueHistory } = useDialogueHistory()
   const [scene, setScene] = useState<SceneId>('title')
   const [settingsOpen, setSettingsOpen] = useState(false)
@@ -391,6 +391,7 @@ export function App() {
           onViewEnding={handleViewEnding}
           onSettings={() => setSettingsOpen(true)}
           onAbout={() => setAboutOpen(true)}
+          debugUnlockAll={DEBUG_ENABLED}
         />
       ) : null}
       {scene === 'letter' ? <LetterScene onContinue={handleLetterContinue} /> : null}
@@ -480,6 +481,13 @@ export function App() {
             onClick={handleStartChapter1}
           >
             DEBUG · 直接第1章
+          </button>
+          <button
+            type="button"
+            className="debug-entry"
+            onClick={() => void unlockAll()}
+          >
+            DEBUG · 全解锁
           </button>
           <button
             type="button"

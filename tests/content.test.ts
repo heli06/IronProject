@@ -110,6 +110,10 @@ import {
   missionPlots,
 } from '../src/game/plotting'
 import {
+  appendDialogueHistory,
+  DIALOGUE_HISTORY_LIMIT,
+} from '../src/game/DialogueHistory'
+import {
   DEFAULT_FLAGS,
   flagsForChapterStart,
   createDefaultSave,
@@ -235,8 +239,18 @@ describe('missions', () => {
     expect(cells).toEqual(expect.arrayContaining(['D4', 'H2']))
     expect(MISSIONS.chapter4West.targetCell).toBe('D4')
     expect(MISSIONS.chapter4West2.targetCell).toBe('H2')
+    expect(MISSIONS.chapter4WestD4.targetCell).toBe('D4')
+    expect(MISSIONS.chapter4West.acceptedCells).toEqual(['D4', 'H2'])
+    expect(MISSIONS.chapter4West.confirmationLines?.H2).toContain('装甲目标起火')
+    expect(MISSIONS.chapter4West2.requiredAmmo).toBe('AP')
+    expect(MISSIONS.chapter4WestD4.requiredAmmo).toBe('AP')
     expect(MISSIONS.chapter4East.targetCell).toBe('H2')
+    expect(MISSIONS.chapter4East.observerNote).toContain('H2')
+    expect(MISSIONS.chapter4East.observerNote).toContain('催泪弹目标')
+    expect(CHAPTER4_TEAR_REQUEST.lines.some((line) => line.text.includes('坐标 H2'))).toBe(true)
     expect(MISSIONS.chapter4Confirmed.targetCell).toBe('H2')
+    expect(CHAPTER4_WEST_REPORT.lines.some((line) => line.text.includes('D4 打错了'))).toBe(true)
+    expect(CHAPTER4_WEST_REPORT.lines.some((line) => line.text.includes('战争必要的代价'))).toBe(true)
     for (const point of points) {
       const margins = [
         point.x % 120,
@@ -265,6 +279,7 @@ describe('missions', () => {
       'chapter4Round1',
       'chapter4Recon',
       'chapter4West',
+      'chapter4WestD4',
       'chapter4West2',
       'chapter4East',
       'chapter4Confirmed',
@@ -458,7 +473,7 @@ describe('newspapers and files', () => {
     const counterBase = missionIntersections(MISSIONS.chapter5Counterattack)
     expect(cellFromPoint(counterBase[0])?.code).toBe('F5')
     expect(MISSIONS.chapter5Counterattack.observerNote).toContain('向西修正 2 格')
-    expect(CHAPTER5_PAPER.headline).toBe('我军攻克利伯塔外围炮兵阵地')
+    expect(CHAPTER5_PAPER.headline).toBe('我军攻克利伯塔首府外围阵地')
     expect(CHAPTER5_PAPER.blocks.some((block) => block.title === '卡冈帝国军队继续向西推进')).toBe(true)
     expect(CHAPTER5_PAPER.blocks.some((block) => block.title === '利伯塔议会内部分歧')).toBe(true)
   })
@@ -467,6 +482,15 @@ describe('newspapers and files', () => {
     expect(MISSIONS.chapter6Uprising.shotTargets).toEqual(['A4', 'A3', 'A5'])
     expect(MISSIONS.chapter6Uprising.timeLimitSeconds).toBe(90)
     expect(MISSIONS.chapter6FinalBarrage.shotTargets).toHaveLength(6)
+    expect(MISSIONS.chapter6FinalBarrage.shotTargets).toEqual(['C2', 'D2', 'E2', 'C4', 'D4', 'E4'])
+    expect(MISSIONS.chapter6FinalBarrage.shots?.map((shot) => shot.line)).toEqual([
+      '国家图书馆的穹顶在爆炸中塌落。',
+      '首府博物馆的正面外墙被掀开。',
+      '圣维拉尔多大教堂的钟楼折断。',
+      '利伯塔大学的主楼起火。',
+      '消防总局的屋顶坍塌。',
+      '利伯塔中央银行的立面被炸穿。',
+    ])
     expect(MISSIONS.chapter6Royal.targetCell).toBe('G5')
     expect(MISSIONS.chapter6Royal.targetDisplay).toBe('利伯塔守军指挥所')
     expect(CHAPTER6_CONFLICT.lines.some((line) => line.text.includes('利伯塔守军指挥所'))).toBe(true)
@@ -610,6 +634,29 @@ describe('save', () => {
     expect(cleared.progress).toBeNull()
     expect(cleared.meta.seenChapters.chapter2).toBe(true)
     expect(cleared.meta.endings).toEqual(['uprising'])
+  })
+
+  it('对话历史只保留最近20条并去掉连续重复', () => {
+    let entries = [] as ReturnType<typeof appendDialogueHistory>
+    for (let index = 1; index <= DIALOGUE_HISTORY_LIMIT + 5; index += 1) {
+      entries = appendDialogueHistory(entries, {
+        id: index,
+        key: `line-${index}`,
+        speaker: '旁白',
+        text: `第 ${index} 条`,
+      })
+    }
+    expect(entries).toHaveLength(DIALOGUE_HISTORY_LIMIT)
+    expect(entries[0].text).toBe('第 6 条')
+    expect(entries[entries.length - 1].text).toBe('第 25 条')
+
+    const duplicate = appendDialogueHistory(entries, {
+      id: 26,
+      key: 'line-25',
+      speaker: '旁白',
+      text: '第 25 条',
+    })
+    expect(duplicate).toEqual(entries)
   })
 
   it('导出、导入与存档码可以往返', () => {

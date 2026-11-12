@@ -1,7 +1,7 @@
 {
   "name": "炮塔之下",
   "slug": "beneath-the-turret",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "data_ver": "1",
   "description": "《炮塔之下》完整六章开源工程，含标绘、火控、多结局与幻光存档接入。",
   "private": true,

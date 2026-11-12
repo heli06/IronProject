@@ -14,6 +14,7 @@ export type MissionId =
   | 'chapter4Round1'
   | 'chapter4Recon'
   | 'chapter4West'
+  | 'chapter4WestD4'
   | 'chapter4West2'
   | 'chapter4East'
   | 'chapter4Confirmed'
@@ -94,6 +95,7 @@ export interface Mission {
   targetCell: string
   acceptedCells?: string[]
   confirmationLine?: string
+  confirmationLines?: Partial<Record<string, string>>
   redZone: RedZone
   training: boolean
   thomasChatter?: boolean
@@ -380,13 +382,44 @@ export const MISSIONS: Record<MissionId, Mission> = {
     targetCell: 'D4',
     redZone: zone('D4', 72, '候选目标'),
     candidateCells: ['D4', 'H2'],
+    acceptedCells: ['D4', 'H2'],
+    training: false,
+    coach: [],
+    successLine: '炮弹命中，观察哨正在确认战果。',
+    confirmationLine: '炮弹命中，观察哨正在确认战果。',
+    confirmationLines: {
+      D4: '炮弹命中 D4 区域，观察哨正在确认战果。',
+      H2: '穿甲弹命中，H2 装甲目标起火。',
+    },
+    wrongLine: '这个格不是候选目标点。重新核对两个交点。',
+    hintLine: 'A 哨 060° 与 B 哨 3.8 km，交点为 D4 和 H2。',
+    firePrompt: '标绘两个候选交点，输入要射击的方格',
+  },
+  chapter4WestD4: {
+    id: 'chapter4WestD4',
+    title: '圣安东反冲击 · 补打候选目标',
+    targetName: '候选装甲目标',
+    targetDisplay: '候选目标点',
+    orderCode: 'A-9 / 402C',
+    ammo: 'AP',
+    ammoOptions: ['HE', 'AP'],
+    requiredAmmo: 'AP',
+    wrongAmmoLine: '命中，未有效杀伤。装甲目标需要穿甲弹。',
+    observations: [
+      { id: 'A', post: 'A', kind: 'bearing', value: 60, label: '方位 060°' },
+      { id: 'B', post: 'B', kind: 'distance', value: 3.8, label: '距离 3.8 km' },
+    ],
+    targetCell: 'D4',
+    redZone: zone('D4', 72, '候选目标'),
+    candidateCells: ['D4', 'H2'],
+    acceptedCells: ['D4'],
     training: false,
     coach: [],
     successLine: '炮弹命中 D4 区域，观察哨正在确认战果。',
     confirmationLine: '炮弹命中 D4 区域，观察哨正在确认战果。',
-    wrongLine: '这个格不是候选目标点。重新核对两个交点。',
-    hintLine: 'A 哨 060° 与 B 哨 3.8 km，交点为 D4 和 H2。',
-    firePrompt: '标绘两个候选交点，输入要射击的方格',
+    wrongLine: '这个格不是剩余候选目标。重新核对两个交点。',
+    hintLine: 'H2 已射击，剩余候选点是 D4。',
+    firePrompt: '标绘剩余候选交点，输入要射击的方格',
   },
   chapter4West2: {
     id: 'chapter4West2',
@@ -430,6 +463,7 @@ export const MISSIONS: Record<MissionId, Mission> = {
     targetCell: 'H2',
     redZone: zone('H2', 72, '建筑区'),
     candidateCells: ['D4', 'H2'],
+    observerNote: '步兵退守 H2 街边建筑，催泪弹目标为 H2。',
     training: false,
     coach: [],
     successLine: '催泪弹命中建筑区。',
@@ -490,17 +524,17 @@ export const MISSIONS: Record<MissionId, Mission> = {
     shots: [
       {
         requiredAmmo: 'AP',
-        line: '第一发命中。堡垒外壁脱落。',
+        line: '第一发命中。堡垒外壁脱落。继续补射。',
         wrongAmmoLine: '弹种选择错误。装甲目标需要使用穿甲弹。',
       },
       {
         requiredAmmo: 'AP',
-        line: '第二发命中。堡垒内部冒出浓烟。',
+        line: '第二发命中。堡垒内部冒出浓烟。继续补射。',
         wrongAmmoLine: '弹种选择错误。装甲目标需要使用穿甲弹。',
       },
       {
         requiredAmmo: 'AP',
-        line: '第三发命中。弹药库殉爆。',
+        line: '第三发命中。弹药库殉爆。无需补射。',
         wrongAmmoLine: '弹种选择错误。装甲目标需要使用穿甲弹。',
       },
     ],
@@ -745,6 +779,7 @@ export const MISSION_LIST = [
   MISSIONS.chapter4Round1,
   MISSIONS.chapter4Recon,
   MISSIONS.chapter4West,
+  MISSIONS.chapter4WestD4,
   MISSIONS.chapter4West2,
   MISSIONS.chapter4East,
   MISSIONS.chapter4Confirmed,

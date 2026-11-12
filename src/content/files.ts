@@ -190,7 +190,7 @@ export const CHAPTER5_PAPER_ITEM: PaperDoc = {
   id: 'ch5-paper',
   kind: 'newspaper',
   header: '阿尔登日报',
-  title: '我军攻克利伯塔外围炮兵阵地',
+  title: '我军攻克利伯塔首府外围阵地',
   meta: '前线版 · 第 121 期',
   body: [],
   newspaperId: 'chapter5',

@@ -111,6 +111,7 @@ export interface SaveContextValue {
   setProgress: (progress: Progress | null, options?: { persist?: boolean }) => Promise<void>
   markChapterSeen: (chapter: StoryChapterId) => Promise<void>
   recordEnding: (ending: EndingId) => Promise<void>
+  unlockAll: () => Promise<void>
   startNewGame: () => Promise<void>
   clearProgress: () => Promise<void>
   clearSave: () => Promise<void>
@@ -288,6 +289,16 @@ export function SaveProvider({ children }: { children: ReactNode }) {
     [persistMeta],
   )
 
+  const unlockAll = useCallback(async () => {
+    const nextMeta = copyMeta(saveRef.current.meta)
+    nextMeta.hasCompletedStory = true
+    nextMeta.endings = ['celebrated', 'conquered', 'uprising']
+    for (const chapter of Object.keys(nextMeta.seenChapters) as StoryChapterId[]) {
+      nextMeta.seenChapters[chapter] = true
+    }
+    await persistMeta(nextMeta)
+  }, [persistMeta])
+
   const startNewGame = useCallback(async () => {
     const progress = createProgress('letter')
     progress.endings = saveRef.current.progress?.endings ?? saveRef.current.meta.endings
@@ -362,6 +373,7 @@ export function SaveProvider({ children }: { children: ReactNode }) {
       setProgress,
       markChapterSeen,
       recordEnding,
+      unlockAll,
       startNewGame,
       clearProgress,
       clearSave,
@@ -383,6 +395,7 @@ export function SaveProvider({ children }: { children: ReactNode }) {
       setProgress,
       markChapterSeen,
       recordEnding,
+      unlockAll,
       startNewGame,
       clearProgress,
       clearSave,

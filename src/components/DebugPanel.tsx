@@ -34,7 +34,7 @@ const ALVARO_OPTIONS: { value: AlvaroFate; label: string }[] = [
 ]
 
 export function DebugPanel({ open, onClose }: DebugPanelProps) {
-  const { save, setProgress } = useGameSave()
+  const { save, setProgress, unlockAll } = useGameSave()
   const flags = save.progress?.flags ?? DEFAULT_FLAGS
   const checkpoint = save.progress?.checkpoint ?? 'letter'
 
@@ -171,6 +171,17 @@ export function DebugPanel({ open, onClose }: DebugPanelProps) {
               </select>
             </label>
           </div>
+        </div>
+
+        <div className="debug-panel-section">
+          <div className="debug-panel-label">历史与解锁</div>
+          <div className="debug-button-row">
+            <button type="button" className="btn btn-small" onClick={() => void unlockAll()}>
+              解锁全部结局与章节
+            </button>
+            <span className="debug-value">已解锁结局 {save.meta.endings.length}/3</span>
+          </div>
+          <p className="debug-value">解锁后可重玩全部章节，并查看全部结局档案。</p>
         </div>
 
         <div className="debug-panel-actions">

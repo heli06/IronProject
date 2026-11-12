@@ -230,6 +230,9 @@ export function FireControl({
   const sequenced = sequence.length > 0
   const currentShot = sequenced ? sequence[shotIndex] : undefined
   const targetForShot = mission.shotTargets?.[shotIndex] ?? mission.targetCell
+  const targetReadout = mission.acceptedCells?.length
+    ? mission.acceptedCells.join(' / ')
+    : targetForShot
   const requiredAmmo = currentShot?.requiredAmmo ?? mission.requiredAmmo
   const busy =
     paused || prefire || firing || countdown !== null || radioOpen || badEndingKind !== null
@@ -768,7 +771,7 @@ export function FireControl({
             <div className="fire-side-label">任务目标</div>
             <strong>{mission.targetDisplay}</strong>
             <span>
-              {mission.orderCode} · 当前坐标 {telegramRead ? targetForShot : '—'}
+              {mission.orderCode} · 当前坐标 {telegramRead ? targetReadout : '—'}
             </span>
           </div>
 
@@ -1104,7 +1107,10 @@ export function FireControl({
                 ? (currentShot?.line ?? '确认未命中。')
                 : confirmed === 'ineffective'
                   ? (currentShot?.wrongAmmoLine ?? mission.wrongAmmoLine ?? '命中。未有效杀伤。')
-                  : (currentShot?.line ?? mission.confirmationLine ?? '确认命中。')}
+                  : (firedCell && mission.confirmationLines?.[firedCell]) ??
+                    currentShot?.line ??
+                    mission.confirmationLine ??
+                    '确认命中。'}
             </p>
             <span>埃米利奥接收</span>
             <button type="button" className="btn btn-primary fire-radio-continue" onClick={finishMission}>

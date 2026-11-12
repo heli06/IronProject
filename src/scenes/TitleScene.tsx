@@ -19,6 +19,7 @@ interface TitleSceneProps {
   onViewEnding: (ending: EndingId) => void
   onSettings: () => void
   onAbout: () => void
+  debugUnlockAll?: boolean
 }
 
 export function TitleScene({
@@ -33,6 +34,7 @@ export function TitleScene({
   onViewEnding,
   onSettings,
   onAbout,
+  debugUnlockAll = false,
 }: TitleSceneProps) {
   const { save, canSave, error, saving, retryLoad, updateSettings } = useGameSave()
   const progress = save.progress
@@ -412,6 +414,12 @@ export function TitleScene({
             </button>
           ) : null}
 
+          {debugUnlockAll ? (
+            <button type="button" className="btn title-secondary-btn" onClick={() => setChaptersOpen(true)}>
+              DEBUG · 章节选择
+            </button>
+          ) : null}
+
           {!canSave && error ? (
             <div className="title-warning">
               <p>{error}</p>
@@ -442,7 +450,7 @@ export function TitleScene({
         <button type="button" className="audio-credit" onClick={onAbout}>
           音频素材：橙光素材库 / 66RPG.com
         </button>
-        <span className="version">v1.0.2 · 全六章</span>
+        <span className="version">v1.0.3 · 全六章</span>
       </footer>
 
       <Modal
@@ -505,7 +513,7 @@ export function TitleScene({
                 type="button"
                 className="btn btn-small"
                 onClick={chapter1Completed ? startChapter1 : chapter1Started ? continueChapter1 : startChapter1}
-                disabled={!prologueDone}
+                disabled={!debugUnlockAll && !prologueDone}
               >
                 {chapter1Completed ? '重玩第1章' : chapter1Started ? '继续第1章' : '开始第1章'}
               </button>
@@ -525,7 +533,7 @@ export function TitleScene({
                 type="button"
                 className="btn btn-small"
                 onClick={chapter2Completed ? startChapter2 : chapter2Started ? continueChapter2 : startChapter2}
-                disabled={!chapter1Completed}
+                disabled={!debugUnlockAll && !chapter1Completed}
               >
                 {chapter2Completed ? '重玩第2章' : chapter2Started ? '继续第2章' : '开始第2章'}
               </button>
@@ -545,7 +553,7 @@ export function TitleScene({
                 type="button"
                 className="btn btn-small"
                 onClick={chapter3Completed ? startChapter3 : chapter3Started ? continueChapter3 : startChapter3}
-                disabled={!chapter2Completed}
+                disabled={!debugUnlockAll && !chapter2Completed}
               >
                 {chapter3Completed ? '重玩第3章' : chapter3Started ? '继续第3章' : '开始第3章'}
               </button>
@@ -565,7 +573,7 @@ export function TitleScene({
                 type="button"
                 className="btn btn-small"
                 onClick={chapter4Completed ? startChapter4 : chapter4Started ? continueChapter4 : startChapter4}
-                disabled={!chapter3Completed}
+                disabled={!debugUnlockAll && !chapter3Completed}
               >
                 {chapter4Completed ? '重玩第4章' : chapter4Started ? '继续第4章' : '开始第4章'}
               </button>
@@ -585,7 +593,7 @@ export function TitleScene({
                 type="button"
                 className="btn btn-small"
                 onClick={chapter5Completed ? startChapter5 : chapter5Started ? continueChapter5 : startChapter5}
-                disabled={!chapter4Completed}
+                disabled={!debugUnlockAll && !chapter4Completed}
               >
                 {chapter5Completed ? '重玩第5章' : chapter5Started ? '继续第5章' : '开始第5章'}
               </button>
@@ -605,7 +613,7 @@ export function TitleScene({
                 type="button"
                 className="btn btn-small"
                 onClick={chapter6Done ? startChapter6 : chapter6Started ? continueChapter6 : startChapter6}
-                disabled={!chapter5Completed}
+                disabled={!debugUnlockAll && !chapter5Completed}
               >
                 {chapter6Done ? '重玩第6章' : chapter6Started ? '继续第6章' : '开始第6章'}
               </button>

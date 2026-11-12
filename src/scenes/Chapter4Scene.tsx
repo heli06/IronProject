@@ -54,6 +54,7 @@ type Stage =
   | 'round2Choice'
   | 'protest'
   | 'west'
+  | 'westD4'
   | 'westReport'
   | 'west2'
   | 'east'
@@ -121,6 +122,8 @@ export function Chapter4Scene({
         return 'round2Choice'
       case 'chapter4_west':
         return 'west'
+      case 'chapter4_west_d4':
+        return 'westD4'
       case 'chapter4_west_report':
         return 'westReport'
       case 'chapter4_west2':
@@ -217,8 +220,13 @@ export function Chapter4Scene({
         break
       }
       case 'westReport':
-        void saveChapter('chapter4_west2')
-        setStage('west2')
+        if (flags.chapter4H2First) {
+          void saveChapter('chapter4_tear_request')
+          setStage('tearRequest')
+        } else {
+          void saveChapter('chapter4_west2')
+          setStage('west2')
+        }
         break
       case 'tearRequest':
         void saveChapter('chapter4_tear')
@@ -274,6 +282,18 @@ export function Chapter4Scene({
     }
     await saveChapter('chapter4_choice', nextFlags)
     setStage('protest')
+  }
+
+  const handleFirstStrike = async (cell?: string) => {
+    const h2First = cell === 'H2'
+    const nextFlags: StoryFlags = { ...flags, chapter4H2First: h2First }
+    if (h2First) {
+      await saveChapter('chapter4_west_d4', nextFlags)
+      setStage('westD4')
+      return
+    }
+    await saveChapter('chapter4_west_report', nextFlags)
+    setStage('westReport')
   }
 
   const handleLeafletChoice = async (hide: boolean) => {
@@ -338,8 +358,13 @@ export function Chapter4Scene({
       return
     }
     if (stage === 'westReport') {
-      void saveChapter('chapter4_west2')
-      setStage('west2')
+      if (flags.chapter4H2First) {
+        void saveChapter('chapter4_tear_request')
+        setStage('tearRequest')
+      } else {
+        void saveChapter('chapter4_west2')
+        setStage('west2')
+      }
       return
     }
     if (stage === 'tearRequest') {
@@ -435,8 +460,23 @@ export function Chapter4Scene({
         initialPlots={reconPlots ?? undefined}
         reusePlots
         onExitToTitle={onExitToTitle}
+        onFire={handleFirstStrike}
+      />
+    )
+  }
+
+  if (stage === 'westD4') {
+    return (
+      <FireControl
+        key={MISSIONS.chapter4WestD4.id}
+        mission={MISSIONS.chapter4WestD4}
+        mapData={ST_ANTON_MAP}
+        allowMiss
+        initialPlots={reconPlots ?? undefined}
+        reusePlots
+        onExitToTitle={onExitToTitle}
         onFire={async () => {
-          await saveChapter('chapter4_west_report')
+          await saveChapter('chapter4_west_report', { ...flags, chapter4H2First: true })
           setStage('westReport')
         }}
       />
