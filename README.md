@@ -50,13 +50,14 @@ tests/             内容校验与几何测试
 
 ## 存档
 
-存档统一通过 `@66rpg/lumimaker-sdk` 的 `writeSave` / `readSave` / `getSaveInfo` 读写。
+存档按运行环境选择通道：爱奇艺 App 内走端内 `Storage.get` / `Storage.set`，幻光环境走 `@66rpg/lumimaker-sdk` 的 `writeSave` / `readSave` / `getSaveInfo`。
 
+- 在爱奇艺 App 内运行时，优先使用 Native Storage；低版本或无 Bridge 时按官方规范降级 `localStorage`。
 - 在幻光播放页或官方 App 中运行时，自动使用云存档。
 - 在自己的网站、GitHub Pages、itch.io 等地址运行时，SDK 自动进入本地模式，存档保存在当前浏览器。
 - 本作只有一个存档位。设置、进度与预留 flags 存在同一份 JSON 中。
 - 设置页提供导出/导入存档（JSON 文件）与可复制的存档码，用于换设备、备份或跨平台搬运进度。
-- 代码中不使用作者自己写的 `localStorage`。
+- 代码中不使用作者自己写的 `localStorage` 作为主存储。
 
 在幻光外发布时，存档只属于当前浏览器与当前域名；清理站点数据、换设备或换域名都不会自动同步，建议定期导出备份。
 

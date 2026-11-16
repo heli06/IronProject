@@ -11,10 +11,22 @@ import type {
   TextSpeed,
 } from './types'
 import { sdk } from './platform'
+import {
+  IQIYI_SAVE_KEY,
+  iqiyiStorageGet,
+  iqiyiStorageSet,
+  isIqiyiEnvironment,
+} from './iqiyi'
 
 export const SAVE_SCHEMA = 1
 export const SAVE_GAME = 'beneath-the-turret'
 export const SAVE_NAMESPACE = 'beneath-the-turret'
+export const MAX_PLOT_SKIP_CHARGES = 2
+
+export function clampPlotSkipCharges(value: number): number {
+  if (!Number.isFinite(value)) return MAX_PLOT_SKIP_CHARGES
+  return Math.max(0, Math.min(MAX_PLOT_SKIP_CHARGES, Math.floor(value)))
+}
 
 export const DEFAULT_SETTINGS: Settings = {
   textSpeed: 'normal',
@@ -46,6 +58,7 @@ export const DEFAULT_META: StoryMeta = {
     chapter6: false,
   },
   endings: [],
+  plotSkipCharges: MAX_PLOT_SKIP_CHARGES,
 }
 
 export function copyMeta(meta: StoryMeta): StoryMeta {
@@ -53,6 +66,7 @@ export function copyMeta(meta: StoryMeta): StoryMeta {
     hasCompletedStory: meta.hasCompletedStory,
     seenChapters: { ...meta.seenChapters },
     endings: [...meta.endings],
+    plotSkipCharges: clampPlotSkipCharges(meta.plotSkipCharges),
   }
 }
 
@@ -414,6 +428,10 @@ function normalizeMeta(input: unknown, progress: Progress | null): StoryMeta {
 
   const meta = copyMeta(DEFAULT_META)
   meta.hasCompletedStory = input.hasCompletedStory === true || inferred.hasCompletedStory
+  meta.plotSkipCharges =
+    typeof input.plotSkipCharges === 'number'
+      ? clampPlotSkipCharges(input.plotSkipCharges)
+      : DEFAULT_META.plotSkipCharges
   meta.endings = normalizeEndings([
     ...normalizeEndings(input.endings),
     ...inferred.endings,
@@ -642,6 +660,57 @@ export class LumimakerSaveStore implements SaveStore {
       savedAt: info.savedAt,
     }
   }
+}
+
+interface NativeSaveRecord {
+  data: string
+  savedAt: number
+}
+
+function parseNativeRecord(value: string): NativeSaveRecord | null {
+  if (!value) return null
+  try {
+    const parsed: unknown = JSON.parse(value)
+    if (!isObject(parsed) || typeof parsed.data !== 'string' || typeof parsed.savedAt !== 'number') return null
+    return { data: parsed.data, savedAt: parsed.savedAt }
+  } catch {
+    return null
+  }
+}
+
+/** 爱奇艺端内存档：复用原本地存档键与记录格式，保证从浏览器/低版本升级时可读旧档。 */
+export class IqiyiSaveStore implements SaveStore {
+  async load(): Promise<SaveData | null> {
+    const { value } = await iqiyiStorageGet(IQIYI_SAVE_KEY)
+    const record = parseNativeRecord(value)
+    if (!record) return null
+    return parseSaveBytes(base64ToBytes(record.data).buffer as ArrayBuffer)
+  }
+
+  async save(data: SaveData): Promise<void> {
+    const bytes = new TextEncoder().encode(serializeSave(data))
+    await iqiyiStorageSet(
+      IQIYI_SAVE_KEY,
+      JSON.stringify({ data: bytesToBase64(bytes), savedAt: Date.now() }),
+    )
+  }
+
+  async info(): Promise<SaveInfo> {
+    const { value } = await iqiyiStorageGet(IQIYI_SAVE_KEY)
+    const record = parseNativeRecord(value)
+    if (!record) return { exists: false, byteSize: 0, savedAt: 0 }
+    let byteSize = 0
+    try {
+      byteSize = base64ToBytes(record.data).byteLength
+    } catch {
+      byteSize = record.data.length
+    }
+    return { exists: true, byteSize, savedAt: record.savedAt }
+  }
+}
+
+export function createPlatformSaveStore(): SaveStore {
+  return isIqiyiEnvironment() ? new IqiyiSaveStore() : new LumimakerSaveStore()
 }
 
 export interface ExportPayload {

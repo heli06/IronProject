@@ -32,3 +32,5 @@ cover-maker/refs/
 *.local
 .DS_Store
 Thumbs.db
+
+.tmp_iqiyi_*/

@@ -10,9 +10,10 @@ import {
 } from 'react'
 import { audio } from './audio'
 import {
-  LumimakerSaveStore,
+  clampPlotSkipCharges,
   copyMeta,
   createDefaultSave,
+  createPlatformSaveStore,
   createProgress,
   decodeSaveCode,
   downloadSaveFile,
@@ -21,7 +22,8 @@ import {
   toSaveError,
   type SaveStore,
 } from './save'
-import { initPlatform, resetPlatformInit, sdk } from './platform'
+import { initPlatform, resetPlatformInit } from './platform'
+import { isIqiyiEnvironment } from './iqiyi'
 import type {
   Checkpoint,
   EndingId,
@@ -56,11 +58,11 @@ async function boot(): Promise<BootResult> {
       save: createDefaultSave(),
       canSave: false,
       error: '未登录，进度不会保存。可在幻光内登录后重试。',
-      store: new LumimakerSaveStore(),
+      store: createPlatformSaveStore(),
     }
   }
 
-  const store = new LumimakerSaveStore()
+  const store = createPlatformSaveStore()
   try {
     const loaded = await store.load()
     return {
@@ -80,8 +82,37 @@ async function boot(): Promise<BootResult> {
   }
 }
 
+export const BOOT_TIMEOUT_MS = 3000
+
+function bootTimeoutResult(): BootResult {
+  return {
+    save: createDefaultSave(),
+    canSave: false,
+    error: '读取存档超时，已以临时进度启动。为避免覆盖已有存档，本次不会自动保存。',
+    store: null,
+  }
+}
+
+function bootWithTimeout(): Promise<BootResult> {
+  if (!isIqiyiEnvironment()) return boot()
+
+  return new Promise((resolve) => {
+    const timer = setTimeout(() => resolve(bootTimeoutResult()), BOOT_TIMEOUT_MS)
+    boot().then(
+      (result) => {
+        clearTimeout(timer)
+        resolve(result)
+      },
+      () => {
+        clearTimeout(timer)
+        resolve(bootTimeoutResult())
+      },
+    )
+  })
+}
+
 function getBoot(): Promise<BootResult> {
-  if (!bootPromise) bootPromise = boot()
+  if (!bootPromise) bootPromise = bootWithTimeout()
   return bootPromise
 }
 
@@ -111,6 +142,7 @@ export interface SaveContextValue {
   setProgress: (progress: Progress | null, options?: { persist?: boolean }) => Promise<void>
   markChapterSeen: (chapter: StoryChapterId) => Promise<void>
   recordEnding: (ending: EndingId) => Promise<void>
+  setPlotSkipCharges: (charges: number) => Promise<void>
   unlockAll: () => Promise<void>
   startNewGame: () => Promise<void>
   clearProgress: () => Promise<void>
@@ -289,6 +321,15 @@ export function SaveProvider({ children }: { children: ReactNode }) {
     [persistMeta],
   )
 
+  const setPlotSkipCharges = useCallback(
+    async (charges: number) => {
+      const nextMeta = copyMeta(saveRef.current.meta)
+      nextMeta.plotSkipCharges = clampPlotSkipCharges(charges)
+      await persistMeta(nextMeta)
+    },
+    [persistMeta],
+  )
+
   const unlockAll = useCallback(async () => {
     const nextMeta = copyMeta(saveRef.current.meta)
     nextMeta.hasCompletedStory = true
@@ -322,8 +363,7 @@ export function SaveProvider({ children }: { children: ReactNode }) {
     resetPlatformInit()
     bootPromise = null
     try {
-      await sdk.ready()
-      if (!sdk.isLoggedIn()) await sdk.requireLogin()
+      await initPlatform()
     } catch {
       // boot 会给出更准确的结果
     }
@@ -373,6 +413,7 @@ export function SaveProvider({ children }: { children: ReactNode }) {
       setProgress,
       markChapterSeen,
       recordEnding,
+      setPlotSkipCharges,
       unlockAll,
       startNewGame,
       clearProgress,
@@ -395,6 +436,7 @@ export function SaveProvider({ children }: { children: ReactNode }) {
       setProgress,
       markChapterSeen,
       recordEnding,
+      setPlotSkipCharges,
       unlockAll,
       startNewGame,
       clearProgress,

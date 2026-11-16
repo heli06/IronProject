@@ -1,11 +1,87 @@
-import { BGM_TRACKS, SFX_TRACKS, type AmbienceKey, type BgmKey, type SfxKey } from './audioAssets'
+import {
+  BGM_TRACKS,
+  CHAPTER_SFX,
+  COMMON_SFX,
+  SFX_TRACKS,
+  type AmbienceKey,
+  type BgmKey,
+  type SfxKey,
+} from './audioAssets'
+import { isIqiyiEnvironment } from './iqiyi'
 import { DEFAULT_SETTINGS } from './save'
-import type { Settings } from './types'
+import type { Settings, StoryChapterId } from './types'
 
 const clamp = (value: number, min: number, max: number) =>
   Math.min(max, Math.max(min, value))
 
+export interface AudioDiagnostics {
+  lastPlayError: string
+  lastFetchError: string
+  lastDecodeError: string
+  lastBgmKey: string
+  lastSfxKey: string
+}
+
+export interface AudioDiagnosticsSnapshot extends AudioDiagnostics {
+  iqiyi: boolean
+  muted: boolean
+  musicVolume: number
+  sfxVolume: number
+  ctxState: string
+  bgmKey: string
+  bgmPaused: boolean | null
+  bgmVolume: number | null
+  bgmReadyState: number | null
+  bgmNetworkState: number | null
+  sfxCached: number
+}
+
+export const audioDiagnostics: AudioDiagnostics = {
+  lastPlayError: '',
+  lastFetchError: '',
+  lastDecodeError: '',
+  lastBgmKey: '',
+  lastSfxKey: '',
+}
+
+export function resetAudioDiagnostics(): void {
+  audioDiagnostics.lastPlayError = ''
+  audioDiagnostics.lastFetchError = ''
+  audioDiagnostics.lastDecodeError = ''
+  audioDiagnostics.lastBgmKey = ''
+  audioDiagnostics.lastSfxKey = ''
+}
+
+function formatAudioError(error: unknown): string {
+  if (error instanceof Error) {
+    return error.name ? `${error.name}: ${error.message}` : error.message
+  }
+  if (typeof error === 'string') return error
+  try {
+    return JSON.stringify(error)
+  } catch {
+    return String(error)
+  }
+}
+
+function safePlay(element: HTMLAudioElement, onBlocked?: () => void, source?: string): void {
+  const note = (error: unknown) => {
+    if (source) audioDiagnostics.lastPlayError = `${source}: ${formatAudioError(error)}`
+    onBlocked?.()
+  }
+  try {
+    const result = element.play() as Promise<void> | undefined
+    if (result && typeof result.catch === 'function') {
+      result.catch(note)
+    }
+  } catch (error) {
+    note(error)
+  }
+}
+
 class AudioEngine {
+  private readonly iqiyi = isIqiyiEnvironment()
+  private chapter: StoryChapterId | null = null
   private settings: Settings = { ...DEFAULT_SETTINGS }
   private ctx: AudioContext | null = null
   private synthGain: GainNode | null = null
@@ -16,11 +92,13 @@ class AudioEngine {
   private bgmKey: BgmKey | null = null
   private bgmLevel = 1
   private pendingBgm: { key: BgmKey; fade: number; level: number } | null = null
+  private bgmRetryTimer: ReturnType<typeof setTimeout> | null = null
 
   private ambience = new Map<AmbienceKey, HTMLAudioElement>()
   private ambienceLevel = new Map<AmbienceKey, number>()
   private pendingAmbience = new Set<AmbienceKey>()
   private fades = new WeakMap<HTMLAudioElement, number>()
+  private fadeTimers = new WeakMap<HTMLAudioElement, number>()
   private sfxBuffers = new Map<SfxKey, AudioBuffer>()
   private sfxLoading = new Set<SfxKey>()
 
@@ -39,6 +117,29 @@ class AudioEngine {
 
   getSettings(): Settings {
     return { ...this.settings }
+  }
+
+  getDiagnostics(): AudioDiagnosticsSnapshot {
+    return {
+      ...audioDiagnostics,
+      iqiyi: this.iqiyi,
+      muted: this.settings.muted,
+      musicVolume: this.settings.musicVolume,
+      sfxVolume: this.settings.sfxVolume,
+      ctxState: this.ctx?.state ?? 'none',
+      bgmKey: this.bgmKey ?? '',
+      bgmPaused: this.bgm?.paused ?? null,
+      bgmVolume: this.bgm?.volume ?? null,
+      bgmReadyState: this.bgm?.readyState ?? null,
+      bgmNetworkState: this.bgm?.networkState ?? null,
+      sfxCached: this.sfxBuffers.size,
+    }
+  }
+
+  setChapter(chapter: StoryChapterId | null): void {
+    if (!this.iqiyi || this.chapter === chapter) return
+    this.chapter = chapter
+    if (this.unlocked) this.preloadSfx()
   }
 
   unlock(): void {
@@ -60,13 +161,30 @@ class AudioEngine {
       this.unlocked = true
     }
 
-    if (this.ctx?.state === 'suspended') void this.ctx.resume()
+    if (this.ctx?.state === 'suspended') {
+      const resumed = this.ctx.resume()
+      if (resumed && typeof resumed.catch === 'function') resumed.catch(() => undefined)
+    }
     if (this.ctx) this.preloadSfx()
 
+    if (this.bgm?.paused) {
+      safePlay(
+        this.bgm,
+        () => {
+          if (this.bgmKey) this.pendingBgm = { key: this.bgmKey, fade: 0, level: this.bgmLevel }
+        },
+        'BGM 解锁重试',
+      )
+    }
     if (this.pendingBgm) {
       const pending = this.pendingBgm
       this.pendingBgm = null
       this.playBgm(pending.key, { fade: pending.fade, level: pending.level })
+    }
+    for (const [key, element] of this.ambience) {
+      if (element.paused) {
+        safePlay(element, () => this.pendingAmbience.add(key), `环境音解锁:${key}`)
+      }
     }
     for (const key of this.pendingAmbience) {
       this.pendingAmbience.delete(key)
@@ -77,10 +195,17 @@ class AudioEngine {
   playBgm(key: BgmKey, options: { fade?: number; level?: number } = {}): void {
     const fade = options.fade ?? 1200
     const level = options.level ?? 1
+    audioDiagnostics.lastBgmKey = key
+    if (this.bgmKey !== key) this.clearBgmRetry()
+    const onBlocked = () => {
+      this.pendingBgm = { key, fade: 0, level }
+      this.scheduleBgmRetry(key, level)
+    }
+
     if (this.bgmKey === key && this.bgm) {
       this.bgmLevel = level
       this.bgm.volume = this.bgmVolume(level)
-      if (this.bgm.paused) void this.bgm.play().catch(() => undefined)
+      if (this.bgm.paused) safePlay(this.bgm, onBlocked, 'BGM 恢复播放')
       return
     }
     if (!this.unlocked) {
@@ -96,12 +221,29 @@ class AudioEngine {
     const element = new Audio(BGM_TRACKS[key])
     element.loop = true
     element.preload = 'auto'
-    element.volume = 0
-    element.play().catch(() => undefined)
+    element.volume = this.iqiyi ? this.bgmVolume(level) * 0.4 : 0
     this.bgm = element
     this.bgmKey = key
     this.bgmLevel = level
+    safePlay(element, onBlocked, 'BGM 首次播放')
     this.fadeElement(element, this.bgmVolume(level), fade)
+  }
+
+  private scheduleBgmRetry(key: BgmKey, level: number): void {
+    if (!this.iqiyi || this.bgmRetryTimer !== null) return
+    let attempt = 0
+    const step = () => {
+      attempt += 1
+      this.playBgm(key, { fade: 0, level })
+      if (attempt < 2) this.bgmRetryTimer = setTimeout(step, 700)
+      else this.bgmRetryTimer = null
+    }
+    this.bgmRetryTimer = setTimeout(step, 300)
+  }
+
+  private clearBgmRetry(): void {
+    if (this.bgmRetryTimer !== null) clearTimeout(this.bgmRetryTimer)
+    this.bgmRetryTimer = null
   }
 
   playFolkInterlude(): void {
@@ -122,6 +264,7 @@ class AudioEngine {
 
   stopBgm(fade = 800): void {
     this.pendingBgm = null
+    this.clearBgmRetry()
     if (!this.bgm) return
     const element = this.bgm
     this.bgm = null
@@ -146,9 +289,9 @@ class AudioEngine {
     element.loop = true
     element.preload = 'auto'
     element.volume = 0
-    element.play().catch(() => undefined)
     this.ambience.set(key, element)
     this.ambienceLevel.set(key, 1)
+    safePlay(element, () => this.pendingAmbience.add(key), `环境音播放:${key}`)
     this.fadeElement(element, this.ambienceVolume(key), 1800)
   }
 
@@ -165,11 +308,17 @@ class AudioEngine {
   }
 
   playSfx(key: SfxKey, options: { volume?: number; rate?: number; duration?: number } = {}): void {
+    audioDiagnostics.lastSfxKey = key
     if (this.settings.muted || this.settings.sfxVolume <= 0) return
     if (this.ctx && this.synthGain) {
+      if (this.ctx.state === 'suspended') {
+        const resumed = this.ctx.resume()
+        if (resumed && typeof resumed.catch === 'function') resumed.catch(() => undefined)
+      }
       const buffer = this.sfxBuffers.get(key)
       if (!buffer) {
-        this.loadSfx(key)
+        this.loadSfx(key, options)
+        if (this.iqiyi) this.playHtmlSfx(key, options)
         return
       }
       const ctx = this.ctx
@@ -195,11 +344,17 @@ class AudioEngine {
       return
     }
 
-    // 极端兼容路径：浏览器不支持 Web Audio 时才退回 HTMLAudio。
+    this.playHtmlSfx(key, options)
+  }
+
+  private playHtmlSfx(
+    key: SfxKey,
+    options: { volume?: number; rate?: number; duration?: number },
+  ): void {
     const element = new Audio(SFX_TRACKS[key])
     element.volume = clamp(this.settings.sfxVolume * (options.volume ?? 1), 0, 1)
     element.playbackRate = options.rate ?? 1
-    void element.play().catch(() => undefined)
+    safePlay(element, undefined, `音效 HTMLAudio:${key}`)
     if (options.duration && options.duration > 0) {
       const totalMs = options.duration * 1000
       const fadeMs = Math.min(220, totalMs * 0.25)
@@ -305,12 +460,13 @@ class AudioEngine {
     if (hidden) {
       this.bgm?.pause()
       for (const element of this.ambience.values()) element.pause()
-      if (this.ctx?.state === 'running') void this.ctx.suspend()
+      if (this.ctx?.state === 'running') {
+        const suspended = this.ctx.suspend()
+        if (suspended && typeof suspended.catch === 'function') suspended.catch(() => undefined)
+      }
       return
     }
-    if (this.ctx?.state === 'suspended') void this.ctx.resume()
-    if (this.bgm) void this.bgm.play().catch(() => undefined)
-    for (const element of this.ambience.values()) void element.play().catch(() => undefined)
+    this.unlock()
   }
 
   private synthBoom(): void {
@@ -333,6 +489,14 @@ class AudioEngine {
   }
 
   private preloadSfx(): void {
+    if (this.iqiyi) {
+      for (const key of COMMON_SFX) this.loadSfx(key)
+      if (this.chapter) {
+        for (const key of CHAPTER_SFX[this.chapter]) this.loadSfx(key)
+      }
+      return
+    }
+
     const core: SfxKey[] = ['static', 'telegraph', 'cannon', 'gunshot', 'click', 'button', 'lamp']
     for (const key of core) this.loadSfx(key)
 
@@ -349,17 +513,46 @@ class AudioEngine {
     }
   }
 
-  private loadSfx(key: SfxKey): void {
+  private loadSfx(
+    key: SfxKey,
+    options: { volume?: number; rate?: number; duration?: number } = {},
+  ): void {
     if (!this.ctx || this.sfxBuffers.has(key) || this.sfxLoading.has(key)) return
     const ctx = this.ctx
+    const shouldFallback = Object.keys(options).length > 0
     this.sfxLoading.add(key)
+
+    let stage: 'fetch' | 'decode' = 'fetch'
     void fetch(SFX_TRACKS[key])
-      .then((response) => response.arrayBuffer())
-      .then((buffer) => ctx.decodeAudioData(buffer))
+      .then((response) => {
+        if (!response.ok) throw new Error(`音频加载失败：${response.status}`)
+        return response.arrayBuffer()
+      })
+      .then(
+        (buffer) => {
+          stage = 'decode'
+          return new Promise<AudioBuffer>((resolve, reject) => {
+            const decode = ctx.decodeAudioData as (
+              data: ArrayBuffer,
+              success: (decoded: AudioBuffer) => void,
+              error: (reason?: unknown) => void,
+            ) => Promise<AudioBuffer> | void
+            const result = decode.call(ctx, buffer, resolve, reject)
+            if (result && typeof (result as Promise<AudioBuffer>).then === 'function') {
+              void (result as Promise<AudioBuffer>).then(resolve, reject)
+            }
+          })
+        },
+      )
       .then((decoded) => {
         this.sfxBuffers.set(key, decoded)
       })
-      .catch(() => undefined)
+      .catch((error: unknown) => {
+        const text = `${key}: ${formatAudioError(error)}`
+        if (stage === 'fetch') audioDiagnostics.lastFetchError = text
+        else audioDiagnostics.lastDecodeError = text
+        if (shouldFallback) this.playHtmlSfx(key, options)
+      })
       .finally(() => {
         this.sfxLoading.delete(key)
       })
@@ -367,7 +560,8 @@ class AudioEngine {
 
   private bgmVolume(level: number): number {
     if (this.settings.muted) return 0
-    return clamp(this.settings.musicVolume * 0.35 * level, 0, 1)
+    const base = this.iqiyi ? 0.85 : 0.35
+    return clamp(this.settings.musicVolume * base * level, 0, 1)
   }
 
   private ambienceVolume(key: AmbienceKey): number {
@@ -382,23 +576,42 @@ class AudioEngine {
     duration: number,
     onDone?: () => void,
   ): void {
-    const previous = this.fades.get(element)
-    if (previous) cancelAnimationFrame(previous)
+    const previousRaf = this.fades.get(element)
+    if (previousRaf !== undefined) cancelAnimationFrame(previousRaf)
+    const previousTimer = this.fadeTimers.get(element)
+    if (previousTimer !== undefined) clearTimeout(previousTimer)
+
     const from = element.volume
     const start = performance.now()
     const durationMs = Math.max(1, duration)
+    let settled = false
+
+    const finish = (value: number) => {
+      if (settled) return
+      settled = true
+      const raf = this.fades.get(element)
+      if (raf !== undefined) cancelAnimationFrame(raf)
+      const timer = this.fadeTimers.get(element)
+      if (timer !== undefined) clearTimeout(timer)
+      this.fades.delete(element)
+      this.fadeTimers.delete(element)
+      element.volume = clamp(value, 0, 1)
+      if (to === 0) onDone?.()
+    }
+
     const step = () => {
+      if (settled) return
       const t = Math.min(1, (performance.now() - start) / durationMs)
       const eased = 1 - Math.pow(1 - t, 3)
       element.volume = clamp(from + (to - from) * eased, 0, 1)
       if (t < 1) {
         this.fades.set(element, requestAnimationFrame(step))
       } else {
-        this.fades.delete(element)
-        if (to === 0) onDone?.()
+        finish(to)
       }
     }
     this.fades.set(element, requestAnimationFrame(step))
+    this.fadeTimers.set(element, window.setTimeout(() => finish(to), durationMs + 300))
   }
 
   private createNoiseBuffer(ctx: AudioContext): AudioBuffer {
@@ -413,3 +626,7 @@ class AudioEngine {
 }
 
 export const audio = new AudioEngine()
+
+export function getAudioDiagnostics(): AudioDiagnosticsSnapshot {
+  return audio.getDiagnostics()
+}

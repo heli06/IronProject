@@ -80,6 +80,14 @@
   font-size: 11px;
 }
 
+.audio-diagnostics-text {
+  margin: 0;
+  color: var(--paper-bright);
+  white-space: pre-wrap;
+  word-break: break-word;
+  line-height: 1.7;
+}
+
 .debug-flag-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

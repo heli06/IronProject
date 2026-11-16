@@ -258,6 +258,8 @@
   font-family: var(--font-mono);
   font-size: 10px;
   letter-spacing: 0.24em;
+  cursor: pointer;
+  touch-action: manipulation;
 }
 
 .title-content {

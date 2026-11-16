@@ -19,6 +19,7 @@ interface TitleSceneProps {
   onViewEnding: (ending: EndingId) => void
   onSettings: () => void
   onAbout: () => void
+  onAudioDiagnostics?: () => void
   debugUnlockAll?: boolean
 }
 
@@ -34,6 +35,7 @@ export function TitleScene({
   onViewEnding,
   onSettings,
   onAbout,
+  onAudioDiagnostics,
   debugUnlockAll = false,
 }: TitleSceneProps) {
   const { save, canSave, error, saving, retryLoad, updateSettings } = useGameSave()
@@ -202,7 +204,18 @@ export function TitleScene({
       </div>
 
       <div className="title-topbar">
-        <span className="title-mark">铁巢 · 炮组记录</span>
+        <span
+          className="title-mark"
+          role="button"
+          tabIndex={0}
+          title="音频自检"
+          onClick={onAudioDiagnostics}
+          onKeyDown={(event) => {
+            if (event.key === 'Enter' || event.key === ' ') onAudioDiagnostics?.()
+          }}
+        >
+          铁巢 · 炮组记录
+        </span>
         <div className="top-actions">
           <button
             type="button"

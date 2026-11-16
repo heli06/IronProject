@@ -156,6 +156,7 @@ export interface StoryMeta {
   hasCompletedStory: boolean
   seenChapters: Record<StoryChapterId, boolean>
   endings: EndingId[]
+  plotSkipCharges: number
 }
 
 export interface SaveData {

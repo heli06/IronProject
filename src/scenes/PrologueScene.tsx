@@ -429,6 +429,7 @@ export function PrologueScene({
           mission={MISSIONS.training1}
           allowMiss={false}
           showCoach
+          skipAdFree
           autoSelectAmmo
           onFire={() => {
             void saveCheckpoint('prologue_after_mission1').then(() => setStage('afterMission1'))
@@ -441,6 +442,7 @@ export function PrologueScene({
           mission={MISSIONS.training2}
           allowMiss
           showCoach
+          skipAdFree
           autoSelectAmmo
           onExitToTitle={onExitToTitle}
           onFire={() => {
@@ -454,6 +456,7 @@ export function PrologueScene({
           mission={MISSIONS.hospital}
           allowMiss
           showCoach
+          skipAdFree
           autoSelectAmmo
           interceptDone={interceptDone}
           onIntercept={() => setInterceptOpen(true)}

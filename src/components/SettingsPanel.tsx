@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useGameSave } from '../game/SaveContext'
+import { isIqiyiEnvironment } from '../game/iqiyi'
 import { formatSavedAt } from '../game/save'
 import { Modal } from './Modal'
 
@@ -252,7 +253,9 @@ export function SettingsPanel({ open, onClose, onCleared }: SettingsPanelProps) 
       <section className="settings-section">
         <h3 className="settings-section-title">存档</h3>
         <div className="save-note">
-          在幻光播放页或官方 App 中运行时使用云存档；在其他网站运行时，SDK 会自动改为本机存档。
+          {isIqiyiEnvironment()
+            ? '在爱奇艺 App 内运行时使用端内 Storage。'
+            : '在幻光播放页或官方 App 中运行时使用云存档；在其他网站运行时，SDK 会自动改为本机存档。'}
           本作只有一个存档位。清理浏览器数据或更换设备前，请先导出备份。
           {saving ? ' 正在保存……' : lastSavedAt ? ` 最近保存：${formatSavedAt(lastSavedAt)}。` : ''}
         </div>

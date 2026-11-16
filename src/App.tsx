@@ -19,6 +19,7 @@ import { Chapter6Scene } from './scenes/Chapter6Scene'
 import { EndingScene } from './scenes/EndingScene'
 import { SettingsPanel } from './components/SettingsPanel'
 import { AboutPanel } from './components/AboutPanel'
+import { AudioDiagnosticsPanel } from './components/AudioDiagnosticsPanel'
 import { FireControl } from './components/FireControl'
 import { MISSIONS } from './content/missions'
 
@@ -59,6 +60,7 @@ export function App() {
   const [scene, setScene] = useState<SceneId>('title')
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [aboutOpen, setAboutOpen] = useState(false)
+  const [audioDebugOpen, setAudioDebugOpen] = useState(false)
   const [debugFireOpen, setDebugFireOpen] = useState(false)
   const [debugPanelOpen, setDebugPanelOpen] = useState(false)
   const [debugPrologueStage, setDebugPrologueStage] = useState<'afterMission1' | null>(null)
@@ -73,8 +75,8 @@ export function App() {
 
   useEffect(() => {
     const unlock = () => audio.unlock()
-    window.addEventListener('pointerdown', unlock, { once: true })
-    window.addEventListener('keydown', unlock, { once: true })
+    window.addEventListener('pointerdown', unlock)
+    window.addEventListener('keydown', unlock)
     return () => {
       window.removeEventListener('pointerdown', unlock)
       window.removeEventListener('keydown', unlock)
@@ -88,6 +90,10 @@ export function App() {
   }, [])
 
   useEffect(() => {
+    const audioChapter =
+      scene === 'letter' || scene === 'cinematic' ? 'prologue' : currentChapter ?? null
+    audio.setChapter(audioChapter)
+
     if (scene === 'title') {
       audio.stopAmbience('hum')
       audio.stopAmbience('wind')
@@ -104,7 +110,7 @@ export function App() {
       audio.stopAmbience('wind')
       audio.stopAmbience('hum')
     }
-  }, [scene])
+  }, [scene, currentChapter])
 
   const handleStartNew = useCallback(async () => {
     setChapterReplay(false)
@@ -391,6 +397,7 @@ export function App() {
           onViewEnding={handleViewEnding}
           onSettings={() => setSettingsOpen(true)}
           onAbout={() => setAboutOpen(true)}
+          onAudioDiagnostics={() => setAudioDebugOpen(true)}
           debugUnlockAll={DEBUG_ENABLED}
         />
       ) : null}
@@ -466,6 +473,7 @@ export function App() {
         onCleared={handleSaveCleared}
       />
       <AboutPanel open={aboutOpen} onClose={() => setAboutOpen(false)} />
+      <AudioDiagnosticsPanel open={audioDebugOpen} onClose={() => setAudioDebugOpen(false)} />
       {DEBUG_ENABLED && scene === 'title' ? (
         <div className="debug-entry-stack">
           <button

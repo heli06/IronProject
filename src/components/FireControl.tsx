@@ -5,6 +5,10 @@ import { observationTelegram } from '../content/files'
 import type { TacticalMapData } from '../content/map'
 import { cellCenter, cellCodeFromPoint, type Point } from '../game/geometry'
 import { audio } from '../game/audio'
+import { isIqiyiEnvironment } from '../game/iqiyi'
+import { MAX_PLOT_SKIP_CHARGES } from '../game/save'
+import { useGameSave } from '../game/SaveContext'
+import { useRewardedAd } from '../game/useRewardedAd'
 import {
   computePlotIntersections,
   missionPlots,
@@ -29,6 +33,7 @@ interface FireControlProps {
   coachName?: string
   showCoach?: boolean
   reconMode?: boolean
+  skipAdFree?: boolean
   autoSelectAmmo?: boolean
   initialAmmo?: AmmoCode
   onAmmoChange?: (ammo: AmmoCode) => void
@@ -135,6 +140,7 @@ export function FireControl({
   coachName = '卡洛斯',
   showCoach = false,
   reconMode = false,
+  skipAdFree = false,
   autoSelectAmmo = false,
   initialAmmo,
   onAmmoChange,
@@ -150,6 +156,11 @@ export function FireControl({
   interceptDone = false,
   underAttack = false,
 }: FireControlProps) {
+  const { save, setPlotSkipCharges } = useGameSave()
+  const adEnabled = isIqiyiEnvironment()
+  const ad = useRewardedAd()
+  const plotSkipCharges = save.meta.plotSkipCharges
+  const skipChargesVisible = adEnabled && !skipAdFree
   const [plots, setPlots] = useState<PlotMap>(
     () => initialPlots ?? (reusePlots ? missionPlots(mission) : {}),
   )
@@ -367,6 +378,15 @@ export function FireControl({
     )
   }
 
+  const handleRewindBeforeFire = () => {
+    if (ad.pending) return
+    if (!adEnabled) {
+      rewindBeforeFire()
+      return
+    }
+    void ad.request(rewindBeforeFire)
+  }
+
   const openTelegram = () => {
     if (busy) return
     setTelegramOpen(true)
@@ -544,6 +564,24 @@ export function FireControl({
     setReconRevealed(false)
     setNoticeLine('')
     setCoachLine('标绘已自动装订。检查方格，长按提交复核。')
+  }
+
+  const handleSkipPlotting = () => {
+    if (busy || ad.pending) return
+    if (!skipChargesVisible) {
+      skipPlotting()
+      return
+    }
+    const charges = plotSkipCharges
+    if (charges > 0) {
+      skipPlotting()
+      void setPlotSkipCharges(charges - 1)
+      return
+    }
+    void ad.request(async () => {
+      skipPlotting()
+      await setPlotSkipCharges(MAX_PLOT_SKIP_CHARGES)
+    })
   }
 
   const scrollToInput = () => {
@@ -862,10 +900,27 @@ export function FireControl({
           ) : null}
 
           {!directCoordinate && !verificationMode ? (
-            <button type="button" className="skip-plot" onClick={skipPlotting} disabled={busy}>
-              跳过标绘
-              <span>自动画线并填入方格</span>
+            <button
+              type="button"
+              className="skip-plot"
+              onClick={handleSkipPlotting}
+              disabled={busy || ad.pending}
+            >
+              {skipChargesVisible ? `跳过标绘（${plotSkipCharges}）` : '跳过标绘'}
+              <span>
+                {ad.pending
+                  ? '广告播放中……'
+                  : skipChargesVisible && plotSkipCharges === 0
+                    ? '看广告恢复次数'
+                    : '自动画线并填入方格'}
+              </span>
             </button>
+          ) : null}
+
+          {skipChargesVisible && ad.message ? (
+            <div className="fire-notice" role="status">
+              {ad.message}
+            </div>
           ) : null}
 
           {directCoordinate && (mission.shotTargets?.length ?? 0) > 3 && telegramRead ? (
@@ -1148,8 +1203,13 @@ export function FireControl({
               <p>三次未命中。铁巢没有第三次机会。把标绘图交出来。</p>
             )}
             <div className="fire-bad-ending-actions">
-              <button type="button" className="btn btn-primary" onClick={rewindBeforeFire}>
-                回到开火之前
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={handleRewindBeforeFire}
+                disabled={ad.pending}
+              >
+                {ad.pending && adEnabled ? '广告播放中……' : '回到开火之前'}
               </button>
               {onExitToTitle ? (
                 <button type="button" className="btn btn-ghost" onClick={onExitToTitle}>
@@ -1157,6 +1217,9 @@ export function FireControl({
                 </button>
               ) : null}
             </div>
+            {adEnabled && ad.message ? (
+              <p className="fire-bad-ending-detail">{ad.message}</p>
+            ) : null}
           </div>
         </div>
       ) : null}

@@ -2,7 +2,9 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { audio } from '../game/audio'
 import { DialogueHistoryButton } from '../game/DialogueHistory'
 import { useGameSave } from '../game/SaveContext'
+import { isIqiyiEnvironment } from '../game/iqiyi'
 import { DEFAULT_FLAGS } from '../game/save'
+import { useRewardedAd } from '../game/useRewardedAd'
 import type { AlvaroFate, Checkpoint, EndingId, StoryFlags } from '../game/types'
 import {
   CHAPTER6_ALVARO_BOUND,
@@ -140,6 +142,17 @@ export function Chapter6Scene({
   const [pistolTime, setPistolTime] = useState(3)
   const [underAttack, setUnderAttack] = useState(false)
   const [endingTransitionText, setEndingTransitionText] = useState('十月七日 · 清晨')
+  const adEnabled = isIqiyiEnvironment()
+  const ad = useRewardedAd()
+
+  const handleBadReturn = () => {
+    if (ad.pending) return
+    if (!adEnabled) {
+      setStage(badReturnStage)
+      return
+    }
+    void ad.request(() => setStage(badReturnStage))
+  }
 
   const saveChapter = useCallback(
     async (checkpoint: Checkpoint, nextFlags: StoryFlags = flags) => {
@@ -656,13 +669,15 @@ export function Chapter6Scene({
         <button
           type="button"
           className="btn btn-primary"
-          onClick={() => setStage(badReturnStage)}
+          onClick={handleBadReturn}
+          disabled={ad.pending}
         >
-          回到选择前
+          {ad.pending && adEnabled ? '广告播放中……' : '回到选择前'}
         </button>
         <button type="button" className="btn btn-ghost" onClick={onExitToTitle}>
           返回标题
         </button>
+        {adEnabled && ad.message ? <p className="fire-bad-ending-detail">{ad.message}</p> : null}
       </section>
     )
   }
