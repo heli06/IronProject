@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useGameSave } from '../game/SaveContext'
 import { checkpointLabel, formatSavedAt } from '../game/save'
+import { UI_COPY } from '../content/copy'
 import { ENDING_META } from '../content/endings'
 import type { EndingId } from '../game/types'
 import { Modal } from '../components/Modal'
@@ -402,20 +403,20 @@ export function TitleScene({
           ) : hasProgress ? (
             <>
               <button type="button" className="btn btn-primary title-main-btn" onClick={onContinue}>
-                继续游戏
+                {UI_COPY.continueGame}
               </button>
               <div className="title-progress">
                 {checkpointLabel(progress!.checkpoint)}
                 {save.savedAt ? ` · ${formatSavedAt(save.savedAt)}` : ''}
               </div>
               <button type="button" className="btn title-secondary-btn" onClick={requestNewGame}>
-                开始新游戏
+                {UI_COPY.startNewGame}
               </button>
             </>
           ) : (
             <>
               <button type="button" className="btn btn-primary title-main-btn" onClick={onStartNew}>
-                开始游戏
+                {UI_COPY.startGame}
               </button>
               <div className="title-progress">序章 · 校射</div>
             </>
@@ -461,14 +462,14 @@ export function TitleScene({
 
       <footer className="title-footer">
         <button type="button" className="audio-credit" onClick={onAbout}>
-          音频素材：橙光素材库 / 66RPG.com
+          {UI_COPY.audioCredit}
         </button>
         <span className="version">v1.0.3 · 全六章</span>
       </footer>
 
       <Modal
         open={newGameOpen}
-        title={completed ? '重玩序章' : '开始新游戏'}
+        title={completed ? '重玩序章' : UI_COPY.startNewGame}
         subtitle="当前进度会被新的征召记录覆盖"
         onClose={() => setNewGameOpen(false)}
         footer={

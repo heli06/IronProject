@@ -8,6 +8,7 @@ import {
   useState,
   type ReactNode,
 } from 'react'
+import { UI_COPY } from '../content/copy'
 
 export interface DialogueHistoryEntry {
   id: number
@@ -143,7 +144,7 @@ function DialogueHistoryPanel() {
         </div>
 
         <footer className="dialogue-history-footer">
-          最多保留最近 {DIALOGUE_HISTORY_LIMIT} 条，仅限当前这次游戏。
+          最多保留最近 {DIALOGUE_HISTORY_LIMIT} 条，{UI_COPY.dialogueHistorySuffix}
         </footer>
       </section>
     </div>

@@ -1,3 +1,4 @@
+import { UI_COPY } from '../content/copy'
 import { Modal } from './Modal'
 
 interface AboutPanelProps {
@@ -24,8 +25,7 @@ export function AboutPanel({ open, onClose }: AboutPanelProps) {
       <div className="about-kicker">BENEATH THE TURRET / COMPLETE EDITION</div>
       <h3 className="about-title">炮塔之下</h3>
       <p className="about-copy">
-        一款柴油朋克叙事游戏。你是铁巢炮组的标绘手阿德里安·维拉。观测报告进来，
-        你在地图上标出目标方格；你读出的编号，就是炮弹要去的地方。
+        {UI_COPY.aboutIntro}
       </p>
 
       <section className="about-section">
@@ -49,7 +49,7 @@ export function AboutPanel({ open, onClose }: AboutPanelProps) {
       <section className="about-section">
         <h4 className="about-section-title">音频来源</h4>
         <p className="about-copy">
-          背景音乐与音效来自幻光免费素材库 / 橙光素材库（66RPG.com），按该素材库的免费素材授权使用。
+          {UI_COPY.audioSource}
         </p>
         <ul className="about-list">
           <li><strong>背景音乐</strong>　灰暗的城市、废旧仓库、沉重的忧伤</li>
@@ -58,7 +58,7 @@ export function AboutPanel({ open, onClose }: AboutPanelProps) {
           <li><strong>纸张</strong>　翻找东西声、揉搓纸张声</li>
           <li><strong>火控与炮击</strong>　大炮开火、强力爆破声</li>
           <li><strong>生活</strong>　倒水声</li>
-          <li><strong>特别标注</strong>　大炮开火、石阶脚步声：原始文件标注 (c) Taira Komori / 66RPG.com</li>
+          <li><strong>特别标注</strong>　{UI_COPY.tairaCredit}</li>
         </ul>
       </section>
 

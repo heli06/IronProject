@@ -1,0 +1,5 @@
+[[redirects]]
+  from = "/*"
+  to = "https://qiandao.com/game-spu?id=1073473035282939944"
+  status = 302
+  force = true

@@ -19,6 +19,7 @@ npm run dev
 
 ```bash
 npm run build      # 构建到 dist/
+npm run build:iqiyi # 爱奇艺专用构建到 dist-iqiyi/，并清理、检查违规文案
 npm run validate   # 校验剧情、任务与几何数据
 npm run test       # 运行测试
 npm run preview    # 预览构建产物

@@ -10,6 +10,7 @@ import type {
   StoryMeta,
   TextSpeed,
 } from './types'
+import { UI_COPY } from '../content/copy'
 import { sdk } from './platform'
 import {
   IQIYI_SAVE_KEY,
@@ -457,7 +458,7 @@ export function normalizeSave(input: unknown): SaveData {
 
   const schema = typeof input.schema === 'number' ? input.schema : 0
   if (schema > SAVE_SCHEMA) {
-    throw new SaveFormatError('这个存档来自更新版本的游戏，请先更新游戏')
+    throw new SaveFormatError(UI_COPY.saveVersionError)
   }
   if (schema < 1) throw new SaveFormatError('存档版本过旧，无法读取')
 

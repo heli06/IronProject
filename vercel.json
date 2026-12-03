@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "redirects": [
+    {
+      "source": "/:path*",
+      "destination": "https://qiandao.com/game-spu?id=1073473035282939944",
+      "permanent": false
+    }
+  ]
+}
